@@ -1,0 +1,27 @@
+# Our World - Backend Python Dependencies
+# Python: 3.12+
+
+# Web API
+fastapi
+uvicorn[standard]
+
+# Configuration & validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# Supabase
+supabase
+
+# Google Gemini
+google-genai
+
+# File uploads / form data
+python-multipart
+
+# HTTP / async support
+httpx
+
+# Testing
+pytest
+pytest-asyncio

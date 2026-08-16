@@ -1,0 +1,26 @@
+﻿@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --sidebar-width: 260px;
+  --color-rose: #f43f5e;
+  --color-rose-light: #ffe4e6;
+  --color-rose-dark: #be123c;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  background-color: #fafafa;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
