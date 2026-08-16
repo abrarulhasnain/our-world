@@ -5,7 +5,7 @@ backend/**/__pycache__/
 backend/*.pyc
 backend/.pytest_cache/
 
-# Environment files (never commit these)
+# Environment files
 backend/.env
 frontend/.env
 
@@ -16,3 +16,7 @@ frontend/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Stray files
+backend/Microsoft.PowerShell_profile.ps1
+backend/filename.py
