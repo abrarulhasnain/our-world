@@ -1,5 +1,5 @@
 ﻿from fastapi import APIRouter
-from app.api.v1.endpoints import auth, relationships, affection, memories, media, communication
+from app.api.v1.endpoints import auth, relationships, affection, memories, media, communication, know_me
 
 router = APIRouter(prefix="/api/v1")
 
@@ -9,3 +9,4 @@ router.include_router(affection.router)
 router.include_router(memories.router)
 router.include_router(media.router)
 router.include_router(communication.router)
+router.include_router(know_me.router)
