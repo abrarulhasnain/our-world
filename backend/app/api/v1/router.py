@@ -1,4 +1,5 @@
 ﻿from fastapi import APIRouter
+from app.api.v1.endpoints import time_capsules as time_capsules_router
 from app.api.v1.endpoints import (
     auth, relationships, affection, memories,
     media, communication, know_me, future_plans,
@@ -7,6 +8,7 @@ from app.api.v1.endpoints import (
 
 router = APIRouter(prefix="/api/v1")
 
+router.include_router(time_capsules_router.router, tags=["Time Capsules"])
 router.include_router(auth.router)
 router.include_router(relationships.router)
 router.include_router(affection.router)
