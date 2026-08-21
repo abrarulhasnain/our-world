@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     secret_key: str = "change-in-production"
 
     # AI
-    gemini_api_key: str = ""
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.1-8b-instant"
 
     # Google OAuth
     google_client_id: str = ""
