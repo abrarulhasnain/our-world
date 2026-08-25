@@ -11,8 +11,8 @@ class SendAffectionRequest(BaseModel):
     @field_validator("affection_type")
     @classmethod
     def validate_type(cls, v):
-        if v not in ("kiss", "hug", "love"):
-            raise ValueError("affection_type must be kiss, hug, or love")
+        if v not in ("kiss", "hug", "love", "rose", "compliment"):
+            raise ValueError("affection_type must be one of: kiss, hug, love, rose, compliment")
         return v
 
     @field_validator("quantity")
@@ -42,6 +42,10 @@ class AffectionStatsResponse(BaseModel):
     hugs_received: int
     loves_sent: int
     loves_received: int
+    roses_sent: int
+    roses_received: int
+    compliments_sent: int
+    compliments_received: int
     delivered_on_time: int
     missed: int
     xp_total: int

@@ -21,6 +21,8 @@ XP_VALUES = {
     "kiss_sent": 5,
     "hug_sent": 5,
     "love_sent": 2,
+    "rose_sent": 5,
+    "compliment_sent": 5,
     "delivered_on_time": 5,
     "deadline_missed": -15,
 }
@@ -151,7 +153,7 @@ class AffectionService:
             }
 
         else:
-            # Kiss or hug = create debt record
+            # Kiss, hug, rose, or compliment = create debt record
             debt = supabase_admin.table("affection_debts").insert({
                 "relationship_id": relationship_id,
                 "sender_id": sender_id,
@@ -397,6 +399,10 @@ class AffectionService:
         kisses_received = build_query("affection_debts", {"receiver_id": user_id, "affection_type": "kiss"})
         hugs_sent = build_query("affection_debts", {"sender_id": user_id, "affection_type": "hug"})
         hugs_received = build_query("affection_debts", {"receiver_id": user_id, "affection_type": "hug"})
+        roses_sent = build_query("affection_debts", {"sender_id": user_id, "affection_type": "rose"})
+        roses_received = build_query("affection_debts", {"receiver_id": user_id, "affection_type": "rose"})
+        compliments_sent = build_query("affection_debts", {"sender_id": user_id, "affection_type": "compliment"})
+        compliments_received = build_query("affection_debts", {"receiver_id": user_id, "affection_type": "compliment"})
         loves_sent = build_query("love_events", {"sender_id": user_id})
         loves_received = build_query("love_events", {"receiver_id": user_id})
 
@@ -446,6 +452,10 @@ class AffectionService:
             "kisses_received": len(kisses_received.data or []),
             "hugs_sent": len(hugs_sent.data or []),
             "hugs_received": len(hugs_received.data or []),
+            "roses_sent": len(roses_sent.data or []),
+            "roses_received": len(roses_received.data or []),
+            "compliments_sent": len(compliments_sent.data or []),
+            "compliments_received": len(compliments_received.data or []),
             "loves_sent": len(loves_sent.data or []),
             "loves_received": len(loves_received.data or []),
             "delivered_on_time": len(delivered.data or []),

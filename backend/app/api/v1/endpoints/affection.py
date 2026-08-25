@@ -12,7 +12,7 @@ async def send_affection(
     data: SendAffectionRequest,
     current_user: dict = Depends(get_current_user_with_relationship),
 ):
-    """Send a kiss, hug, or love to your partner."""
+    """Send a kiss, hug, love, rose, or compliment to your partner."""
     result = affection_service.send_affection(
         sender_id=current_user["id"],
         relationship_id=current_user["relationship_id"],
