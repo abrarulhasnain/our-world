@@ -1,49 +1,35 @@
-﻿import { motion } from "framer-motion"
-import { ArrowRight, Image } from "lucide-react"
+import { motion } from "framer-motion"
+import { Camera } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-function MemoryCard({ memory, large = false }) {
+function MemoryCard({ memory }) {
   return (
     <motion.div
-      whileHover={{ y: -4, scale: 1.01 }}
+      whileHover={{ y: -4 }}
       transition={{ duration: 0.25 }}
-      className={`glass-card overflow-hidden cursor-pointer group
-                  ${large ? "col-span-2 row-span-2" : ""}`}
+      className="glass-card overflow-hidden inline-block w-full"
+      style={{ breakInside: "avoid", marginBottom: "1rem" }}
     >
-      {/* Image placeholder */}
-      <div
-        className={`w-full bg-hero-gradient flex items-center justify-center
-                    ${large ? "h-56" : "h-36"} relative overflow-hidden`}
-      >
+      <div style={{ position: "relative", overflow: "hidden" }}>
         {memory?.image ? (
-          <img
-            src={memory.image}
-            alt={memory.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+          <img src={memory.image} alt={memory.title} className="w-full object-cover" style={{ maxHeight: "220px" }} />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-blush-mid">
-            <Image size={large ? 32 : 20} strokeWidth={1.2} />
+          <div style={{ height: "130px", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #FFE8EF, #FFF8FA)" }}>
+            <Camera size={22} style={{ color: "rgba(214,101,136,0.5)" }} />
           </div>
         )}
-        {/* Date badge */}
         {memory?.date && (
-          <div className="absolute top-3 left-3 px-2.5 py-1
-                          bg-white/80 backdrop-blur-sm rounded-lg
-                          text-xs font-sans text-wine/60">
+          <div className="glass-card" style={{ position: "absolute", top: "0.6rem", left: "0.6rem", padding: "0.25rem 0.6rem", fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.55)" }}>
             {memory.date}
           </div>
         )}
       </div>
-
-      {/* Content */}
-      <div className="p-4">
-        <h3 className={`font-display text-wine-deep font-medium mb-1
-                        ${large ? "text-xl" : "text-base"}`}>
+      <div style={{ padding: "0.9rem 1rem 1rem" }}>
+        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)", marginBottom: "0.25rem" }}>
           {memory?.title ?? "A quiet moment"}
         </h3>
         {memory?.description && (
-          <p className="text-xs font-sans text-wine/50 leading-relaxed line-clamp-2">
+          <p style={{ fontSize: "0.8rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.5)", lineHeight: 1.5 }}>
             {memory.description}
           </p>
         )}
@@ -52,45 +38,56 @@ function MemoryCard({ memory, large = false }) {
   )
 }
 
-// Placeholder memories when none exist
-const PLACEHOLDERS = [
-  { title: "Your first memory", description: "Add your first memory to get started.", date: null },
-  { title: "A beautiful moment", description: null, date: null },
-  { title: "Something to remember", description: null, date: null },
-]
-
 export default function MemoriesPreview({ memories = [] }) {
   const navigate = useNavigate()
-  const displayMemories = memories.length > 0 ? memories.slice(0, 3) : PLACEHOLDERS
 
   return (
-    <section className="px-8 pb-10">
-      {/* Header */}
-      <div className="flex items-end justify-between mb-6">
-        <div>
-          <p className="section-eyebrow mb-1">A few moments from us</p>
-          <h2 className="font-display text-2xl text-wine-deep">Our Memories</h2>
-        </div>
-        <button
-          onClick={() => navigate("/memories")}
-          className="btn-ghost flex items-center gap-1.5 text-xs"
+    <motion.section
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
+    >
+      <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>
+        Our Memories
+      </p>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+        Recent Moments
+      </h2>
+
+      {memories.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="glass-card"
+          style={{
+            padding: "2.5rem 1.5rem",
+            textAlign: "center",
+            border: "2px dashed rgba(246,181,200,0.7)",
+            borderRadius: "1.25rem",
+          }}
         >
-          See all <ArrowRight size={12} />
-        </button>
-      </div>
-
-      {/* Masonry-inspired grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-auto">
-        {/* Large card */}
-        <MemoryCard memory={displayMemories[0]} large />
-
-        {/* Small cards */}
-        <div className="flex flex-col gap-4">
-          {displayMemories.slice(1).map((memory, i) => (
+          <div style={{
+            width: "3rem", height: "3rem", borderRadius: "1rem",
+            background: "linear-gradient(135deg, #FFE8EF, #FFD4E0)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            margin: "0 auto 1rem",
+          }}>
+            <Camera size={20} style={{ color: "var(--color-rose)" }} />
+          </div>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)", marginBottom: "1.25rem" }}>
+            Your memories will appear here
+          </p>
+          <button onClick={() => navigate("/memories")} className="btn-primary">
+            Add First Memory
+          </button>
+        </motion.div>
+      ) : (
+        <div style={{ columns: 2, columnGap: "1rem" }}>
+          {memories.map((memory, i) => (
             <MemoryCard key={i} memory={memory} />
           ))}
         </div>
-      </div>
-    </section>
+      )}
+    </motion.section>
   )
 }

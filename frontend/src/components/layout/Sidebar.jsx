@@ -26,11 +26,11 @@ export default function Sidebar() {
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="fixed left-3 top-1/2 -translate-y-1/2 z-50
-                 flex flex-col items-center gap-1 py-4 px-2
+      className="fixed left-0 top-0 h-screen z-50
+                 flex flex-col items-center justify-center gap-1 py-4 px-2
                  bg-white/80 backdrop-blur-md
                  border border-blush/50
-                 rounded-[28px] shadow-nav"
+                 rounded-r-[28px] shadow-nav"
       style={{ width: "64px" }}
     >
       {/* Logo mark */}

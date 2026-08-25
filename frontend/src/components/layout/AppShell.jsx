@@ -1,6 +1,7 @@
-﻿import { Routes, Route } from "react-router-dom"
+import { Routes, Route } from "react-router-dom"
 import Sidebar from "./Sidebar"
 import Dashboard from "../../pages/Dashboard"
+import Love from "../../pages/Love"
 
 export default function AppShell() {
   return (
@@ -21,11 +22,12 @@ export default function AppShell() {
       {/* Main content */}
       <main
         className="flex-1 min-h-screen relative z-10"
-        style={{ marginLeft: "var(--nav-width)" }}
+        style={{ marginLeft: "64px" }}
       >
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/love" element={<Love />} />
           {/* More routes will be added per module */}
         </Routes>
       </main>
