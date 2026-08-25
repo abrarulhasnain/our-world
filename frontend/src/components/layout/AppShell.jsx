@@ -1,0 +1,34 @@
+﻿import { Routes, Route } from "react-router-dom"
+import Sidebar from "./Sidebar"
+import Dashboard from "../../pages/Dashboard"
+
+export default function AppShell() {
+  return (
+    <div className="flex min-h-screen bg-ivory">
+      {/* Ambient background */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full
+                        bg-blush-light/40 blur-[120px] translate-x-1/4 -translate-y-1/4" />
+        <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full
+                        bg-lavender/10 blur-[100px] translate-y-1/4" />
+        <div className="absolute top-1/2 right-1/4 w-[300px] h-[300px] rounded-full
+                        bg-coral/8 blur-[80px]" />
+      </div>
+
+      {/* Sidebar */}
+      <Sidebar />
+
+      {/* Main content */}
+      <main
+        className="flex-1 min-h-screen relative z-10"
+        style={{ marginLeft: "var(--nav-width)" }}
+      >
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          {/* More routes will be added per module */}
+        </Routes>
+      </main>
+    </div>
+  )
+}
