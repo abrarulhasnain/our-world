@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Heart, Send } from "lucide-react"
+import { getCurrentUserName } from "../utils/currentUser"
 
 const API_BASE = "http://localhost:8000/api/v1"
 const AUTH_HEADERS = () => ({
@@ -57,7 +58,7 @@ function mostIncreasedType(prevStats, nextStats) {
 }
 
 // ─── Header (matches Dashboard style) ───
-function LoveHeader({ userName = "Abrar" }) {
+function LoveHeader({ userName = getCurrentUserName() }) {
   const hour = new Date().getHours()
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
 
@@ -371,6 +372,9 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
   const [toast, setToast] = useState(null) // { text, key } or null
   const toastTimer = useRef(null)
   const toastKeyRef = useRef(0)
+  const [daringDebtId, setDaringDebtId] = useState(null)
+  const [dareText, setDareText] = useState("")
+  const [sendingFine, setSendingFine] = useState(null)
 
   const showToast = (text) => {
     setToast({ text, key: ++toastKeyRef.current })
@@ -401,6 +405,27 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
       showToast("Something went wrong, try again")
     } finally {
       setBusy(null)
+    }
+  }
+
+  const submitFine = async (debtId, dare) => {
+    setSendingFine(debtId)
+    try {
+      const res = await fetch(`${API_BASE}/affection/debts/${debtId}/fine`, {
+        method: "POST",
+        headers: AUTH_HEADERS(),
+        body: JSON.stringify({ dare: dare.trim() }),
+      })
+      if (!res.ok) throw new Error("fine")
+      showToast("Fine charged! 🔥 Dare sent to partner!")
+      setDaringDebtId(null)
+      setDareText("")
+      onChanged?.()
+    } catch (err) {
+      console.error(err)
+      showToast("Something went wrong, try again")
+    } finally {
+      setSendingFine(null)
     }
   }
 
@@ -463,21 +488,71 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
               {busy === `deliver-${oldest.id}` ? "Marking..." : "Delivered ✓"}
             </button>
             <button
-              onClick={() => act(oldest.id, "fine", info.label)}
+              onClick={() => {
+                if (daringDebtId === oldest.id) {
+                  setDaringDebtId(null)
+                } else {
+                  setDareText("")
+                  setDaringDebtId(oldest.id)
+                }
+              }}
               disabled={busy !== null}
               className="btn-ghost"
               style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)", opacity: busy === `fine-${oldest.id}` ? 0.7 : 1 }}
             >
-              {busy === `fine-${oldest.id}` ? "Charging..." : "Charge Fine"}
+              Charge Fine
             </button>
           </div>
+        )}
+
+        {showActions && daringDebtId === oldest.id && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            style={{
+              marginTop: "0.75rem", paddingTop: "0.75rem",
+              borderTop: "1px solid rgba(246,181,200,0.3)",
+              display: "flex", flexDirection: "column", gap: "0.5rem",
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Write a dare... optional"
+              value={dareText}
+              onChange={(e) => setDareText(e.target.value)}
+              style={{
+                borderRadius: "0.7rem", border: "1px solid rgba(192,69,112,0.3)",
+                padding: "0.5rem 0.7rem", fontFamily: "var(--font-sans)", fontSize: "0.82rem",
+                color: "var(--color-wine-deep)", background: "rgba(255,255,255,0.6)", outline: "none",
+              }}
+            />
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button
+                onClick={() => submitFine(oldest.id, dareText)}
+                disabled={sendingFine === oldest.id || busy !== null}
+                className="btn-primary"
+                style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", opacity: sendingFine === oldest.id ? 0.7 : 1 }}
+              >
+                {sendingFine === oldest.id ? "Sending..." : "Send Fine 🔥"}
+              </button>
+              <button
+                onClick={() => { setDaringDebtId(null); setDareText("") }}
+                className="btn-ghost"
+                style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}
+              >
+                Cancel
+              </button>
+            </div>
+          </motion.div>
         )}
       </motion.div>
     )
   }
 
-  const iOwe = useMemo(() => debts?.i_owe ?? [], [debts])
-  const owedToMe = useMemo(() => debts?.owed_to_me ?? [], [debts])
+  const iOwe = useMemo(() => (debts?.i_owe ?? []).filter((d) => d.status !== "fined"), [debts])
+  const owedToMe = useMemo(() => (debts?.owed_to_me ?? []).filter((d) => d.status !== "fined"), [debts])
   const isEmpty = iOwe.length === 0 && owedToMe.length === 0
   const iOweGroups = useMemo(() => groupDebtsByType(iOwe), [iOwe])
   const owedToMeGroups = useMemo(() => groupDebtsByType(owedToMe), [owedToMe])
@@ -572,6 +647,103 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
       )}
     </motion.div>
     </div>
+  )
+}
+
+// ─── Section 4: Dares & Penalties ───
+function formatFinedDate(value) {
+  if (!value) return ""
+  try {
+    return new Date(value).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
+  } catch {
+    return value
+  }
+}
+
+function DaresPenalties({ debts, delay = 0 }) {
+  const fined = useMemo(() => {
+    const owed = (debts?.owed_to_me ?? [])
+      .filter((d) => d.status === "fined")
+      .map((d) => ({ ...d, missedByMe: false }))
+    const mine = (debts?.i_owe ?? [])
+      .filter((d) => d.status === "fined")
+      .map((d) => ({ ...d, missedByMe: true }))
+    return [...owed, ...mine]
+  }, [debts])
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay, ease: "easeOut" }}
+      className="glass-card"
+      style={{ padding: "1.75rem" }}
+    >
+      <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>Accountability</p>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+        Dares &amp; Penalties
+      </h2>
+
+      {fined.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "2.5rem 1rem" }}>
+          <span style={{ fontSize: "1.6rem" }}>🎉</span>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)", marginTop: "0.5rem" }}>
+            No penalties yet 🎉
+          </p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+          {fined.map((d, index) => {
+            const info = AFFECTION_TYPE_MAP[d.affection_type] ?? { emoji: "💌", label: d.affection_type }
+            return (
+              <motion.div
+                key={d.id}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.05, duration: 0.4, ease: "easeOut" }}
+                style={{
+                  border: "1px solid rgba(246,181,200,0.4)",
+                  borderRadius: "1rem",
+                  padding: "0.9rem 1rem",
+                  background: "rgba(255,255,255,0.5)",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+                  <span style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+                    {info.emoji} {info.label} missed
+                  </span>
+                  <span
+                    className="glass-card"
+                    style={{
+                      fontSize: "0.65rem", fontFamily: "var(--font-sans)",
+                      color: d.missedByMe ? "#C04570" : "var(--color-wine-deep)",
+                      padding: "0.25rem 0.6rem", borderRadius: "999px", whiteSpace: "nowrap",
+                    }}
+                  >
+                    {d.missedByMe ? "You missed this" : "Partner missed this"}
+                  </span>
+                </div>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", marginTop: "0.45rem" }}>
+                  Fine: <span style={{ fontWeight: 600 }}>{d.fine_text}</span>
+                </p>
+                {d.dare && (
+                  <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", marginTop: "0.2rem" }}>
+                    Dare: <span style={{ fontWeight: 600, fontStyle: "italic" }}>{d.dare}</span>
+                  </p>
+                )}
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.4)", marginTop: "0.3rem" }}>
+                  Fined on: {formatFinedDate(d.fined_at)}
+                </p>
+              </motion.div>
+            )
+          })}
+        </div>
+      )}
+    </motion.div>
   )
 }
 
@@ -762,6 +934,7 @@ export default function Love() {
         />
 
         <DebtsCard debts={debts} onChanged={loadData} delay={0.2} />
+        <DaresPenalties debts={debts} delay={0.3} />
       </main>
     </div>
   )

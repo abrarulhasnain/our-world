@@ -3,6 +3,7 @@ import { Sparkles, Gift } from "lucide-react"
 import Hero from "../components/dashboard/Hero"
 import QuickStats from "../components/dashboard/QuickStats"
 import MemoriesPreview from "../components/dashboard/MemoriesPreview"
+import { getCurrentUserName } from "../utils/currentUser"
 
 function calcDaysTogether(startDate) {
   if (!startDate) return 0
@@ -10,7 +11,7 @@ function calcDaysTogether(startDate) {
   return Math.max(0, diff)
 }
 
-function DashboardHeader({ userName = "Abrar" }) {
+function DashboardHeader({ userName = getCurrentUserName() }) {
   const hour = new Date().getHours()
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
 
@@ -115,7 +116,7 @@ export default function Dashboard() {
 
   return (
     <div style={{ minHeight: "100vh" }}>
-      <DashboardHeader userName="Abrar" />
+      <DashboardHeader />
 
       <main
         className="grid grid-cols-1 lg:grid-cols-5 gap-6"

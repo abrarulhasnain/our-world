@@ -2,6 +2,8 @@ import { Routes, Route } from "react-router-dom"
 import Sidebar from "./Sidebar"
 import Dashboard from "../../pages/Dashboard"
 import Love from "../../pages/Love"
+import Memories from "../../pages/Memories"
+import CollectionDetail from "../../pages/CollectionDetail"
 
 export default function AppShell() {
   return (
@@ -28,6 +30,8 @@ export default function AppShell() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/love" element={<Love />} />
+          <Route path="/memories" element={<Memories />} />
+          <Route path="/memories/collections/:id" element={<CollectionDetail />} />
           {/* More routes will be added per module */}
         </Routes>
       </main>

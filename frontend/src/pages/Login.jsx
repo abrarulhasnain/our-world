@@ -655,6 +655,13 @@ export default function Login() {
 
       localStorage.setItem("sb_access_token", data.access_token)
       localStorage.setItem("sb_refresh_token", data.refresh_token)
+      const rawName =
+        data.user?.user_metadata?.full_name ||
+        data.user?.user_metadata?.name ||
+        data.user?.email?.split("@")[0] ||
+        "You"
+      const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1)
+      localStorage.setItem("sb_user_name", displayName)
       setPhase("success")
     } catch (err) {
       setError(err.message)
