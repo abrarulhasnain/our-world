@@ -85,6 +85,10 @@ class MemoryService:
             "visibility": data.visibility,
             "unlock_at": data.unlock_at.isoformat() if data.unlock_at else None,
             "memory_type": data.memory_type,
+            "media_urls": data.media_urls or [],
+            "media_types": data.media_types or [],
+            "voice_url": data.voice_url,
+            "thumbnail_url": data.thumbnail_url,
             "created_at": now,
             "updated_at": now,
         }
@@ -113,6 +117,14 @@ class MemoryService:
             self._add_xp(user_id, relationship_id, "scheduled_memory", memory_id)
         if data.memory_type == "quote":
             self._add_xp(user_id, relationship_id, "quote_saved", memory_id)
+        if data.media_urls:
+            for mtype in (data.media_types or []):
+                if mtype == "image":
+                    self._add_xp(user_id, relationship_id, "photo_attached", memory_id)
+                elif mtype == "video":
+                    self._add_xp(user_id, relationship_id, "video_attached", memory_id)
+        if data.voice_url:
+            self._add_xp(user_id, relationship_id, "voice_memory", memory_id)
 
         return memory
 
@@ -161,6 +173,19 @@ class MemoryService:
             if self._can_access(m, user_id):
                 accessible.append(m)
 
+        # Enrich each memory with its tag_ids for client-side tag filtering
+        for memory in accessible:
+            try:
+                tag_result = (
+                    supabase_admin.table("memory_tags")
+                    .select("tag_id")
+                    .eq("memory_id", memory["id"])
+                    .execute()
+                )
+                memory["tag_ids"] = [t["tag_id"] for t in (tag_result.data or [])]
+            except Exception:
+                memory["tag_ids"] = []
+
         return accessible
 
     # ─── Get single memory ─────────────────────────────────────────────────
@@ -190,6 +215,17 @@ class MemoryService:
         if not self._can_access(memory, user_id):
             raise HTTPException(status_code=403, detail="This memory is not accessible yet.")
 
+        try:
+            tag_result = (
+                supabase_admin.table("memory_tags")
+                .select("tag_id")
+                .eq("memory_id", memory_id)
+                .execute()
+            )
+            memory["tag_ids"] = [t["tag_id"] for t in (tag_result.data or [])]
+        except Exception:
+            memory["tag_ids"] = []
+
         return memory
 
     # ─── Update memory ─────────────────────────────────────────────────────
@@ -217,6 +253,14 @@ class MemoryService:
             payload["unlock_at"] = data.unlock_at.isoformat()
         if data.is_favorite is not None:
             payload["is_favorite"] = data.is_favorite
+        if data.media_urls is not None:
+            payload["media_urls"] = data.media_urls
+        if data.media_types is not None:
+            payload["media_types"] = data.media_types
+        if data.voice_url is not None:
+            payload["voice_url"] = data.voice_url
+        if data.thumbnail_url is not None:
+            payload["thumbnail_url"] = data.thumbnail_url
 
         result = (
             supabase_admin.table("memories")
@@ -242,48 +286,43 @@ class MemoryService:
     # ─── Delete memory (per-user) ──────────────────────────────────────────
 
     def delete_memory(self, user_id: str, memory_id: str, relationship_id: str):
-        memory = self.get_memory(user_id, memory_id, relationship_id)
+        # Confirms the memory exists and this user can currently see it
+        # (raises 404/403 via get_memory if not).
+        self.get_memory(user_id, memory_id, relationship_id)
 
-        if memory["visibility"] == "private" and memory["created_by"] == user_id:
-            # Private memory — hard delete
-            supabase_admin.table("memories").update(
-                {"deleted_at": datetime.now(timezone.utc).isoformat()}
-            ).eq("id", memory_id).execute()
-        else:
-            # Shared memory — per-user delete
-            try:
-                supabase_admin.table("user_deleted_content").insert({
-                    "user_id": user_id,
-                    "resource_type": "memory",
-                    "resource_id": memory_id,
-                    "deleted_at": datetime.now(timezone.utc).isoformat(),
-                }).execute()
-            except Exception:
-                pass
+        # Hard delete for everyone — memories in this relationship are
+        # shared context, so either partner deleting it should remove
+        # it for both, regardless of visibility (shared/private/scheduled).
+        supabase_admin.table("memories").update(
+            {"deleted_at": datetime.now(timezone.utc).isoformat()}
+        ).eq("id", memory_id).execute()
 
     # ─── On This Day ───────────────────────────────────────────────────────
 
     def get_on_this_day(self, user_id: str, relationship_id: str) -> List[dict]:
         today = date.today()
-        month_day = f"-{today.month:02d}-{today.day:02d}"
 
+        # Fetch all memories and filter in Python
         result = (
             supabase_admin.table("memories")
             .select("*")
             .eq("relationship_id", relationship_id)
             .is_("deleted_at", "null")
-            .like("memory_date", f"%{month_day}")
             .order("memory_date", desc=True)
             .execute()
         )
 
         memories = result.data or []
-        return [
-            m for m in memories
-            if not self._is_deleted_for_user(m["id"], user_id)
-            and self._can_access(m, user_id)
-            and m["memory_date"] != today.isoformat()
-        ]
+        matched = []
+        for m in memories:
+            if not m.get("memory_date"):
+                continue
+            mem_date = date.fromisoformat(m["memory_date"])
+            # Same month and day but different year
+            if mem_date.month == today.month and mem_date.day == today.day and mem_date.year != today.year:
+                if not self._is_deleted_for_user(m["id"], user_id) and self._can_access(m, user_id):
+                    matched.append(m)
+        return matched
 
     # ─── Memory of the day ─────────────────────────────────────────────────
 
@@ -369,6 +408,26 @@ class MemoryService:
             return result.data[0]
         except Exception:
             raise HTTPException(status_code=409, detail="Item already in collection.")
+
+    def remove_from_collection(self, user_id: str, collection_id: str, resource_id: str):
+        try:
+            supabase_admin.table("collection_items")\
+                .delete()\
+                .eq("collection_id", collection_id)\
+                .eq("resource_id", resource_id)\
+                .execute()
+        except Exception:
+            raise HTTPException(status_code=404, detail="Item not found in collection.")
+
+    def get_collection_items(self, collection_id: str) -> List[dict]:
+        result = (
+            supabase_admin.table("collection_items")
+            .select("*")
+            .eq("collection_id", collection_id)
+            .order("created_at", desc=True)
+            .execute()
+        )
+        return result.data or []
 
     # ─── Milestones / Our Firsts ───────────────────────────────────────────
 

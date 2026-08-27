@@ -1,6 +1,6 @@
-﻿from fastapi import APIRouter, Depends
+﻿from fastapi import APIRouter, Depends, Body
 from app.core.dependencies import get_current_user_with_relationship
-from app.schemas.affection import SendAffectionRequest, SetDeadlineRequest
+from app.schemas.affection import SendAffectionRequest, SetDeadlineRequest, ChargeFineRequest
 from app.models.common import APIResponse
 from app.services.affection_service import affection_service
 
@@ -66,12 +66,14 @@ async def mark_delivered(
 @router.post("/debts/{debt_id}/fine", response_model=APIResponse)
 async def charge_fine(
     debt_id: str,
+    data: ChargeFineRequest = Body(default=ChargeFineRequest()),
     current_user: dict = Depends(get_current_user_with_relationship),
 ):
     """Receiver charges a random fine for a missed deadline."""
     result = affection_service.charge_fine(
         user_id=current_user["id"],
         debt_id=debt_id,
+        dare=data.dare,
     )
     return APIResponse.ok(
         data=result,

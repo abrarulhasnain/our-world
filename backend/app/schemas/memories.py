@@ -12,6 +12,10 @@ class MemoryCreate(BaseModel):
     unlock_at: Optional[datetime] = None
     memory_type: str = "regular"
     tag_ids: Optional[List[str]] = []
+    media_urls: Optional[List[str]] = []
+    media_types: Optional[List[str]] = []  # "image" | "video" | "voice"
+    voice_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
 
     @field_validator("title")
     @classmethod
@@ -44,6 +48,10 @@ class MemoryUpdate(BaseModel):
     unlock_at: Optional[datetime] = None
     is_favorite: Optional[bool] = None
     tag_ids: Optional[List[str]] = None
+    media_urls: Optional[List[str]] = None
+    media_types: Optional[List[str]] = None
+    voice_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
 
 
 class TagCreate(BaseModel):

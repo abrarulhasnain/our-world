@@ -1,5 +1,6 @@
 ﻿from fastapi import APIRouter, Depends, Query
 from typing import Optional
+from pydantic import BaseModel
 from app.core.dependencies import get_current_user_with_relationship
 from app.schemas.memories import (
     MemoryCreate, MemoryUpdate, TagCreate,
@@ -167,20 +168,49 @@ async def get_collections(
     return APIResponse.ok(data=result)
 
 
+class CollectionItemRequest(BaseModel):
+    resource_type: str
+    resource_id: str
+
+
+@router.get("/collections/{collection_id}/items", response_model=APIResponse)
+async def get_collection_items(
+    collection_id: str,
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = memory_service.get_collection_items(
+        collection_id=collection_id,
+    )
+    return APIResponse.ok(data=result)
+
+
 @router.post("/collections/{collection_id}/items", response_model=APIResponse)
 async def add_to_collection(
     collection_id: str,
-    resource_type: str,
-    resource_id: str,
+    data: CollectionItemRequest,
     current_user: dict = Depends(get_current_user_with_relationship),
 ):
     result = memory_service.add_to_collection(
         user_id=current_user["id"],
         collection_id=collection_id,
-        resource_type=resource_type,
-        resource_id=resource_id,
+        resource_type=data.resource_type,
+        resource_id=data.resource_id,
     )
     return APIResponse.ok(data=result, message="Added to collection.")
+
+
+@router.delete("/collections/{collection_id}/items/{resource_id}", response_model=APIResponse)
+async def remove_from_collection(
+    collection_id: str,
+    resource_id: str,
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    memory_service.remove_from_collection(
+        user_id=current_user["id"],
+        collection_id=collection_id,
+        resource_id=resource_id,
+    )
+    return APIResponse.ok(message="Removed from collection.")
 
 
 # ─── Milestones / Firsts ───────────────────────────────────────────────────

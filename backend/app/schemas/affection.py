@@ -28,7 +28,7 @@ class SetDeadlineRequest(BaseModel):
 
 
 class ChargeFineRequest(BaseModel):
-    debt_id: str
+    dare: str | None = None
 
 
 class MarkDeliveredRequest(BaseModel):

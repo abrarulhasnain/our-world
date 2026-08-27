@@ -277,7 +277,7 @@ class AffectionService:
 
     # ─── Charge fine ───────────────────────────────────────────────────────
 
-    def charge_fine(self, user_id: str, debt_id: str) -> dict:
+    def charge_fine(self, user_id: str, debt_id: str, dare: str = None) -> dict:
         # Only receiver can charge fine
         debt = (
             supabase_admin.table("affection_debts")
@@ -321,6 +321,7 @@ class AffectionService:
                 "status": "fined",
                 "fine_text": fine_text,
                 "fined_at": now,
+                "dare": dare,
             })
             .eq("id", debt_id)
             .execute()
@@ -337,6 +338,7 @@ class AffectionService:
         return {
             "debt": updated.data[0],
             "fine": fine_text,
+            "dare": dare,
         }
 
     # ─── Get debts ─────────────────────────────────────────────────────────
@@ -348,7 +350,7 @@ class AffectionService:
             .select("*")
             .eq("relationship_id", relationship_id)
             .eq("receiver_id", user_id)
-            .in_("status", ["pending", "missed"])
+            .in_("status", ["pending", "missed", "fined"])
             .order("created_at", desc=True)
             .execute()
         )
@@ -359,7 +361,7 @@ class AffectionService:
             .select("*")
             .eq("relationship_id", relationship_id)
             .eq("sender_id", user_id)
-            .in_("status", ["pending", "missed"])
+            .in_("status", ["pending", "missed", "fined"])
             .order("created_at", desc=True)
             .execute()
         )
