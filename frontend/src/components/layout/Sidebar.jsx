@@ -2,7 +2,7 @@
 import { motion } from "framer-motion"
 import {
   Home, Heart, Image, Sparkles, Calendar,
-  Gift, BookOpen, Bot, Settings, Star
+  Gift, BookOpen, Bot, Settings, Star, LogOut
 } from "lucide-react"
 
 const NAV_ITEMS = [
@@ -20,6 +20,10 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const location = useLocation()
   const navigate = useNavigate()
+  function handleLogout() {
+    localStorage.removeItem("sb_access_token")
+    navigate("/login")
+  }
 
   return (
     <motion.nav
@@ -79,11 +83,38 @@ export default function Sidebar() {
         )
       })}
 
+
       {/* Sparkles at bottom */}
       <div className="w-6 h-px bg-blush mt-1" />
       <div className="w-8 h-8 rounded-xl flex items-center justify-center">
         <Sparkles size={14} className="text-champagne" />
       </div>
+      {/* Logout */}
+      <div className="relative group">
+        <motion.button
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={handleLogout}
+          aria-label="Logout"
+          className="nav-icon"
+          style={{ color: "rgba(192, 69, 112, 0.5)" }}
+        >
+          <LogOut size={16} strokeWidth={1.8} />
+        </motion.button>
+
+        {/* Tooltip */}
+        <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2
+                        px-3 py-1.5 bg-wine-deep text-white text-xs font-sans
+                        rounded-xl whitespace-nowrap pointer-events-none
+                        opacity-0 group-hover:opacity-100
+                        translate-x-1 group-hover:translate-x-0
+                        transition-all duration-200 shadow-soft z-50">
+          Logout
+          <div className="absolute right-full top-1/2 -translate-y-1/2
+                          border-4 border-transparent border-r-wine-deep" />
+        </div>
+      </div>
+
     </motion.nav>
   )
 }

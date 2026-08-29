@@ -41,11 +41,8 @@ class MemoryService:
             return True
         if memory["created_by"] == user_id:
             return True
-        if memory["visibility"] == "scheduled" and memory.get("unlock_at"):
-            unlock = datetime.fromisoformat(
-                memory["unlock_at"].replace("Z", "+00:00")
-            )
-            return datetime.now(timezone.utc) >= unlock
+        if memory["visibility"] == "scheduled":
+            return True
         return False
 
     def _is_deleted_for_user(self, memory_id: str, user_id: str) -> bool:

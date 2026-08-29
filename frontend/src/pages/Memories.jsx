@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from "react"
+import { createPortal } from "react-dom"
 import { motion, AnimatePresence } from "framer-motion"
 import { useNavigate } from "react-router-dom"
 import { X, Camera, Search, FolderHeart } from "lucide-react"
 import { getCurrentUserName } from "../utils/currentUser"
+import { refreshToken } from "../utils/tokenRefresh"
 
 const API = "http://localhost:8000/api/v1"
 const token = () => localStorage.getItem("sb_access_token")
@@ -10,6 +12,11 @@ const headers = () => ({
   Authorization: `Bearer ${token()}`,
   "Content-Type": "application/json",
 })
+
+const GOOGLE_CLIENT_ID = "331473331852-ie5op72mplc60jbsf9qika8on5atnhqb.apps.googleusercontent.com"
+// eslint-disable-next-line no-unused-vars
+const GOOGLE_API_KEY = "" // leave empty — not needed for picker with OAuth
+const GOOGLE_PICKER_SCOPE = "https://www.googleapis.com/auth/drive.readonly"
 
 // ── Mappings ────────────────────────────────────────────
 const TYPE_META = {
@@ -102,22 +109,37 @@ async function uploadToStorage(file, folder) {
   const SUPABASE_KEY = "sb_publishable_86MSDts-a4D9jwVhrcvpIg_1t-ZUbNf"
   const ext = file.name?.split(".").pop() || "webm"
   const filename = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+  const url = `${SUPABASE_URL}/storage/v1/object/memories/${filename}`
 
-  const res = await fetch(
-    `${SUPABASE_URL}/storage/v1/object/memories/${filename}`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token()}`,
-        "apikey": SUPABASE_KEY,
-        "Content-Type": file.type,
-        "x-upsert": "true",
-      },
-      body: file,
-    }
-  )
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token()}`,
+      "apikey": SUPABASE_KEY,
+      "Content-Type": file.type,
+      "x-upsert": "true",
+    },
+    body: file,
+  })
 
   if (!res.ok) {
+    // Try token refresh and retry once
+    const refreshed = await refreshToken()
+    if (refreshed) {
+      const retry = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token()}`,
+          "apikey": SUPABASE_KEY,
+          "Content-Type": file.type,
+          "x-upsert": "true",
+        },
+        body: file,
+      })
+      if (retry.ok) {
+        return `${SUPABASE_URL}/storage/v1/object/public/memories/${filename}`
+      }
+    }
     const err = await res.text()
     console.error("Storage upload error:", err)
     throw new Error("Upload failed")
@@ -442,7 +464,7 @@ function FilterBar({
     <motion.div
       variants={fadeUp}
       className="glass-card"
-      style={{ position: "sticky", top: "1rem", zIndex: 10, padding: "1rem 1.25rem" }}
+      style={{ position: "sticky", top: "1rem", zIndex: 10, padding: "1rem 2rem", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
     >
       {/* Search + Add Memory */}
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -453,7 +475,7 @@ function FilterBar({
           />
           <input
             type="text"
-            placeholder="Search by title or tag..."
+            placeholder="Search by title, tag or location..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             style={{ ...inputStyle, paddingLeft: "2.1rem" }}
@@ -516,8 +538,9 @@ function FilterBar({
 }
 // ─── Memory card (masonry) ──────────────────────────────
 
-export function MemoryCard({ memory, onEdit, onDelete }) {
+export function MemoryCard({ memory, onEdit, onDelete, currentUserId }) {
   const [hovered, setHovered] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState(null)
   const info = TYPE_META[memory.memory_type] ?? TYPE_META.regular
   const vis = VISIBILITY_META[memory.visibility] ?? VISIBILITY_META.shared
 
@@ -527,6 +550,53 @@ export function MemoryCard({ memory, onEdit, onDelete }) {
     mediaUrls.find((u, i) => (mediaTypes[i] || "").startsWith("image")) ||
     mediaUrls.find((u) => /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(u)) ||
     null
+
+  // Every image attached to the memory (powers the gallery + lightbox).
+  const imageUrls = mediaUrls.filter(
+    (u, i) => (mediaTypes[i] || "").startsWith("image") || /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(u),
+  )
+
+  // Scheduled-visibility helpers.
+  const isScheduled = memory.visibility === "scheduled"
+  const isCreator = memory.created_by === currentUserId
+  const unlockDate = memory.unlock_at ? new Date(memory.unlock_at) : null
+  const isUnlocked = unlockDate ? new Date() >= unlockDate : true
+  const msLeft = unlockDate ? unlockDate - new Date() : 0
+  const hoursLeft = Math.floor(msLeft / (1000 * 60 * 60))
+  const minutesLeft = Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60))
+  const daysLeft = Math.floor(msLeft / (1000 * 60 * 60 * 24))
+
+  const countdownText = msLeft <= 0
+    ? "Unlocking..."
+    : daysLeft > 0
+      ? `Unlocks in ${daysLeft} day${daysLeft !== 1 ? "s" : ""}`
+      : hoursLeft > 0
+        ? `Unlocks in ${hoursLeft}h ${minutesLeft}m`
+        : `Unlocks in ${minutesLeft} minute${minutesLeft !== 1 ? "s" : ""}`
+  const lockedForPartner = isScheduled && !isUnlocked && !isCreator
+  const showUnlockBadge = isScheduled && !isUnlocked && isCreator
+  const showUnlockedBadge = isScheduled && isUnlocked
+  const unlockLabel = unlockDate
+    ? unlockDate.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+    : ""
+
+  // Keyboard navigation for the lightbox (Escape / arrow keys).
+  useEffect(() => {
+    if (lightboxIndex === null) return
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxIndex(null)
+      else if (e.key === "ArrowRight") setLightboxIndex((i) => (i + 1) % imageUrls.length)
+      else if (e.key === "ArrowLeft") setLightboxIndex((i) => (i - 1 + imageUrls.length) % imageUrls.length)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [lightboxIndex, imageUrls.length])
+
+  // Opens the lightbox at a given index (never on a locked partner card).
+  const openLightbox = (index) => {
+    if (lockedForPartner) return
+    setLightboxIndex(index)
+  }
 
   return (
     <motion.div
@@ -543,11 +613,73 @@ export function MemoryCard({ memory, onEdit, onDelete }) {
         background: firstImage ? undefined : MEMORY_TYPE_GRADIENTS[memory.memory_type] ?? MEMORY_TYPE_GRADIENTS.regular,
       }}
     >
-      {firstImage && (
-        <img src={firstImage} alt={memory.title} loading="lazy" style={{ width: "100%", display: "block" }} />
-      )}
+      <div style={lockedForPartner ? { filter: "blur(6px)", userSelect: "none" } : undefined}>
+        {/* ── Image gallery ── */}
+        {imageUrls.length === 1 && (
+          <img
+            src={imageUrls[0]}
+            alt={memory.title}
+            loading="lazy"
+            onClick={() => openLightbox(0)}
+            style={{ width: "100%", display: "block", cursor: "zoom-in" }}
+          />
+        )}
 
-      <div style={{ padding: firstImage ? "0.75rem 0.95rem 0.95rem" : "1rem" }}>
+        {imageUrls.length === 2 && (
+          <div style={{ display: "flex", height: 160 }}>
+            {imageUrls.map((url, i) => (
+              <img
+                key={i}
+                src={url}
+                alt={memory.title}
+                loading="lazy"
+                onClick={() => openLightbox(i)}
+                style={{
+                  width: "50%",
+                  height: "100%",
+                  objectFit: "cover",
+                  display: "block",
+                  cursor: "zoom-in",
+                  borderRight: i === 0 ? "2px solid rgba(255,248,250,0.9)" : "none",
+                }}
+              />
+            ))}
+          </div>
+        )}
+
+        {imageUrls.length >= 3 && (
+          <>
+            <img
+              src={imageUrls[0]}
+              alt={memory.title}
+              loading="lazy"
+              onClick={() => openLightbox(0)}
+              style={{ width: "100%", height: 120, objectFit: "cover", display: "block", cursor: "zoom-in" }}
+            />
+            <div style={{ display: "flex", gap: "0.25rem", overflowX: "auto", padding: "0.35rem 0.4rem 0.4rem" }}>
+              {imageUrls.slice(1).map((url, i) => (
+                <img
+                  key={i}
+                  src={url}
+                  alt={memory.title}
+                  loading="lazy"
+                  onClick={() => openLightbox(i + 1)}
+                  style={{
+                    height: 60,
+                    width: 86,
+                    objectFit: "cover",
+                    flexShrink: 0,
+                    display: "block",
+                    cursor: "zoom-in",
+                    borderRadius: "0.45rem",
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        <div style={{ padding: firstImage ? "0.75rem 0.95rem 0.95rem" : "1rem" }}>
         <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "0.9rem", fontWeight: 500, color: "var(--color-wine-deep)", lineHeight: 1.3 }}>
           {memory.title}
         </h3>
@@ -559,14 +691,14 @@ export function MemoryCard({ memory, onEdit, onDelete }) {
         )}
       </div>
 
-      {/* Hover overlay: rose gradient + detail popup */}
-      {hovered && (
+      {/* Hover overlay: rose gradient + detail popup (hidden on locked partner cards) */}
+      {hovered && !lockedForPartner && (
         <>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(214,101,136,0.12), rgba(84,43,59,0.55))" }}
+            style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(214,101,136,0.12), rgba(84,43,59,0.55))", pointerEvents: "none" }}
           />
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -577,6 +709,7 @@ export function MemoryCard({ memory, onEdit, onDelete }) {
               padding: "0.85rem 1rem",
               background: "rgba(255,248,250,0.96)",
               borderTop: "1px solid rgba(246,181,200,0.55)",
+              pointerEvents: "none",
             }}
           >
             <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.82rem", fontWeight: 700, color: "var(--color-wine-deep)" }}>
@@ -594,7 +727,7 @@ export function MemoryCard({ memory, onEdit, onDelete }) {
               </span>
             </div>
             {(onEdit || onDelete) && (
-              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.6rem" }}>
+              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.6rem", pointerEvents: "auto" }}>
                 {onEdit && (
                   <button type="button" onClick={() => onEdit(memory)} className="btn-ghost" style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem" }}>
                     ✏️ Edit
@@ -609,6 +742,110 @@ export function MemoryCard({ memory, onEdit, onDelete }) {
             )}
           </motion.div>
         </>
+      )}
+      </div>
+
+      {/* Scheduled badges */}
+      {(showUnlockBadge || showUnlockedBadge) && (
+        <div
+          style={{
+            position: "absolute",
+            top: "0.6rem",
+            right: "0.6rem",
+            zIndex: 5,
+            maxWidth: "calc(100% - 1.2rem)",
+            padding: "0.28rem 0.65rem",
+            borderRadius: "999px",
+            fontFamily: "var(--font-sans)",
+            fontSize: "0.66rem",
+            fontWeight: 600,
+            boxShadow: "var(--shadow-soft)",
+            pointerEvents: "none",
+            ...(showUnlockBadge
+              ? { background: "#F6E7C8", border: "1px solid var(--color-champagne)", color: "#8A6A2F" }
+              : { background: "#DFF2E3", border: "1px solid rgba(47,125,79,0.35)", color: "#2F7D4F" }),
+          }}
+        >
+          {showUnlockBadge ? `🔒 Unlocks on ${unlockLabel}` : "✨ Unlocked"}
+        </div>
+      )}
+
+      {/* Locked overlay for partner (blurred card + lock message) */}
+      {lockedForPartner && (
+        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(255,240,244,0.6)", backdropFilter: "blur(2px)", borderRadius: "inherit", zIndex: 2 }}>
+          <div style={{ fontSize: "2rem" }}>🔒</div>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)", fontWeight: 600, marginTop: "0.5rem", textShadow: "0 1px 3px rgba(255,255,255,0.8)", textAlign: "center", padding: "0 1rem" }}>
+            {countdownText}
+          </p>
+          <p style={{ fontSize: "0.75rem", color: "var(--color-wine)", marginTop: "0.25rem", textShadow: "0 1px 2px rgba(255,255,255,0.8)", fontWeight: 500 }}>
+            {unlockDate?.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+          </p>
+        </div>
+      )}
+
+      {/* Lightbox (rendered via portal so the fixed overlay always covers the viewport) */}
+      {createPortal(
+        <AnimatePresence>
+          {lightboxIndex !== null && imageUrls[lightboxIndex] && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setLightboxIndex(null)}
+              style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.9)", display: "flex", alignItems: "center", justifyContent: "center" }}
+            >
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setLightboxIndex(null)}
+                style={{ position: "absolute", top: "1.25rem", right: "1.25rem", zIndex: 5, width: "2.5rem", height: "2.5rem", borderRadius: "50%", background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: "1.05rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+              >
+                ✕
+              </button>
+
+              {imageUrls.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i - 1 + imageUrls.length) % imageUrls.length) }}
+                  style={{ position: "absolute", left: "1.25rem", top: "50%", transform: "translateY(-50%)", zIndex: 5, width: "2.75rem", height: "2.75rem", borderRadius: "50%", background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: "1.5rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                  ‹
+                </button>
+              )}
+
+              <motion.img
+                key={lightboxIndex}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.2 }}
+                src={imageUrls[lightboxIndex]}
+                alt={memory.title}
+                onClick={(e) => e.stopPropagation()}
+                style={{ maxWidth: "90vw", maxHeight: "90vh", objectFit: "contain", borderRadius: "0.5rem", boxShadow: "0 1rem 3rem rgba(0,0,0,0.5)" }}
+              />
+
+              {imageUrls.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i + 1) % imageUrls.length) }}
+                  style={{ position: "absolute", right: "1.25rem", top: "50%", transform: "translateY(-50%)", zIndex: 5, width: "2.75rem", height: "2.75rem", borderRadius: "50%", background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: "1.5rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                  ›
+                </button>
+              )}
+
+              {imageUrls.length > 1 && (
+                <p style={{ position: "absolute", bottom: "1.25rem", left: "50%", transform: "translateX(-50%)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(255,255,255,0.7)", margin: 0 }}>
+                  {lightboxIndex + 1} / {imageUrls.length}
+                </p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
     </motion.div>
   )
@@ -741,7 +978,7 @@ function MemoryModal({
   form, setForm, tags, collections, onSubmit, submitting, onClose, onTagCreated,
   selectedFiles, voiceBlob, isRecording, recordingSeconds, fileInputRef,
   onFileSelect, onRemoveFile, onStartRecording, onStopRecording, onClearVoice,
-  onCreateCollection,
+  onCreateCollection, openDrivePicker, existingMediaUrls, setExistingMediaUrls,
 }) {
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const [newTag, setNewTag] = useState("")
@@ -940,13 +1177,65 @@ function MemoryModal({
 
         <p className="section-eyebrow">MEDIA (optional)</p>
 
-        {/* Images & Videos */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-          {form.media_urls?.length > 0 && (
-            <div style={{ fontSize: "0.75rem", color: "var(--color-rose)", marginBottom: "0.5rem" }}>
-              {form.media_urls.length} existing image(s) — upload new to replace
+        {existingMediaUrls.length > 0 && (
+          <div style={{ marginBottom: "0.75rem" }}>
+            <p style={{
+              fontSize: "0.7rem",
+              color: "rgba(113,57,77,0.5)",
+              marginBottom: "0.5rem",
+              textTransform: "uppercase",
+              letterSpacing: "0.1em"
+            }}>
+              Existing Images
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              {existingMediaUrls.map((url, i) => (
+                <div key={i} style={{ position: "relative" }}>
+                  <img
+                    src={url}
+                    style={{
+                      width: "72px",
+                      height: "72px",
+                      objectFit: "cover",
+                      borderRadius: "0.5rem",
+                      border: "1px solid var(--color-blush)"
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setExistingMediaUrls(prev => prev.filter((_, idx) => idx !== i))}
+                    style={{
+                      position: "absolute",
+                      top: "-6px",
+                      right: "-6px",
+                      width: "18px",
+                      height: "18px",
+                      borderRadius: "50%",
+                      background: "var(--color-rose)",
+                      color: "white",
+                      border: "none",
+                      fontSize: "10px",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center"
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
             </div>
-          )}
+          </div>
+        )}
+
+        {/* Images & Videos */}
+        <div style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.75rem",
+          marginTop: "0.5rem"
+        }}>
           <input
             type="file"
             accept="image/*,video/*"
@@ -955,15 +1244,58 @@ function MemoryModal({
             ref={fileInputRef}
             onChange={onFileSelect}
           />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="btn-ghost"
-            style={{ justifyContent: "center" }}
-            disabled={selectedFiles.length >= 5}
-          >
-            📎 Add Photos/Videos
-          </button>
+          {/* Row 1: Add Photos + Import from Drive */}
+          <div style={{ display: "flex", gap: "0.75rem" }}>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current.click()}
+              disabled={selectedFiles.length >= 5}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.5rem",
+                padding: "0.625rem 1rem",
+                border: "1.5px dashed var(--color-blush-mid)",
+                borderRadius: "0.75rem",
+                background: "var(--color-blush-light)",
+                color: "var(--color-wine)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "0.875rem",
+                cursor: "pointer",
+              }}
+            >
+              📎 Add Photos/Videos
+            </button>
+
+            <button
+              type="button"
+              onClick={openDrivePicker}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.5rem",
+                padding: "0.625rem 1rem",
+                border: "1.5px dashed var(--color-blush-mid)",
+                borderRadius: "0.75rem",
+                background: "white",
+                color: "var(--color-wine)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "0.875rem",
+                cursor: "pointer",
+              }}
+            >
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg"
+                style={{ width: "16px", height: "16px" }}
+                alt="Drive"
+              />
+              Import from Drive
+            </button>
+          </div>
           {selectedFiles.length >= 5 && (
             <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "#C04570" }}>
               Max 5 files
@@ -1048,43 +1380,46 @@ function MemoryModal({
               ))}
             </div>
           )}
-        </div>
-
-        {/* Voice Recording */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-          {!isRecording && !voiceBlob && (
-            <button type="button" onClick={onStartRecording} className="btn-ghost" style={{ justifyContent: "center" }}>
-              🎙 Record Voice
-            </button>
-          )}
-
-          {isRecording && (
-            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-              <span
+          {/* Row 2: Record Voice */}
+          <div>
+            {!isRecording && !voiceBlob && (
+              <button
+                type="button"
+                onClick={onStartRecording}
                 style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "0.5rem",
+                  padding: "0.625rem 1rem",
+                  border: "1.5px dashed var(--color-blush-mid)",
+                  borderRadius: "0.75rem",
+                  background: "var(--color-blush-light)",
+                  color: "var(--color-wine)",
                   fontFamily: "var(--font-sans)",
-                  fontSize: "0.8rem",
-                  fontWeight: 500,
-                  color: "#C04570",
-                  fontVariantNumeric: "tabular-nums",
+                  fontSize: "0.875rem",
+                  cursor: "pointer",
                 }}
               >
-                🔴 Recording... {recordingSeconds}s
-              </span>
-              <button type="button" onClick={onStopRecording} className="btn-ghost">
-                ⏹ Stop
+                🎙 Record Voice
               </button>
-            </div>
-          )}
-
-          {voiceBlob && !isRecording && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              <audio controls src={URL.createObjectURL(voiceBlob)} style={{ height: "2.2rem", width: "100%" }} />
-              <button type="button" onClick={onClearVoice} className="btn-ghost">
-                🗑 Remove
-              </button>
-            </div>
-          )}
+            )}
+            {isRecording && (
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <span style={{ color: "var(--color-rose)", fontSize: "0.875rem" }}>
+                  🔴 Recording... {recordingSeconds}s
+                </span>
+                <button type="button" onClick={onStopRecording} className="btn-ghost">⏹ Stop</button>
+              </div>
+            )}
+            {voiceBlob && !isRecording && (
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <audio controls src={URL.createObjectURL(voiceBlob)} style={{ flex: 1, height: "32px" }} />
+                <button type="button" onClick={onClearVoice} className="btn-ghost">🗑</button>
+              </div>
+            )}
+          </div>
         </div>
 
         <SubmitRow label={form.id ? "Save Changes" : "Add Memory"} submitting={submitting} onCancel={onClose} />
@@ -1189,6 +1524,7 @@ const FORM_DEFAULTS = {
 }
 
 export default function Memories() {
+  const [currentUserId, setCurrentUserId] = useState(null)
   const [memories, setMemories] = useState([])
   const [motd, setMotd] = useState(null)
   const [onThisDay, setOnThisDay] = useState([])
@@ -1206,12 +1542,70 @@ export default function Memories() {
   const [submitting, setSubmitting] = useState(false)
   const [todayKey] = useState(() => new Date().toDateString())
   const [selectedFiles, setSelectedFiles] = useState([]) // File objects
+  const [existingMediaUrls, setExistingMediaUrls] = useState([]) // URLs already saved on the memory (edit mode)
   const [voiceBlob, setVoiceBlob] = useState(null)
   const [isRecording, setIsRecording] = useState(false)
   const [recordingSeconds, setRecordingSeconds] = useState(0)
   const recorderRef = useRef(null)
   const recordingTimerRef = useRef(null)
   const fileInputRef = useRef(null)
+  const googleTokenRef = useRef(null)
+
+  // ─── Google Drive import ────────────────────────────────
+  function loadGooglePicker(callback) {
+    window.gapi.load("picker", callback)
+  }
+
+  function openDrivePicker() {
+    // Step 1: Get OAuth token
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GOOGLE_PICKER_SCOPE,
+      callback: (tokenResponse) => {
+        if (tokenResponse.error) return
+        googleTokenRef.current = tokenResponse.access_token
+        // Step 2: Load picker
+        loadGooglePicker(() => {
+          const picker = new window.google.picker.PickerBuilder()
+            .addView(window.google.picker.ViewId.DOCS_IMAGES)
+            .addView(window.google.picker.ViewId.DOCS_VIDEOS)
+            .setOAuthToken(tokenResponse.access_token)
+            .setCallback(onDrivePickerCallback)
+            .setTitle("Select from Google Drive")
+            .build()
+          picker.setVisible(true)
+        })
+      }
+    })
+    client.requestAccessToken()
+  }
+
+  async function onDrivePickerCallback(data) {
+    if (data.action !== window.google.picker.Action.PICKED) return
+
+    const files = data.docs
+    setSubmitting(true)
+
+    try {
+      for (const driveFile of files) {
+        // Download from Drive
+        const driveRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${driveFile.id}?alt=media`,
+          { headers: { Authorization: `Bearer ${googleTokenRef.current}` } }
+        )
+        const blob = await driveRes.blob()
+        const file = new File([blob], driveFile.name, { type: driveFile.mimeType })
+
+        // Add to selectedFiles preview — uploaded to Supabase by the
+        // existing submit flow (submitMemory → uploadToStorage).
+        setSelectedFiles(prev => [...prev, file].slice(0, 5))
+      }
+    } catch (err) {
+      console.error("Drive import error:", err)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   // Runs once on mount only — fetches everything via the shared helper.
   // A cancelled flag short-circuits state updates if the component unmounts.
@@ -1222,6 +1616,10 @@ export default function Memories() {
     async function fetchAll() {
       try {
         setError(false)
+        // Fetch current user
+        const userRes = await fetch(`${API}/auth/me`, { headers: headers() })
+        const userData = await userRes.json()
+        setCurrentUserId(userData.data?.id || null)
         const data = await fetchAllData()
         if (cancelled) return
         setMemories(data.memories)
@@ -1272,11 +1670,13 @@ const openModal = (name, prefill) => {
     if (submitting) return
     setActiveModal(null)
     setForm(null)
+    setExistingMediaUrls([])
     resetMedia()
   }
 
   const startEdit = (memory) => {
     setSelectedFiles([]) // can't pre-populate File objects, show count instead
+    setExistingMediaUrls(memory.media_urls || [])
     openModal("memory", {
       id: memory.id,
       title: memory.title,
@@ -1288,6 +1688,7 @@ const openModal = (name, prefill) => {
       unlock_at: memory.unlock_at ? String(memory.unlock_at).slice(0, 16) : "",
       tag_ids: Array.isArray(memory.tag_ids) ? memory.tag_ids : [],
       media_urls: Array.isArray(memory.media_urls) ? memory.media_urls : [],
+      media_types: Array.isArray(memory.media_types) ? memory.media_types : [],
     })
   }
 
@@ -1362,7 +1763,7 @@ const openModal = (name, prefill) => {
       memory_date: form.memory_date,
       location: form.location?.trim() || null,
       visibility: form.visibility,
-      unlock_at: form.visibility === "scheduled" ? form.unlock_at : null,
+      unlock_at: form.visibility === "scheduled" && form.unlock_at ? new Date(form.unlock_at).toISOString() : null,
       memory_type: form.memory_type,
       tag_ids: form.tag_ids || [],
     }
@@ -1382,9 +1783,9 @@ const openModal = (name, prefill) => {
         const voiceFile = new File([voiceBlob], `voice-${Date.now()}.webm`, { type: "audio/webm" })
         voiceUrl = await uploadToStorage(voiceFile, "voice")
       }
-      if (uploadedUrls.length > 0 || voiceUrl) {
-        body.media_urls = uploadedUrls
-        body.media_types = uploadedTypes
+      if (existingMediaUrls.length > 0 || uploadedUrls.length > 0 || voiceUrl) {
+        body.media_urls = [...existingMediaUrls, ...uploadedUrls]
+        body.media_types = [...(form.media_types || []).slice(0, existingMediaUrls.length), ...uploadedTypes]
         body.voice_url = voiceUrl
       }
       const res = form.id
@@ -1412,14 +1813,22 @@ const openModal = (name, prefill) => {
         }
       }
 
-      await refresh()
+      setSubmitting(false)
       setActiveModal(null)
-      setForm(null)
-      resetMedia()
+      // refetch memories
+      const memRes = await fetch(`${API}/memories`, { headers: headers() })
+      const data = await memRes.json()
+      setMemories(data.data || [])
+      // reset form state
+      setForm({})
+      setSelectedFiles([])
+      setExistingMediaUrls([])
+      setVoiceBlob(null)
+      setIsRecording(false)
+      setRecordingSeconds(0)
     } catch (err) {
       console.error(err)
       window.alert("Couldn't save the memory. Try again.")
-    } finally {
       setSubmitting(false)
     }
   }
@@ -1589,7 +1998,8 @@ const openModal = (name, prefill) => {
       const titleMatch = memory.title?.toLowerCase().includes(term)
       const memoryTags = tags.filter(t => memory.tag_ids?.includes(t.id))
       const tagMatch = memoryTags.some(t => t.name?.toLowerCase().includes(term))
-      if (!titleMatch && !tagMatch) return false
+      const locationMatch = memory.location?.toLowerCase().includes(term)
+      if (!titleMatch && !tagMatch && !locationMatch) return false
     }
 
     return true
@@ -1640,14 +2050,14 @@ if (loading) {
   }
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" style={{ minHeight: "100vh" }}>
+    <motion.div variants={stagger} initial="hidden" animate="show" style={{ minHeight: "100vh", overflowX: "hidden", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
       <MemoriesHeader />
 
       <main style={{ padding: "2rem 2.5rem 3rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
         {/* Top section: Our Story + At a Glance */}
         <motion.div
           variants={fadeUp}
-          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", alignItems: "stretch" }}
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", alignItems: "stretch", width: "100%", maxWidth: "100%", boxSizing: "border-box", overflowX: "hidden", padding: "1.5rem 2rem" }}
         >
           <HeroStrip
             memories={memories}
@@ -1679,9 +2089,9 @@ if (loading) {
         {filteredMemories.length === 0 ? (
           <EmptyState hasMemories={memories.length > 0} onAdd={() => openModal("memory")} />
         ) : (
-          <div style={{ columns: 4, columnGap: "1rem" }}>
+          <div style={{ columns: 3, columnGap: "1rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "0 2rem" }}>
             {filteredMemories.map((m) => (
-              <MemoryCard key={m.id} memory={m} onEdit={startEdit} onDelete={deleteMemory} />
+              <MemoryCard key={m.id} memory={m} currentUserId={currentUserId} onEdit={startEdit} onDelete={deleteMemory} />
             ))}
           </div>
         )}
@@ -1699,6 +2109,9 @@ if (loading) {
             onClose={closeModal}
             onTagCreated={ensureTag}
             onCreateCollection={ensureCollection}
+            openDrivePicker={openDrivePicker}
+            existingMediaUrls={existingMediaUrls}
+            setExistingMediaUrls={setExistingMediaUrls}
             selectedFiles={selectedFiles}
             voiceBlob={voiceBlob}
             isRecording={isRecording}

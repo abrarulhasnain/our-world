@@ -1,4 +1,6 @@
+import { useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
+import { startTokenRefreshInterval, refreshToken } from "../../utils/tokenRefresh"
 import Sidebar from "./Sidebar"
 import Dashboard from "../../pages/Dashboard"
 import Love from "../../pages/Love"
@@ -6,6 +8,14 @@ import Memories from "../../pages/Memories"
 import CollectionDetail from "../../pages/CollectionDetail"
 
 export default function AppShell() {
+  useEffect(() => {
+    // Refresh immediately on mount
+    refreshToken()
+    // Then every 45 minutes
+    const interval = startTokenRefreshInterval()
+    return () => clearInterval(interval)
+  }, [])
+
   return (
     <div className="flex min-h-screen bg-ivory">
       {/* Ambient background */}
