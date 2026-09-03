@@ -38,36 +38,6 @@ async def get_plans(
     return APIResponse.ok(data=result)
 
 
-@router.get("/{plan_id}", response_model=APIResponse)
-async def get_plan(
-    plan_id: str,
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    result = future_plans_service.get_plan(plan_id, current_user["relationship_id"])
-    return APIResponse.ok(data=result)
-
-
-@router.patch("/{plan_id}", response_model=APIResponse)
-async def update_plan(
-    plan_id: str,
-    data: FuturePlanUpdate,
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    result = future_plans_service.update_plan(
-        current_user["id"], plan_id, current_user["relationship_id"], data
-    )
-    return APIResponse.ok(data=result, message="Plan updated.")
-
-
-@router.delete("/{plan_id}", response_model=APIResponse)
-async def delete_plan(
-    plan_id: str,
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    future_plans_service.delete_plan(plan_id, current_user["relationship_id"])
-    return APIResponse.ok(message="Plan deleted.")
-
-
 # ─── Savings Goals ─────────────────────────────────────────────────────────
 
 @router.post("/savings/create", response_model=APIResponse, status_code=201)
@@ -148,6 +118,14 @@ async def delete_pin(
 
 # ─── 5 Year Plan ───────────────────────────────────────────────────────────
 
+@router.get("/five-year", response_model=APIResponse)
+async def get_five_year_plan(
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = future_plans_service.get_five_year_plan(current_user["relationship_id"])
+    return APIResponse.ok(data=result)
+
+
 @router.post("/five-year", response_model=APIResponse, status_code=201)
 async def create_five_year_entry(
     data: FiveYearPlanCreate,
@@ -157,14 +135,6 @@ async def create_five_year_entry(
         current_user["id"], current_user["relationship_id"], data
     )
     return APIResponse.ok(data=result, message="Added to 5 year plan.")
-
-
-@router.get("/five-year", response_model=APIResponse)
-async def get_five_year_plan(
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    result = future_plans_service.get_five_year_plan(current_user["relationship_id"])
-    return APIResponse.ok(data=result)
 
 
 @router.patch("/five-year/{entry_id}", response_model=APIResponse)
@@ -181,6 +151,14 @@ async def update_five_year_entry(
 
 # ─── Promises ──────────────────────────────────────────────────────────────
 
+@router.get("/promises", response_model=APIResponse)
+async def get_promises(
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = future_plans_service.get_promises(current_user["relationship_id"])
+    return APIResponse.ok(data=result)
+
+
 @router.post("/promises", response_model=APIResponse, status_code=201)
 async def create_promise(
     data: PromiseCreate,
@@ -190,14 +168,6 @@ async def create_promise(
         current_user["id"], current_user["relationship_id"], data
     )
     return APIResponse.ok(data=result, message="Promise added.")
-
-
-@router.get("/promises", response_model=APIResponse)
-async def get_promises(
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    result = future_plans_service.get_promises(current_user["relationship_id"])
-    return APIResponse.ok(data=result)
 
 
 @router.post("/promises/{promise_id}/fulfill", response_model=APIResponse)
@@ -213,6 +183,16 @@ async def fulfill_promise(
 
 # ─── Future Letters ────────────────────────────────────────────────────────
 
+@router.get("/letters", response_model=APIResponse)
+async def get_letters(
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = future_plans_service.get_letters(
+        current_user["id"], current_user["relationship_id"]
+    )
+    return APIResponse.ok(data=result)
+
+
 @router.post("/letters", response_model=APIResponse, status_code=201)
 async def create_letter(
     data: FutureLetterCreate,
@@ -222,16 +202,6 @@ async def create_letter(
         current_user["id"], current_user["relationship_id"], data
     )
     return APIResponse.ok(data=result, message="Letter sealed.")
-
-
-@router.get("/letters", response_model=APIResponse)
-async def get_letters(
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    result = future_plans_service.get_letters(
-        current_user["id"], current_user["relationship_id"]
-    )
-    return APIResponse.ok(data=result)
 
 
 @router.delete("/letters/{letter_id}", response_model=APIResponse)
@@ -245,6 +215,14 @@ async def delete_letter(
 
 # ─── Future Milestones ─────────────────────────────────────────────────────
 
+@router.get("/milestones", response_model=APIResponse)
+async def get_milestones(
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = future_plans_service.get_milestones(current_user["relationship_id"])
+    return APIResponse.ok(data=result)
+
+
 @router.post("/milestones", response_model=APIResponse, status_code=201)
 async def create_milestone(
     data: FutureMilestoneCreate,
@@ -254,14 +232,6 @@ async def create_milestone(
         current_user["id"], current_user["relationship_id"], data
     )
     return APIResponse.ok(data=result, message="Milestone added.")
-
-
-@router.get("/milestones", response_model=APIResponse)
-async def get_milestones(
-    current_user: dict = Depends(get_current_user_with_relationship),
-):
-    result = future_plans_service.get_milestones(current_user["relationship_id"])
-    return APIResponse.ok(data=result)
 
 
 @router.post("/milestones/{milestone_id}/complete", response_model=APIResponse)
@@ -285,3 +255,35 @@ async def update_milestone_status(
         milestone_id, current_user["relationship_id"], status
     )
     return APIResponse.ok(data=result, message="Status updated.")
+
+
+# ─── Plan By ID (kept last so sub-routes match first) ──────────────────────
+
+@router.get("/{plan_id}", response_model=APIResponse)
+async def get_plan(
+    plan_id: str,
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = future_plans_service.get_plan(plan_id, current_user["relationship_id"])
+    return APIResponse.ok(data=result)
+
+
+@router.patch("/{plan_id}", response_model=APIResponse)
+async def update_plan(
+    plan_id: str,
+    data: FuturePlanUpdate,
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    result = future_plans_service.update_plan(
+        current_user["id"], plan_id, current_user["relationship_id"], data
+    )
+    return APIResponse.ok(data=result, message="Plan updated.")
+
+
+@router.delete("/{plan_id}", response_model=APIResponse)
+async def delete_plan(
+    plan_id: str,
+    current_user: dict = Depends(get_current_user_with_relationship),
+):
+    future_plans_service.delete_plan(plan_id, current_user["relationship_id"])
+    return APIResponse.ok(message="Plan deleted.")

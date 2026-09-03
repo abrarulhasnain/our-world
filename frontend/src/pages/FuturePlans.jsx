@@ -924,7 +924,7 @@ function MapTab({
 }
 
 // ─── Tab 4: 5-Year Plan ─────────────────────────────────
-function FiveYearTab({ entries, onSave, onCreate }) {
+function FiveYearTab({ entries, onCreate, editingFiveYear, setEditingFiveYear, onUpdate, onDelete, onComplete }) {
   return (
     <motion.div
       variants={stagger}
@@ -938,18 +938,19 @@ function FiveYearTab({ entries, onSave, onCreate }) {
           yearNumber={n}
           displayYear={year}
           items={(entries.find((g) => g.year === n)?.items) || []}
-          onSave={onSave}
           onCreate={onCreate}
+          editingFiveYear={editingFiveYear}
+          setEditingFiveYear={setEditingFiveYear}
+          onUpdate={onUpdate}
+          onDelete={onDelete}
+          onComplete={onComplete}
         />
       ))}
     </motion.div>
   )
 }
 
-function YearCard({ yearNumber, displayYear, items, onSave, onCreate }) {
-  const [editingId, setEditingId] = useState(null)
-  const [editTitle, setEditTitle] = useState("")
-  const [editDesc, setEditDesc] = useState("")
+function YearCard({ yearNumber, displayYear, items, onCreate, editingFiveYear, setEditingFiveYear, onUpdate, onDelete, onComplete }) {
   const [adding, setAdding] = useState(false)
   const [addTitle, setAddTitle] = useState("")
   const [addDesc, setAddDesc] = useState("")
@@ -963,35 +964,35 @@ function YearCard({ yearNumber, displayYear, items, onSave, onCreate }) {
 
       <div style={{ marginTop: "0.75rem", display: "flex", flexDirection: "column", gap: "0.7rem", flex: 1 }}>
         {items.map((item) => (
-          editingId === item.id ? (
-            <div key={item.id} style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+          editingFiveYear?.id === item.id ? (
+            <div key={item.id}>
               <input
                 autoFocus
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-                style={{ ...inputStyle, padding: "0.4rem 0.6rem", fontSize: "0.78rem" }}
+                value={editingFiveYear.title}
+                onChange={(e) => setEditingFiveYear((prev) => ({ ...prev, title: e.target.value }))}
+                style={{
+                  width: "100%", marginBottom: "0.5rem", padding: "0.5rem", borderRadius: "0.5rem",
+                  border: "1px solid var(--color-blush)", fontFamily: "var(--font-sans)", fontSize: "0.875rem",
+                  outline: "none", color: "var(--color-wine-deep)", background: "rgba(255,248,250,0.85)",
+                }}
               />
               <textarea
-                value={editDesc}
-                onChange={(e) => setEditDesc(e.target.value)}
+                value={editingFiveYear.description || ""}
+                onChange={(e) => setEditingFiveYear((prev) => ({ ...prev, description: e.target.value }))}
                 rows={3}
-                placeholder="Describe this vision…"
-                style={{ ...inputStyle, padding: "0.4rem 0.6rem", fontSize: "0.72rem", resize: "vertical" }}
+                style={{
+                  width: "100%", marginBottom: "0.5rem", padding: "0.5rem", borderRadius: "0.5rem",
+                  border: "1px solid var(--color-blush)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", resize: "none",
+                  outline: "none", color: "var(--color-wine-deep)", background: "rgba(255,248,250,0.85)",
+                }}
               />
-              <div style={{ display: "flex", gap: "0.35rem" }}>
-                <button
-                  type="button"
-                  className="btn-primary"
-                  style={{ padding: "0.28rem 0.7rem", fontSize: "0.7rem" }}
-                  onClick={() => {
-                    if (!editTitle.trim()) return
-                    onSave(item.id, { title: editTitle, description: editDesc })
-                    setEditingId(null)
-                  }}
-                >
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button onClick={() => onUpdate(item.id)} className="btn-primary"
+                  style={{ fontSize: "0.75rem", padding: "0.375rem 0.75rem" }}>
                   Save
                 </button>
-                <button type="button" className="btn-ghost" style={{ padding: "0.28rem 0.7rem", fontSize: "0.7rem" }} onClick={() => setEditingId(null)}>
+                <button onClick={() => setEditingFiveYear(null)} className="btn-ghost"
+                  style={{ fontSize: "0.75rem", padding: "0.375rem 0.75rem" }}>
                   Cancel
                 </button>
               </div>
@@ -1000,7 +1001,7 @@ function YearCard({ yearNumber, displayYear, items, onSave, onCreate }) {
             <div key={item.id}>
               <button
                 type="button"
-                onClick={() => { setEditingId(item.id); setEditTitle(item.title || ""); setEditDesc(item.description || "") }}
+                onClick={() => setEditingFiveYear(item)}
                 style={{
                   display: "block", width: "100%", textAlign: "left", border: "none", background: "none", padding: 0,
                   fontFamily: "var(--font-display)", fontSize: "0.85rem", fontWeight: 600,
@@ -1015,6 +1016,53 @@ function YearCard({ yearNumber, displayYear, items, onSave, onCreate }) {
                   {item.description}
                 </p>
               )}
+
+              {/* Action buttons row — show on hover */}
+              <div style={{
+                display: "flex", gap: "0.5rem", marginTop: "0.75rem", paddingTop: "0.75rem",
+                borderTop: "1px solid rgba(255,212,224,0.4)",
+              }}>
+                {/* Edit button */}
+                <button
+                  onClick={() => setEditingFiveYear(item)}
+                  className="btn-ghost"
+                  style={{ fontSize: "0.75rem", padding: "0.25rem 0.75rem" }}
+                >
+                  ✏️ Edit
+                </button>
+
+                {/* Mark Done button — only if not completed */}
+                {item.status !== "completed" && (
+                  <button
+                    onClick={() => onComplete(item.id)}
+                    className="btn-ghost"
+                    style={{ fontSize: "0.75rem", padding: "0.25rem 0.75rem", color: "var(--color-rose)" }}
+                  >
+                    ✓ Done
+                  </button>
+                )}
+
+                {/* Completed badge */}
+                {item.status === "completed" && (
+                  <span style={{
+                    fontSize: "0.7rem", background: "#e8f5e9", color: "#2e7d32",
+                    padding: "0.2rem 0.6rem", borderRadius: "0.5rem",
+                  }}>
+                    ✅ Completed
+                  </span>
+                )}
+
+                {/* Delete button */}
+                <button
+                  onClick={() => onDelete(item.id)}
+                  style={{
+                    fontSize: "0.75rem", padding: "0.25rem 0.5rem", background: "none", border: "none",
+                    color: "rgba(113,57,77,0.4)", cursor: "pointer", marginLeft: "auto",
+                  }}
+                >
+                  🗑
+                </button>
+              </div>
             </div>
           )
         ))}
@@ -1190,62 +1238,181 @@ function LetterCard({ letter, currentUserId, onDelete }) {
   const isCreator = letter.created_by === currentUserId
   const unlockDate = letter.unlock_at ? new Date(letter.unlock_at) : null
   const isUnlocked = unlockDate ? new Date() >= unlockDate : false
-  const msLeft = unlockDate ? unlockDate - new Date() : 0
-  const daysLeft = Math.floor(msLeft / (1000 * 60 * 60 * 24))
-  const hoursLeft = Math.floor((msLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-  const minutesLeft = Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60))
   const canRead = isCreator || isUnlocked
+  const msLeft = unlockDate ? unlockDate - new Date() : 0
+  const daysLeft = Math.max(0, Math.floor(msLeft / (1000 * 60 * 60 * 24)))
+  const hoursLeft = Math.max(0, Math.floor((msLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)))
+  const minutesLeft = Math.max(0, Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60)))
 
-  return (
-    <motion.div variants={fadeUp} className="glass-card" style={{ padding: "1.1rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.5rem", position: "relative", overflow: "hidden" }}>
-      <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.05rem", color: "var(--color-wine-deep)" }}>
-        {letter.title}
-      </h3>
+  const countdown = letter.unlock_at
+    ? (daysLeft > 0
+        ? `Opens in ${daysLeft} day${daysLeft !== 1 ? "s" : ""} ${hoursLeft}h`
+        : `Opens in ${hoursLeft}h ${minutesLeft}m`)
+    : "Awaits its moment…"
 
-      <div style={{ position: "relative" }}>
-        <div style={canRead ? undefined : { filter: "blur(8px)", userSelect: "none", pointerEvents: "none" }}>
-          {letter.content ? (
-            <p style={{
-              margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.8rem",
-              color: "rgba(113,57,77,0.75)", lineHeight: 1.55,
-              display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden",
-            }}>
-              {letter.content}
-            </p>
-          ) : (
-            <p style={{
-              margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.8rem",
-              color: "rgba(113,57,77,0.45)", lineHeight: 1.55,
-            }}>
-              This letter is sealed shut. Its words are waiting for the right day…
-            </p>
-          )}
+  // Locked — sealed envelope style
+  if (!canRead) {
+    return (
+      <motion.div
+        variants={fadeUp}
+        style={{
+          position: "relative",
+          padding: "1.2rem 1.4rem 1.1rem",
+          borderRadius: "6px",
+          background: "linear-gradient(160deg, #f6efdf 0%, #efe3c8 60%, #e9d9b4 100%)",
+          border: "1px solid rgba(139,90,43,0.22)",
+          boxShadow: "0 12px 30px rgba(139,90,43,0.16), inset 0 2px 0 rgba(255,255,255,0.35)",
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.5rem",
+          minHeight: "150px",
+        }}
+      >
+        {/* Envelope flap */}
+        <div style={{
+          position: "absolute", top: 0, left: 0, right: 0, height: "72px",
+          background: "linear-gradient(180deg, rgba(139,90,43,0.10), rgba(139,90,43,0.02))",
+          clipPath: "polygon(50% 55%, 0 0, 100% 0)",
+        }} />
+
+        {/* Envelope pocket line */}
+        <div style={{
+          position: "absolute", bottom: "3.6rem", left: 0, right: 0, height: "1px",
+          background: "linear-gradient(90deg, transparent, rgba(139,90,43,0.25), transparent)",
+        }} />
+
+        {/* Wax seal with locked letters */}
+        <div style={{
+          position: "absolute", top: "1.1rem", right: "1.3rem",
+          width: "54px", height: "54px", borderRadius: "50%",
+          background: "radial-gradient(circle at 40% 40%, #c04570, #8b1a3a)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: "1.1rem",
+          boxShadow: "0 4px 12px rgba(139,26,58,0.4)",
+          zIndex: 2,
+        }}>
+          🔒💌
         </div>
 
-        {!canRead && (
-          <div style={{
-            position: "absolute", inset: "-0.35rem -0.55rem",
-            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-            gap: "0.15rem", background: "rgba(255,240,244,0.55)", borderRadius: "0.6rem",
+        <div style={{ position: "relative", zIndex: 1, paddingRight: "3.6rem" }}>
+          <h3 style={{
+            margin: 0, fontFamily: "'Playfair Display', serif", fontStyle: "italic",
+            fontSize: "1rem", color: "#4a3520", lineHeight: 1.35,
           }}>
-            <span style={{ fontSize: "1.4rem" }}>💌</span>
-            <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.75rem", fontWeight: 600, color: "var(--color-wine-deep)" }}>
-              {daysLeft > 0 ? `Opens in ${daysLeft} day${daysLeft !== 1 ? "s" : ""} ${hoursLeft}h` : `Opens in ${hoursLeft}h ${minutesLeft}m`}
-            </span>
-          </div>
+            {letter.title}
+          </h3>
+          <p style={{
+            margin: "0.35rem 0 0", fontFamily: "'Playfair Display', serif", fontStyle: "italic",
+            fontSize: "0.72rem", color: "rgba(100,70,40,0.55)",
+          }}>
+            Sealed with love — these words are waiting for the right day…
+          </p>
+        </div>
+
+        <div style={{ position: "relative", zIndex: 1, marginTop: "auto" }}>
+          <span style={{
+            display: "inline-flex", alignItems: "center", gap: "0.3rem",
+            fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "0.78rem",
+            color: "#7a5a30", fontWeight: 600,
+            background: "rgba(139,90,43,0.08)", padding: "0.28rem 0.65rem", borderRadius: "999px",
+          }}>
+            ⏳ {countdown}
+          </span>
+        </div>
+      </motion.div>
+    )
+  }
+
+  // Unlocked — parchment letter style
+  return (
+    <motion.div
+      variants={fadeUp}
+      style={{
+        position: "relative",
+        padding: "1.3rem 1.5rem 1rem",
+        borderRadius: "2px",
+        background: "linear-gradient(135deg, #f5f0e8 0%, #ede8d5 30%, #f0ead8 60%, #e8e0c8 100%)",
+        border: "1px solid rgba(139,90,43,0.2)",
+        boxShadow: "0 12px 30px rgba(139,90,43,0.15), inset 0 0 100px rgba(139,90,43,0.05)",
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        gap: "0.5rem",
+      }}
+    >
+      {/* Torn edge effect top */}
+      <div style={{
+        position: "absolute", top: 0, left: 0, right: 0, height: "6px",
+        background: "linear-gradient(90deg, #ede8d5 0%, #f5f0e8 20%, #e8e0c8 40%, #f0ead8 60%, #ede8d5 80%, #e8e0c8 100%)",
+      }} />
+
+      {/* Red margin line */}
+      <div style={{
+        position: "absolute", top: 0, bottom: 0, left: "1.5rem", width: "1px",
+        background: "rgba(180,60,60,0.2)",
+      }} />
+
+      {/* Horizontal ruled lines */}
+      {Array.from({ length: 10 }).map((_, i) => (
+        <div key={i} style={{
+          position: "absolute", left: 0, right: 0,
+          top: `${2.4 + i * 1.5}rem`,
+          height: "1px",
+          background: "rgba(139,90,43,0.09)",
+        }} />
+      ))}
+
+      <div style={{ position: "relative", zIndex: 1, paddingLeft: "1.5rem" }}>
+        <h3 style={{
+          margin: 0, fontFamily: "'Playfair Display', serif", fontStyle: "italic",
+          fontSize: "1.05rem", color: "#4a3520", lineHeight: 1.3,
+        }}>
+          {letter.title}
+        </h3>
+
+        {letter.content ? (
+          <p style={{
+            margin: "0.25rem 0 0", fontFamily: "'Playfair Display', serif", fontStyle: "italic",
+            fontSize: "0.82rem", color: "#3a2810", lineHeight: 1.7,
+            display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden",
+          }}>
+            {letter.content}
+          </p>
+        ) : (
+          <p style={{
+            margin: "0.2rem 0 0", fontFamily: "'Playfair Display', serif", fontStyle: "italic",
+            fontSize: "0.78rem", color: "rgba(100,70,40,0.5)",
+          }}>
+            An open letter, its words already shared.
+          </p>
         )}
+        <p style={{
+          margin: "0.7rem 0 0", textAlign: "right",
+          fontFamily: "'Playfair Display', serif", fontSize: "1.1rem",
+          color: "#4a3520", fontWeight: 600,
+        }}>
+          With love ♡
+        </p>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginTop: "0.25rem" }}>
-        <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.55)" }}>
-          📅 Unlocks: {formatDate(letter.unlock_at)}
+      <div style={{
+        position: "relative", zIndex: 1, marginTop: "0.4rem",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        gap: "0.5rem", borderTop: "1px solid rgba(139,90,43,0.18)", paddingTop: "0.55rem",
+      }}>
+        <span style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "0.72rem", color: "rgba(100,70,40,0.6)" }}>
+          {letter.unlock_at ? `📅 ${formatDate(letter.unlock_at)}` : "📜 An open letter"}
         </span>
         {isCreator && (
           <button
             type="button"
             onClick={() => onDelete(letter)}
             className="btn-ghost"
-            style={{ padding: "0.26rem 0.7rem", fontSize: "0.7rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}
+            style={{
+              padding: "0.24rem 0.6rem", fontSize: "0.68rem", color: "#C04570",
+              borderColor: "rgba(192,69,112,0.35)", background: "rgba(255,255,255,0.4)",
+            }}
           >
             🗑 Delete
           </button>
@@ -1260,6 +1427,7 @@ export default function FuturePlans() {
   const [savings, setSavings] = useState([])
   const [pins, setPins] = useState([])
   const [fiveYearEntries, setFiveYearEntries] = useState([])
+  const [editingFiveYear, setEditingFiveYear] = useState(null)
   const [promises, setPromises] = useState([])
   const [letters, setLetters] = useState([])
   // Fetched per spec but has no tab yet — kept in state for future use.
@@ -1495,17 +1663,28 @@ export default function FuturePlans() {
           body: JSON.stringify({ condition: form.condition.trim(), promise: form.promise.trim(), recipient_id: form.recipient }),
         })
         await loadPromises()
-      } else if (activeModal === "letter") {
-        await fetch(`${API}/future-plans/letters`, {
-          method: "POST", headers: headers(),
-          body: JSON.stringify({
-            title: form.title.trim(),
-            content: form.content.trim(),
-            unlock_at: new Date(form.unlock_at).toISOString(),
-          }),
-        })
-        await loadLetters()
       }
+      closeModal()
+    } catch (err) {
+      console.error("Save failed:", err)
+      window.alert("Couldn't save. Try again.")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleSubmitLetter() {
+    setSubmitting(true)
+    try {
+      await fetch(`${API}/future-plans/letters`, {
+        method: "POST", headers: headers(),
+        body: JSON.stringify({
+          title: form.title.trim(),
+          content: form.content.trim(),
+          unlock_at: new Date(form.unlock_at).toISOString(),
+        }),
+      })
+      await loadLetters()
       closeModal()
     } catch (err) {
       console.error("Save failed:", err)
@@ -1567,20 +1746,44 @@ export default function FuturePlans() {
     return true
   }
 
-  async function saveFiveYearEntry(entryId, data) {
-    await fetch(`${API}/future-plans/five-year/${entryId}`, {
-      method: "PATCH", headers: headers(),
-      body: JSON.stringify({ title: data.title.trim(), description: data.description || null }),
-    })
-    await loadFiveYear()
-  }
-
   async function createFiveYearEntry(yearNumber, data) {
     await fetch(`${API}/future-plans/five-year`, {
       method: "POST", headers: headers(),
       body: JSON.stringify({ year_number: yearNumber, title: data.title.trim(), description: data.description || null }),
     })
     await loadFiveYear()
+  }
+
+  async function handleFiveYearUpdate(entryId) {
+    await fetch(`${API}/future-plans/five-year/${entryId}`, {
+      method: "PATCH",
+      headers: headers(),
+      body: JSON.stringify({
+        title: editingFiveYear.title,
+        description: editingFiveYear.description
+      })
+    })
+    setFiveYearEntries(prev => prev.map(e =>
+      e.id === entryId ? { ...e, ...editingFiveYear } : e
+    ))
+    setEditingFiveYear(null)
+  }
+
+  async function handleFiveYearDelete(entryId) {
+    if (!window.confirm("Remove this from your 5-year plan?")) return
+    // No delete endpoint exists — remove from local state only
+    setFiveYearEntries(prev => prev.filter(e => e.id !== entryId))
+  }
+
+  async function handleFiveYearComplete(entryId) {
+    await fetch(`${API}/future-plans/five-year/${entryId}`, {
+      method: "PATCH",
+      headers: headers(),
+      body: JSON.stringify({ status: "completed" })
+    })
+    setFiveYearEntries(prev => prev.map(e =>
+      e.id === entryId ? { ...e, status: "completed" } : e
+    ))
   }
 
   const modalTitle = {
@@ -1652,7 +1855,15 @@ export default function FuturePlans() {
                 />
               )}
               {activeTab === "fiveYear" && (
-                <FiveYearTab entries={fiveYearEntries} onSave={saveFiveYearEntry} onCreate={createFiveYearEntry} />
+                <FiveYearTab
+                  entries={fiveYearEntries}
+                  onCreate={createFiveYearEntry}
+                  editingFiveYear={editingFiveYear}
+                  setEditingFiveYear={setEditingFiveYear}
+                  onUpdate={handleFiveYearUpdate}
+                  onDelete={handleFiveYearDelete}
+                  onComplete={handleFiveYearComplete}
+                />
               )}
               {activeTab === "promises" && (
                 <PromisesTab promises={promises} currentUserId={currentUserId} onAdd={openAddPromise} onFulfill={fulfillPromise} />
@@ -1665,7 +1876,203 @@ export default function FuturePlans() {
         )}
       </main>
 
-      {activeModal && (
+      {activeModal === "letter" ? (
+        createPortal(
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            onClick={() => setActiveModal(null)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "rgba(84,43,59,0.4)",
+              backdropFilter: "blur(4px)",
+              zIndex: 1000,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "2rem",
+            }}
+          >
+            <motion.div
+              onClick={e => e.stopPropagation()}
+              style={{
+                width: "100%",
+                maxWidth: "600px",
+                maxHeight: "90vh",
+                overflowY: "auto",
+                // Parchment paper effect
+                background: "linear-gradient(135deg, #f5f0e8 0%, #ede8d5 30%, #f0ead8 60%, #e8e0c8 100%)",
+                borderRadius: "2px",
+                padding: "3rem 3.5rem",
+                position: "relative",
+                boxShadow: "0 20px 60px rgba(0,0,0,0.3), inset 0 0 100px rgba(139,90,43,0.05)",
+                // Paper texture via border
+                border: "1px solid rgba(139,90,43,0.2)",
+              }}
+            >
+              {/* Torn edge effect top */}
+              <div style={{
+                position: "absolute",
+                top: 0, left: 0, right: 0,
+                height: "8px",
+                background: "linear-gradient(90deg, #ede8d5 0%, #f5f0e8 20%, #e8e0c8 40%, #f0ead8 60%, #ede8d5 80%, #e8e0c8 100%)",
+                borderRadius: "2px 2px 0 0",
+              }} />
+
+              {/* Red margin line */}
+              <div style={{
+                position: "absolute",
+                top: 0, bottom: 0,
+                left: "3.5rem",
+                width: "1px",
+                background: "rgba(180,60,60,0.25)",
+              }} />
+
+              {/* Horizontal lines */}
+              {Array.from({ length: 20 }).map((_, i) => (
+                <div key={i} style={{
+                  position: "absolute",
+                  left: 0, right: 0,
+                  top: `${5 + i * 2.2}rem`,
+                  height: "1px",
+                  background: "rgba(139,90,43,0.12)",
+                }} />
+              ))}
+
+              {/* Wax seal decoration top right */}
+              <div style={{
+                position: "absolute",
+                top: "1rem",
+                right: "1.5rem",
+                width: "48px",
+                height: "48px",
+                borderRadius: "50%",
+                background: "radial-gradient(circle at 40% 40%, #c04570, #8b1a3a)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "1.25rem",
+                boxShadow: "0 4px 12px rgba(139,26,58,0.4)",
+              }}>
+                💌
+              </div>
+
+              {/* Date top right */}
+              <div style={{
+                textAlign: "right",
+                fontFamily: "'Playfair Display', serif",
+                fontStyle: "italic",
+                fontSize: "0.875rem",
+                color: "rgba(100,70,40,0.7)",
+                marginBottom: "1.5rem",
+                position: "relative",
+                zIndex: 1,
+              }}>
+                {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+              </div>
+
+              {/* Title field — "Dear..." style */}
+              <div style={{ position: "relative", zIndex: 1, marginBottom: "1rem" }}>
+                <input
+                  value={form.title || ""}
+                  onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
+                  placeholder="Dear Manahil,"
+                  style={{
+                    width: "100%",
+                    background: "transparent",
+                    border: "none",
+                    borderBottom: "1px solid rgba(139,90,43,0.3)",
+                    fontFamily: "'Playfair Display', serif",
+                    fontStyle: "italic",
+                    fontSize: "1.2rem",
+                    color: "#4a3520",
+                    outline: "none",
+                    padding: "0.25rem 0",
+                    caretColor: "#8b3a3a",
+                  }}
+                />
+              </div>
+          {/* Content — handwriting style textarea */}
+              <textarea
+                value={form.content || ""}
+                onChange={e => setForm(prev => ({ ...prev, content: e.target.value }))}
+                placeholder="Write your heart out..."
+                rows={12}
+                style={{
+                  width: "100%",
+                  background: "transparent",
+                  border: "none",
+                  outline: "none",
+                  fontFamily: "'Playfair Display', serif",
+                  fontStyle: "italic",
+                  fontSize: "1rem",
+                  lineHeight: "2.2rem",
+                  color: "#3a2810",
+                  resize: "none",
+                  position: "relative",
+                  zIndex: 1,
+                  letterSpacing: "0.02em",
+                  caretColor: "#8b3a3a",
+                }}
+              />
+
+              {/* Signature line */}
+              <div style={{ marginTop: "1.5rem", position: "relative", zIndex: 1, textAlign: "right" }}>
+                <p style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "1rem", color: "rgba(100,70,40,0.7)", marginBottom: "0.25rem" }}>
+                  With all my love,
+                </p>
+                <p style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.3rem", color: "#4a3520", fontWeight: 600 }}>
+                  Abrar ♡
+                </p>
+              </div>
+
+              {/* Unlock date field */}
+              <div style={{ marginTop: "2rem", paddingTop: "1rem", borderTop: "1px solid rgba(139,90,43,0.2)", position: "relative", zIndex: 1 }}>
+                <p style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "0.8rem", color: "rgba(100,70,40,0.6)", marginBottom: "0.5rem" }}>
+                  🔒 Seal this letter until...
+                </p>
+                <input
+                  type="datetime-local"
+                  value={form.unlock_at || ""}
+                  onChange={e => setForm(prev => ({ ...prev, unlock_at: e.target.value }))}
+                  style={{
+                    background: "rgba(139,90,43,0.08)",
+                    border: "1px solid rgba(139,90,43,0.25)",
+                    borderRadius: "0.5rem",
+                    padding: "0.5rem 0.75rem",
+                    fontFamily: "'Playfair Display', serif",
+                    fontSize: "0.875rem",
+                    color: "#4a3520",
+                    outline: "none",
+                    width: "100%",
+                  }}
+                />
+              </div>
+
+              {/* Buttons */}
+              <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem", justifyContent: "flex-end", position: "relative", zIndex: 1 }}>
+                <button onClick={() => setActiveModal(null)} style={{
+                  background: "transparent", border: "1px solid rgba(139,90,43,0.3)",
+                  color: "rgba(100,70,40,0.7)", padding: "0.5rem 1.25rem", borderRadius: "0.5rem",
+                  fontFamily: "'Playfair Display', serif", fontStyle: "italic", cursor: "pointer", fontSize: "0.875rem",
+                }}>
+                  Discard
+                </button>
+                <button onClick={handleSubmitLetter} disabled={submitting} style={{
+                  background: "linear-gradient(135deg, #8b1a3a, #c04570)", color: "white", border: "none",
+                  padding: "0.5rem 1.5rem", borderRadius: "0.5rem",
+                  fontFamily: "'Playfair Display', serif", fontStyle: "italic", cursor: "pointer", fontSize: "0.875rem",
+                  boxShadow: "0 4px 12px rgba(139,26,58,0.3)",
+                }}>
+                  {submitting ? "Sealing..." : "Seal & Send 💌"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>,
+          document.body,
+        )
+      ) : activeModal && (
         <ModalShell title={modalTitle} onClose={closeModal}>
           <form onSubmit={submitForm}>
             {activeModal === "plan" && (
@@ -1822,20 +2229,6 @@ export default function FuturePlans() {
                     value={form.recipient || PARTNER_ID}
                     onChange={(v) => set("recipient", v)}
                   />
-                </Field>
-              </>
-            )}
-
-            {activeModal === "letter" && (
-              <>
-                <Field label="Title *">
-                  <input style={inputStyle} value={form.title || ""} onChange={(e) => set("title", e.target.value)} placeholder="e.g. For our 5th anniversary" />
-                </Field>
-                <Field label="Content *">
-                  <textarea rows={6} style={{ ...inputStyle, resize: "vertical" }} value={form.content || ""} onChange={(e) => set("content", e.target.value)} placeholder="Dear future us…" />
-                </Field>
-                <Field label="Unlock at *">
-                  <input type="datetime-local" style={inputStyle} value={form.unlock_at || ""} onChange={(e) => set("unlock_at", e.target.value)} />
                 </Field>
               </>
             )}
