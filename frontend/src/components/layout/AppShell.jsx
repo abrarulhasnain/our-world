@@ -6,6 +6,7 @@ import Dashboard from "../../pages/Dashboard"
 import Love from "../../pages/Love"
 import Memories from "../../pages/Memories"
 import CollectionDetail from "../../pages/CollectionDetail"
+import FuturePlans from "../../pages/FuturePlans"
 
 export default function AppShell() {
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function AppShell() {
           <Route path="/love" element={<Love />} />
           <Route path="/memories" element={<Memories />} />
           <Route path="/memories/collections/:id" element={<CollectionDetail />} />
+          <Route path="/future" element={<FuturePlans />} />
           {/* More routes will be added per module */}
         </Routes>
       </main>
