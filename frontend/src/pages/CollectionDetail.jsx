@@ -203,7 +203,7 @@ export default function CollectionDetail() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.35 }}
-      style={{ minHeight: "100vh" }}
+      style={{ minHeight: "100vh", overflowX: "hidden", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
     >
       {/* Header */}
       <header
@@ -275,14 +275,14 @@ export default function CollectionDetail() {
             </p>
           </motion.div>
         ) : (
-          <div style={{ columns: 4, columnGap: "1rem" }}>
+          <div style={{ columnWidth: "260px", columns: "260px", columnGap: "1rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", overflowX: "hidden" }}>
             {shownMemories.map((m, i) => (
               <motion.div
                 key={m.id}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i * 0.05, 0.4), duration: 0.4, ease: "easeOut" }}
-                style={{ display: "inline-block", width: "100%", position: "relative" }}
+                style={{ display: "inline-block", width: "100%", maxWidth: "100%", boxSizing: "border-box", position: "relative" }}
               >
                 <MemoryCard memory={m} />
                 <button

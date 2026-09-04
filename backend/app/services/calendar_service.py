@@ -361,45 +361,29 @@ class CalendarService:
 
     # ─── On This Day ───────────────────────────────────────────────────────
 
-    def get_on_this_day(self, relationship_id: str) -> dict:
+    def get_on_this_day(self, relationship_id: str) -> list:
+        from datetime import date
         today = date.today()
-        month_day = f"-{today.month:02d}-{today.day:02d}"
 
-        # Memories on this day
-        memories = (
-            supabase_admin.table("memories")
-            .select("*")
-            .eq("relationship_id", relationship_id)
-            .like("memory_date", f"%{month_day}")
-            .is_("deleted_at", "null")
-            .execute()
-        )
-        past_memories = [
-            m for m in (memories.data or [])
-            if m["memory_date"] != today.isoformat()
-        ]
-
-        # Important dates on this day
-        important = (
-            supabase_admin.table("important_dates")
+        result = (
+            supabase_admin.table("calendar_events")
             .select("*")
             .eq("relationship_id", relationship_id)
             .execute()
         )
-        today_important = []
-        for d in important.data or []:
-            event_date = date.fromisoformat(d["date"])
-            if event_date.month == today.month and event_date.day == today.day:
-                years_ago = today.year - event_date.year
-                d["years_ago"] = years_ago
-                today_important.append(d)
 
-        return {
-            "date": today.isoformat(),
-            "memories": past_memories,
-            "important_dates": today_important,
-            "has_content": bool(past_memories or today_important),
-        }
+        events = result.data or []
+        matched = []
+        for event in events:
+            try:
+                event_date = date.fromisoformat(event["start_at"][:10])
+                if (event_date.month == today.month and
+                    event_date.day == today.day and
+                    event_date.year != today.year):
+                    matched.append(event)
+            except Exception:
+                continue
+        return matched
 
     # ─── Year in Review ────────────────────────────────────────────────────
 

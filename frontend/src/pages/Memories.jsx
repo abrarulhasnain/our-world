@@ -608,6 +608,8 @@ export function MemoryCard({ memory, onEdit, onDelete, currentUserId }) {
         breakInside: "avoid",
         marginBottom: "1rem",
         width: "100%",
+        maxWidth: "100%",
+        boxSizing: "border-box",
         overflow: "hidden",
         position: "relative",
         background: firstImage ? undefined : MEMORY_TYPE_GRADIENTS[memory.memory_type] ?? MEMORY_TYPE_GRADIENTS.regular,
@@ -621,7 +623,14 @@ export function MemoryCard({ memory, onEdit, onDelete, currentUserId }) {
             alt={memory.title}
             loading="lazy"
             onClick={() => openLightbox(0)}
-            style={{ width: "100%", display: "block", cursor: "zoom-in" }}
+            style={{
+              width: "100%",
+              maxWidth: "100%",
+              height: "auto",
+              display: "block",
+              objectFit: "cover",
+              cursor: "zoom-in",
+            }}
           />
         )}
 
@@ -1322,7 +1331,7 @@ function MemoryModal({
                     <img
                       src={URL.createObjectURL(file)}
                       alt=""
-                      style={{ width: "100%", height: "80px", objectFit: "cover", display: "block" }}
+                      style={{ width: "100%", maxWidth: "100%", height: "80px", objectFit: "cover", display: "block", boxSizing: "border-box" }}
                     />
                   ) : (
                     <div
@@ -2089,7 +2098,7 @@ if (loading) {
         {filteredMemories.length === 0 ? (
           <EmptyState hasMemories={memories.length > 0} onAdd={() => openModal("memory")} />
         ) : (
-          <div style={{ columns: 3, columnGap: "1rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "0 2rem" }}>
+          <div style={{ columnWidth: "260px", columns: "260px", columnGap: "1rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", overflowX: "hidden", padding: "0 2rem" }}>
             {filteredMemories.map((m) => (
               <MemoryCard key={m.id} memory={m} currentUserId={currentUserId} onEdit={startEdit} onDelete={deleteMemory} />
             ))}
