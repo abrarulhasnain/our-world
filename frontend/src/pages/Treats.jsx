@@ -1239,17 +1239,48 @@ export default function Treats() {
             )}
 
             {activeTab === "stats" && (
-              <motion.div variants={fadeUp} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1.25rem" }}>
-                <div style={{ textAlign: "center" }}>
-                  <p className="section-eyebrow">At a Glance</p>
-                  <h3 className="display-heading" style={{ fontSize: "1.5rem", marginTop: "0.25rem" }}>Our treats so far</h3>
+              <div style={{ padding: "0 2rem 3rem" }}>
+                <p className="section-eyebrow" style={{ marginBottom: "0.5rem" }}>OVERVIEW</p>
+                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>
+                  Treat Statistics
+                </h2>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "1rem" }}>
+                  {[
+                    { emoji: "🎁", label: "Treats Given", value: stats?.treats_given ?? 0 },
+                    { emoji: "💝", label: "Treats Received", value: stats?.treats_received ?? 0 },
+                    { emoji: "⏳", label: "Pending Treats", value: stats?.pending ?? 0 },
+                    { emoji: "⚡", label: "Spontaneous", value: stats?.spontaneous_given ?? 0 },
+                  ].map((s, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.1 }}
+                      className="glass-card"
+                      style={{ padding: "1.5rem", textAlign: "center" }}
+                    >
+                      <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>{s.emoji}</div>
+                      <div style={{
+                        fontFamily: "var(--font-display)",
+                        fontSize: "2.5rem",
+                        color: "var(--color-wine-deep)",
+                        fontWeight: 600,
+                        lineHeight: 1
+                      }}>
+                        {s.value}
+                      </div>
+                      <div style={{
+                        fontSize: "0.75rem",
+                        color: "rgba(113,57,77,0.5)",
+                        marginTop: "0.5rem",
+                        fontFamily: "var(--font-sans)"
+                      }}>
+                        {s.label}
+                      </div>
+                    </motion.div>
+                  ))}
                 </div>
-                                {!stats ? (
-                  <p style={{ color: "rgba(113,57,77,0.4)", textAlign: "center" }}>Loading stats...</p>
-                ) : (
-                  <StatsGrid cards={statCards} />
-                )}
-              </motion.div>
+              </div>
             )}
           </motion.div>
         </AnimatePresence>
