@@ -29,6 +29,7 @@ const TYPE_META = {
 
 const TYPE_OPTIONS = [
   { value: "all", label: "All" },
+  { value: "favorites", label: "♥ Favorites" },
   { value: "regular", label: "Regular" },
   { value: "first", label: "First" },
   { value: "funny", label: "Funny" },
@@ -538,7 +539,13 @@ function FilterBar({
 }
 // ─── Memory card (masonry) ──────────────────────────────
 
-export function MemoryCard({ memory, onEdit, onDelete, currentUserId }) {
+export function MemoryCard({
+  memory,
+  onEdit,
+  onDelete,
+  currentUserId,
+  onToggleFavorite,
+}) {
   const [hovered, setHovered] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const info = TYPE_META[memory.memory_type] ?? TYPE_META.regular
@@ -616,6 +623,32 @@ export function MemoryCard({ memory, onEdit, onDelete, currentUserId }) {
       }}
     >
       <div style={lockedForPartner ? { filter: "blur(6px)", userSelect: "none" } : undefined}>
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleFavorite(memory)
+          }}
+          style={{
+            position: "absolute",
+            top: "0.5rem",
+            left: "0.5rem",
+            background: "rgba(255,255,255,0.8)",
+            border: "none",
+            borderRadius: "50%",
+            width: "28px",
+            height: "28px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            fontSize: "0.9rem",
+            zIndex: 5,
+            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            color: memory.is_favorite ? "#C04570" : "rgba(113,57,77,0.5)",
+          }}
+        >
+          {memory.is_favorite ? "♥" : "♡"}
+        </button>
         {/* ── Image gallery ── */}
         {imageUrls.length === 1 && (
           <img
@@ -1544,6 +1577,7 @@ export default function Memories() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [activeType, setActiveType] = useState("all")
+  const [viewMode, setViewMode] = useState("grid")
   const [activeTags, setActiveTags] = useState(() => new Set())
   const [searchTerm, setSearchTerm] = useState("")
   const [activeModal, setActiveModal] = useState(null)
@@ -1921,6 +1955,23 @@ const openModal = (name, prefill) => {
     }
   }
 
+  const handleToggleFavorite = async (memory) => {
+    try {
+      const res = await apiSend("PATCH", `/memories/${memory.id}`, {
+        is_favorite: !memory.is_favorite,
+      })
+      if (!res.ok) throw new Error("toggle favorite failed")
+      setMemories((prev) =>
+        prev.map((m) =>
+          m.id === memory.id ? { ...m, is_favorite: !m.is_favorite } : m
+        )
+      )
+    } catch (err) {
+      console.error(err)
+      window.alert("Couldn't update favorite. Try again.")
+    }
+  }
+
   const toggleTag = (id) =>
     setActiveTags((prev) => {
       const next = new Set(prev)
@@ -1993,6 +2044,7 @@ const openModal = (name, prefill) => {
   // search across title + tag names.
   const filteredMemories = useMemo(() => memories.filter((memory) => {
     // Type filter
+    if (activeType === "favorites") return memory.is_favorite === true
     if (activeType !== "all" && memory.memory_type !== activeType) return false
 
     // Tag pill filter (activeTags set)
@@ -2095,15 +2147,110 @@ if (loading) {
           onAddMemory={() => openModal("memory")}
         />
 
-        {filteredMemories.length === 0 ? (
+        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", paddingLeft: "2rem" }}>
+          <button
+            onClick={() => setViewMode("grid")}
+            className={viewMode === "grid" ? "btn-primary" : "btn-ghost"}
+            style={{ fontSize: "0.8rem", padding: "0.4rem 0.9rem" }}
+          >
+            ▦ Grid
+          </button>
+          <button
+            onClick={() => setViewMode("timeline")}
+            className={viewMode === "timeline" ? "btn-primary" : "btn-ghost"}
+            style={{ fontSize: "0.8rem", padding: "0.4rem 0.9rem" }}
+          >
+            ↕ Timeline
+          </button>
+        </div>
+
+        {viewMode === "timeline" ? (
+          <div style={{ position: "relative", paddingLeft: "2rem", paddingRight: "2rem" }}>
+            <div style={{
+              position: "absolute",
+              left: "0.5rem",
+              top: 0, bottom: 0,
+              width: "2px",
+              background: "linear-gradient(to bottom, var(--color-blush-mid), transparent)",
+            }} />
+            {Object.entries(
+              filteredMemories.reduce((acc, m) => {
+                const year = new Date(m.memory_date).getFullYear()
+                if (!acc[year]) acc[year] = []
+                acc[year].push(m)
+                return acc
+              }, {})
+            ).sort(([a], [b]) => b - a).map(([year, mems]) => (
+              <div key={year} style={{ marginBottom: "2rem" }}>
+                <div style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: "1.5rem",
+                  color: "var(--color-wine-deep)",
+                  marginBottom: "1rem",
+                  fontWeight: 600,
+                }}>
+                  {year}
+                </div>
+                {mems.map(memory => (
+                  <div key={memory.id} style={{
+                    display: "flex",
+                    gap: "1rem",
+                    marginBottom: "1rem",
+                    position: "relative",
+                  }}>
+                    <div style={{
+                      position: "absolute",
+                      left: "-1.6rem",
+                      top: "1rem",
+                      width: "10px",
+                      height: "10px",
+                      borderRadius: "50%",
+                      background: "var(--color-rose)",
+                      border: "2px solid white",
+                      boxShadow: "0 0 0 2px var(--color-blush-mid)",
+                    }} />
+                    <div className="glass-card" style={{ flex: 1, padding: "1rem" }}>
+                      {memory.media_urls?.[0] && (
+                        <img src={memory.media_urls[0]} style={{
+                          width: "100%", height: "120px", objectFit: "cover",
+                          borderRadius: "0.75rem", marginBottom: "0.75rem"
+                        }} />
+                      )}
+                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>
+                        {memory.title}
+                      </p>
+                      <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginTop: "0.25rem" }}>
+                        {new Date(memory.memory_date).toLocaleDateString("en-US", { month: "long", day: "numeric" })}
+                        {memory.location && ` · 📍 ${memory.location}`}
+                      </p>
+                      {memory.description && (
+                        <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", marginTop: "0.5rem" }}>
+                          {memory.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          filteredMemories.length === 0 ? (
           <EmptyState hasMemories={memories.length > 0} onAdd={() => openModal("memory")} />
         ) : (
           <div style={{ columnWidth: "260px", columns: "260px", columnGap: "1rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", overflowX: "hidden", padding: "0 2rem" }}>
             {filteredMemories.map((m) => (
-              <MemoryCard key={m.id} memory={m} currentUserId={currentUserId} onEdit={startEdit} onDelete={deleteMemory} />
+              <MemoryCard
+                key={m.id}
+                memory={m}
+                currentUserId={currentUserId}
+                onEdit={startEdit}
+                onDelete={deleteMemory}
+                onToggleFavorite={handleToggleFavorite}
+              />
             ))}
           </div>
-        )}
+        ))}
       </main>
 
       <AnimatePresence>

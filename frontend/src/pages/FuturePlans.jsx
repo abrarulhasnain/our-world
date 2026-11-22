@@ -37,6 +37,7 @@ const TABS = [
   { value: "fiveYear", label: "📅 5-Year" },
   { value: "promises", label: "🤝 Promises" },
   { value: "letters",  label: "💌 Letters" },
+  { value: "bucket_list", label: "✓ Bucket List" },
 ]
 
 const FIVE_YEARS = [
@@ -1234,6 +1235,114 @@ function LettersTab({ letters, currentUserId, onAdd, onDelete }) {
   )
 }
 
+// ─── Tab: Bucket List ─────────────────────────────────────
+function BucketListTab({ plans, onToggleComplete, onDelete, setForm, setActiveModal }) {
+  const bucketList = plans.filter((p) => p.category === "bucket_list")
+  const completedCount = bucketList.filter((p) => p.status === "completed").length
+
+  return (
+    <div style={{ padding: "0 2rem 3rem" }}>
+      <p className="section-eyebrow">TOGETHER</p>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", marginBottom: "1.5rem" }}>
+        Things We'll Do Together
+      </h2>
+
+      {/* Progress bar */}
+      <div className="glass-card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
+          <span style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.6)" }}>Progress</span>
+          <span style={{ fontSize: "0.8rem", color: "var(--color-rose)", fontWeight: 600 }}>
+            {completedCount} / {bucketList.length} done
+          </span>
+        </div>
+        <div style={{ background: "var(--color-blush-light)", borderRadius: "1rem", height: "8px" }}>
+          <div style={{
+            width: `${bucketList.length ? (completedCount / bucketList.length) * 100 : 0}%`,
+            background: "linear-gradient(135deg, #E889A7, #D66588)",
+            height: "100%",
+            borderRadius: "1rem",
+            transition: "width 0.5s ease",
+          }} />
+        </div>
+      </div>
+
+      {/* Bucket list items */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+        {bucketList.length === 0 ? (
+          <div className="glass-card" style={{ padding: "2rem", textAlign: "center" }}>
+            <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>✨</p>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)" }}>
+              No bucket list items yet
+            </p>
+            <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", marginTop: "0.25rem" }}>
+              What do you want to do together?
+            </p>
+          </div>
+        ) : bucketList.map((item) => (
+          <motion.div
+            key={item.id}
+            className="glass-card"
+            style={{
+              padding: "1rem 1.25rem",
+              display: "flex",
+              alignItems: "center",
+              gap: "1rem",
+              opacity: item.status === "completed" ? 0.7 : 1,
+            }}
+          >
+            <button
+              onClick={() => onToggleComplete(item)}
+              style={{
+                width: "24px", height: "24px",
+                borderRadius: "50%",
+                border: item.status === "completed" ? "none" : "2px solid var(--color-blush-mid)",
+                background: item.status === "completed" ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
+                cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color: "white", fontSize: "0.75rem", flexShrink: 0,
+              }}
+            >
+              {item.status === "completed" ? "✓" : ""}
+            </button>
+            <div style={{ flex: 1 }}>
+              <p style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "0.95rem",
+                color: "var(--color-wine-deep)",
+                textDecoration: item.status === "completed" ? "line-through" : "none",
+              }}>
+                {item.title}
+              </p>
+              {item.description && (
+                <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginTop: "0.2rem" }}>
+                  {item.description}
+                </p>
+              )}
+            </div>
+            {item.estimated_cost && (
+              <span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>
+                PKR {Number(item.estimated_cost).toLocaleString()}
+              </span>
+            )}
+            <button onClick={() => onDelete(item)}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(113,57,77,0.3)", fontSize: "0.8rem" }}>
+              🗑
+            </button>
+          </motion.div>
+        ))}
+      </div>
+
+      <button
+        onClick={() => { setForm({ category: "bucket_list", status: "idea" }); setActiveModal("plan") }}
+        className="btn-primary"
+        style={{ marginTop: "1.5rem" }}
+      >
+        + Add to Bucket List
+      </button>
+    </div>
+  )
+}
+
 function LetterCard({ letter, currentUserId, onDelete }) {
   const isCreator = letter.created_by === currentUserId
   const unlockDate = letter.unlock_at ? new Date(letter.unlock_at) : null
@@ -1700,6 +1809,16 @@ export default function FuturePlans() {
     await loadPlans()
   }
 
+  async function handleBucketComplete(item) {
+    const newStatus = item.status === "completed" ? "planned" : "completed"
+    await fetch(`${API}/future-plans/${item.id}`, {
+      method: "PATCH",
+      headers: headers(),
+      body: JSON.stringify({ status: newStatus }),
+    })
+    setPlans((prev) => prev.map((p) => p.id === item.id ? { ...p, status: newStatus } : p))
+  }
+
   async function deletePin(pin) {
     if (!window.confirm(`Remove "${pin.place_name}" from the map?`)) return
     await fetch(`${API}/future-plans/map/pins/${pin.id}`, { method: "DELETE", headers: headers() })
@@ -1870,6 +1989,9 @@ export default function FuturePlans() {
               )}
               {activeTab === "letters" && (
                 <LettersTab letters={letters} currentUserId={currentUserId} onAdd={openAddLetter} onDelete={deleteLetter} />
+              )}
+              {activeTab === "bucket_list" && (
+                <BucketListTab plans={plans} onToggleComplete={handleBucketComplete} onDelete={deletePlan} setForm={setForm} setActiveModal={setActiveModal} />
               )}
             </motion.div>
           </AnimatePresence>

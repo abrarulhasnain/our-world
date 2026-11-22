@@ -9,6 +9,9 @@ import CollectionDetail from "../../pages/CollectionDetail"
 import FuturePlans from "../../pages/FuturePlans"
 import Calendar from "../../pages/Calendar"
 import Treats from "../../pages/Treats"
+import KnowMe from "../../pages/KnowMe"
+import Challenges from "../../pages/Challenges"
+import RelationshipCare from "../../pages/RelationshipCare"
 
 export default function AppShell() {
   useEffect(() => {
@@ -48,6 +51,9 @@ export default function AppShell() {
           <Route path="/future" element={<FuturePlans />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/treats" element={<Treats />} />
+          <Route path="/know-me" element={<KnowMe />} />
+          <Route path="/challenges" element={<Challenges />} />
+          <Route path="/relationship-care" element={<RelationshipCare />} />
           {/* More routes will be added per module */}
         </Routes>
       </main>

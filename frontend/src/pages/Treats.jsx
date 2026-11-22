@@ -637,13 +637,19 @@ function TreatCalendar({ items }) {
 }
 
 // ─── Stats tab ─────────────────────────────────────────
-function StatsGrid({ cards }) {
+function StatsGrid({ stats }) {
+  const statCards = [
+    { emoji: "🎁", label: "Treats Given", value: stats?.treats_given ?? 0 },
+    { emoji: "💝", label: "Treats Received", value: stats?.treats_received ?? 0 },
+    { emoji: "⏳", label: "Pending Treats", value: stats?.pending ?? 0 },
+    { emoji: "⚡", label: "Spontaneous", value: stats?.spontaneous_given ?? 0 },
+  ]
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "1rem" }}>
-      {cards.map((s, i) => (
+      {statCards.map((s, i) => (
         <div key={i} className="glass-card" style={{ padding: "1.5rem", textAlign: "center" }}>
           <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>{s.emoji}</div>
-                    <div style={{ fontFamily: "var(--font-display)", fontSize: "2.5rem", color: "var(--color-wine-deep)", fontWeight: 600 }}>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.5rem", color: "var(--color-wine-deep)", fontWeight: 600 }}>
             {s.value}
           </div>
           <div style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginTop: "0.25rem" }}>
@@ -1096,13 +1102,6 @@ export default function Treats() {
   const myWishlist = wishlist.filter((w) => w.created_by === currentUserId)
   const partnerWishlist = wishlist.filter((w) => w.created_by !== currentUserId)
 
-    const statCards = [
-    { emoji: "🎁", label: "Treats Given", value: stats?.treats_given ?? 0 },
-    { emoji: "💝", label: "Treats Received", value: stats?.treats_received ?? 0 },
-    { emoji: "⏳", label: "Pending Treats", value: stats?.pending ?? 0 },
-    { emoji: "⚡", label: "Spontaneous", value: stats?.spontaneous_given ?? 0 },
-  ]
-
   if (loading) {
     return (
       <div style={{ minHeight: "100vh" }}>
@@ -1244,42 +1243,7 @@ export default function Treats() {
                 <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>
                   Treat Statistics
                 </h2>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "1rem" }}>
-                  {[
-                    { emoji: "🎁", label: "Treats Given", value: stats?.treats_given ?? 0 },
-                    { emoji: "💝", label: "Treats Received", value: stats?.treats_received ?? 0 },
-                    { emoji: "⏳", label: "Pending Treats", value: stats?.pending ?? 0 },
-                    { emoji: "⚡", label: "Spontaneous", value: stats?.spontaneous_given ?? 0 },
-                  ].map((s, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.1 }}
-                      className="glass-card"
-                      style={{ padding: "1.5rem", textAlign: "center" }}
-                    >
-                      <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>{s.emoji}</div>
-                      <div style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "2.5rem",
-                        color: "var(--color-wine-deep)",
-                        fontWeight: 600,
-                        lineHeight: 1
-                      }}>
-                        {s.value}
-                      </div>
-                      <div style={{
-                        fontSize: "0.75rem",
-                        color: "rgba(113,57,77,0.5)",
-                        marginTop: "0.5rem",
-                        fontFamily: "var(--font-sans)"
-                      }}>
-                        {s.label}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+                <StatsGrid stats={stats} />
               </div>
             )}
           </motion.div>
