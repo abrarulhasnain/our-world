@@ -1,400 +1,495 @@
-import { useState, useEffect, useCallback } from "react"
-import { motion } from "framer-motion"
-import {
-  Heart, MessageCircle, CheckClock, Mail, Users, Phone,
-  EyeOff, RefreshCw, AlertTriangle,
-} from "lucide-react"
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
-const API = "http://localhost:8000/api/v1"
-const CURRENT_USER_ID = "2e4976b6-c894-4216-aae1-a80075140990"
-const PARTNER_ID = "bb3ac8e0-cc35-44d8-8522-b4f26e2564bb"
-const PARTNER_NAME = "Manahil"
-const MY_NAME = "Abrar"
+const API = "http://localhost:8000/api/v1";
+const CURRENT_USER_ID = "2e4976b6-c894-4216-aae1-a80075140990";
+const PARTNER_ID = "bb3ac8e0-cc35-44d8-8522-b4f26e2564bb";
+const PARTNER_NAME = "Manahil";
+const MY_NAME = "Abrar";
 
-const token = () => localStorage.getItem("sb_access_token")
-const headers = () => ({
-  Authorization: `Bearer ${token()}`,
-  "Content-Type": "application/json",
-})
+const token = () => {
+  return localStorage.getItem("sb_access_token");
+};
 
-const TABS = [
-  { id: "mood", label: "ðŸ’­ Mood", icon: Heart },
-  { id: "talk", label: "ðŸ—£ Talk", icon: MessageCircle },
-  { id: "checkin", label: "â¤ï¸ Check-in", icon: CheckClock },
-  { id: "appreciation", label: "ðŸ™ Appreciation", icon: Mail },
-  { id: "misunderstanding", label: "ðŸ¤ Misunderstanding", icon: Users },
-  { id: "bothered", label: "ðŸ˜” Bothered Me", icon: Phone },
-  { id: "apology", label: "ðŸ“ Apology", icon: Mail },
-  { id: "invisible", label: "ðŸŒ™ Invisible Mode", icon: EyeOff },
-]
+const headers = () => {
+  return {
+    Authorization: `Bearer ${token()}`,
+  };
+};
 
 const MOOD_EMOJIS = {
-  happy: "ðŸ˜Š", loved: "ðŸ’•", peaceful: "ðŸ˜Œ",
-  sad: "ðŸ˜¢", frustrated: "ðŸ˜¤", anxious: "ðŸ˜°",
-  tired: "ðŸ˜´", unwell: "ðŸ¤’", numb: "ðŸ˜¶", excited: "ðŸ¤©",
-}
+  happy: "😊",
+  loved: "🥰",
+  peaceful: "😌",
+  sad: "😢",
+  frustrated: "😤",
+  anxious: "😰",
+  tired: "😫",
+  unwell: "🤒",
+  numb: "😐",
+  excited: "🤩",
+};
 
-const MOOD_LIST = Object.entries(MOOD_EMOJIS)
+const TABS = ["mood", "talk", "checkin", "appreciation", "misunderstanding", "bothered", "apology", "invisible"];
 
-const pageVariants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-}
+const ComingSoon = () => {
+  return (
+    <motion.div>
+      Coming Soon...
+    </motion.div>
+  );
+};
 
-const listStagger = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.07, delayChildren: 0.12, ease: "easeOut" } },
-}
+const MoodTab = ({
+  currentMoods,
+  moodHistory,
+  selectedMood,
+  setSelectedMood,
+  moodNote,
+  setMoodNote,
+  currentUserId,
+  setCurrentMoods,
+  setMoodHistory,
+}) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-const cardItem = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
-}
+  const userMood =
+    currentMoods && currentMoods[currentUserId]
+      ? currentMoods[currentUserId]
+      : null;
+  const partnerMood =
+    currentMoods && currentMoods[PARTNER_ID]
+      ? currentMoods[PARTNER_ID]
+      : null;
 
-function formatLoggedAt(iso) {
-  if (!iso) return ""
-  try { return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) }
-  catch { return "" }
-}
-
-function formatDate(iso) {
-  if (!iso) return ""
-  try { return new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) }
-  catch { return "" }
-}
-
-function asArray(data) {
-  if (!data) return []
-  return Array.isArray(data) ? data : (data.data || [])
-}
-
-export default function RelationshipCare() {
-  const [activeTab, setActiveTab] = useState("mood")
-  const [currentUserId, setCurrentUserId] = useState(CURRENT_USER_ID)
-
-  const [currentMoods, setCurrentMoods] = useState({ my: null, partner: null })
-  const [moodHistory, setMoodHistory] = useState([])
-  const [talkRequests, setTalkRequests] = useState([])
-  const [checkins, setCheckins] = useState([])
-
-  const [appreciations, setAppreciations] = useState([])
-  const [misunderstandings, setMisunderstandings] = useState([])
-  const [issues, setIssues] = useState([])
-  const [apologies, setApologies] = useState([])
-  const [drafts, setDrafts] = useState([])
-
-  const [invisibleContent, setInvisibleContent] = useState("")
-  const [appForm, setAppForm] = useState({ title: "", message: "", unlock_at: "" })
-  const [misForm, setMisForm] = useState({ title: "" })
-  const [issueForm, setIssueForm] = useState({ title: "", what_happened: "", how_it_felt: "", what_i_wish: "" })
-  const [apologyForm, setApologyForm] = useState({ what_happened: "", my_role: "", perceived_impact: "", apology: "", commitment: "", need_from_partner: "" })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [form, setForm] = useState({
-    topic: "", description: "", suggested_time: "",
-    checkin_date: new Date().toISOString().split("T")[0],
-    what_went_well: "", what_bothered: "", what_made_happy: "",
-    improvement: "", additional_note: "",
-  })
-  const [submitting, setSubmitting] = useState(false)
-  const [selectedMood, setSelectedMood] = useState(null)
-  const [moodNote, setMoodNote] = useState("")
-  const [showSentAppreciations, setShowSentAppreciations] = useState(false)
-  const [misPerspective, setMisPerspective] = useState("")
-  const [showMisPerspective, setShowMisPerspective] = useState(false)
-  const [misWhatLearned, setMisWhatLearned] = useState("")
-  const [resolvedMisId, setResolvedMisId] = useState(null)
-  const [expandedMisId, setExpandedMisId] = useState(null)
-
-
-
-const receivedAppreciations = appreciations.filter((a) => (a.created_by || a.from_id || a.user_id) !== currentUserId)
-const sentAppreciations = appreciations.filter((a) => (a.created_by || a.from_id || a.user_id) === currentUserId)
-const receivedApologies = apologies.filter((a) => (a.created_by || a.from_id || a.user_id) !== currentUserId)
-
-const loadMoods = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/mood", { headers: headers() })
-    const data = await res.json()
-    setCurrentMoods({ my: data.data?.my ?? null, partner: data.data?.partner ?? null })
-  } catch {
-    setError("Couldn't load moods")
-  }
-}, [])
-
-const loadTalks = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/talk", { headers: headers() })
-    const data = await res.json()
-    setTalkRequests(asArray(data))
-  } catch {
-    setError("Couldn't load talk requests")
-  }
-}, [])
-
-const loadCheckins = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/checkins", { headers: headers() })
-    const data = await res.json()
-    setCheckins(asArray(data))
-  } catch {
-    setError("Couldn't load check-ins")
-  }
-}, [])
-
-const loadAppreciations = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/appreciations", { headers: headers() })
-    const data = await res.json()
-    setAppreciations(asArray(data))
-  } catch {
-    setError("Couldn't load appreciations")
-  }
-}, [])
-
-const loadMisunderstandings = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/misunderstandings", { headers: headers() })
-    const data = await res.json()
-    setMisunderstandings(asArray(data))
-  } catch {
-    setError("Couldn't load misunderstandings")
-  }
-}, [])
-
-const loadIssues = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/issues", { headers: headers() })
-    const data = await res.json()
-    setIssues(asArray(data))
-  } catch {
-    setError("Couldn't load issues")
-  }
-}, [])
-
-const loadApologies = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/apologies", { headers: headers() })
-    const data = await res.json()
-    setApologies(asArray(data))
-  } catch {
-    setError("Couldn't load apologies")
-  }
-}, [])
-
-const loadDrafts = useCallback(async () => {
-  try {
-    const res = await fetch(API + "/communication/drafts", { headers: headers() })
-    const data = await res.json()
-    setDrafts(asArray(data))
-  } catch {
-    setError("Couldn't load drafts")
-  }
-}, [])
-
-const isPartnerRequest = (req) => String(req.created_by || req.from_id || req.user_id || "") === PARTNER_ID
-
-const handleAcknowledge = async (id) => {
-  try {
-    await fetch(API + "/communication/talk/" + id + "/acknowledge", { method: "POST", headers: headers() })
-    await loadTalks()
-  } catch {
-    window.alert("Couldn't acknowledge.")
-  }
-}
-
-const handleResolve = async (id) => {
-  try {
-    await fetch(API + "/communication/talk/" + id + "/resolve", { method: "POST", headers: headers() })
-    await loadTalks()
-  } catch {
-    window.alert("Couldn't resolve.")
-  }
-}
-
-const handleRevealMisunderstanding = async (id) => {
-  setSubmitting(true)
-  try {
-    await fetch(API + "/misunderstandings/" + id + "/reveal", { method: "POST", headers: headers() })
-    await loadMisunderstandings()
-  } catch {
-    window.alert("Couldn't reveal sides.")
-  } finally {
-    setSubmitting(false)
-  }
-}
-
-const handleResolveMisunderstanding = async (id) => {
-  setSubmitting(true)
-  try {
-    await fetch(API + "/misunderstandings/" + id + "/resolve", {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify({ what_learned: misWhatLearned.trim() }),
-    })
-    setResolvedMisId((prev) => prev || id)
-    setMisWhatLearned("")
-    await loadMisunderstandings()
-  } catch {
-    window.alert("Couldn't mark resolved.")
-  } finally {
-    setSubmitting(false)
-  }
-}
-
-const unlockTimeLeft = (iso) => {
-  if (!iso) return null
-  const ms = new Date(iso).getTime() - Date.now()
-  if (ms <= 0) return null
-  const h = Math.floor(ms / 3600000)
-  const m = Math.floor((ms % 3600000) / 60000)
-  return h + "h " + m + "m"
-}
-
-const statusBadge = (status) => {
-  const styles = {
-    open: { bg: "rgba(113,57,77,0.1)", color: "rgba(113,57,77,0.8)" },
-    perspectives_submitted: { bg: "rgba(170,130,200,0.15)", color: "#8E44AD" },
-    revealed: { bg: "rgba(232,137,167,0.15)", color: "#B03A5E" },
-    resolved: { bg: "rgba(21,122,92,0.15)", color: "#157A5C" },
-  }
-  return styles[status] || styles.open
-}
-
-const inputStyle = {
-  padding: "0.7rem 0.9rem", borderRadius: "0.7rem",
-  border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)",
-  fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none",
-}
-
-const textareaStyle = {
-  width: "100%", padding: "0.7rem 0.9rem", borderRadius: "0.7rem",
-  border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)",
-  fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none", resize: "none",
-}
-
-  useEffect(() => {
-    let cancelled = false
-    async function bootstrap() {
-      setLoading(true)
-      setError(null)
-      try {
-        await Promise.all([
-          loadMoods(), loadTalks(), loadCheckins(),
-          loadAppreciations(), loadMisunderstandings(),
-          loadIssues(), loadApologies(), loadDrafts()
-        ])
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
+  const handleLogMood = async () => {
+    if (!selectedMood) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      await fetch(`${API}/communication/mood`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ mood: selectedMood, note: moodNote }),
+      });
+      setSelectedMood(null);
+      setMoodNote("");
+      // Fetch updated current mood
+      const res = await fetch(`${API}/communication/mood/current`, {
+        headers: headers(),
+      });
+      const data = await res.json();
+      setCurrentMoods(data);
+    } catch (err) {
+      setError("Failed to log mood");
+    } finally {
+      setSubmitting(false);
     }
-    bootstrap()
-    return () => { cancelled = true }
-  }, [activeTab, loadMoods, loadTalks, loadCheckins, loadAppreciations, loadMisunderstandings, loadIssues, loadApologies, loadDrafts])
+  };
 
-  /* Mood actions */
-  const handleSelectMood = (mood) => setSelectedMood(selectedMood === mood ? null : mood)
-  const handleLogMood = async (e) => { e.preventDefault(); if (!selectedMood) return window.alert("Please select a mood"); setSubmitting(true); try { await fetch(API + "/communication/mood", { method: "POST", headers: headers(), body: JSON.stringify({ mood: selectedMood, note: moodNote.trim() || null }) }); setSelectedMood(null); setMoodNote(""); await loadMoods() } catch { window.alert("Couldn't log mood. Try again.") } finally { setSubmitting(false) } }
-
-  const handleCreateTalk = async (e) => { e.preventDefault(); setSubmitting(true); try { await fetch(API + "/communication/talk", { method: "POST", headers: headers(), body: JSON.stringify({ topic: form.topic.trim() || null, description: form.description.trim() || null, suggested_time: form.suggested_time || null }) }); setForm({ ...form, topic: "", description: "", suggested_time: "" }); await loadTalks() } catch { window.alert("Couldn't send talk request.") } finally { setSubmitting(false) } }
-
-  const handleSubmitCheckin = async (e) => { e.preventDefault(); if (!form.what_went_well.trim() || !form.what_made_happy.trim()) return window.alert("Please fill in the required fields"); setSubmitting(true); try { await fetch(API + "/communication/checkins", { method: "POST", headers: headers(), body: JSON.stringify({ checkin_date: form.checkin_date, what_went_well: form.what_went_well.trim(), what_bothered: form.what_bothered.trim(), what_made_happy: form.what_made_happy.trim(), improvement: form.improvement.trim(), additional_note: form.additional_note.trim() }) }); setForm({ ...form, checkin_date: new Date().toISOString().split("T")[0], what_went_well: "", what_bothered: "", what_made_happy: "", improvement: "", additional_note: "" }); await loadCheckins() } catch { window.alert("Couldn't submit check-in.") } finally { setSubmitting(false) } }
-
-  /* Appreciations */
-  const handleSendAppreciation = async (e) => { e.preventDefault(); if (!appForm.title.trim() || !appForm.message.trim()) return window.alert("Please fill in the title and message"); setSubmitting(true); try { await fetch(API + "/communication/appreciations", { method: "POST", headers: headers(), body: JSON.stringify({ title: appForm.title.trim(), message: appForm.message.trim(), unlock_at: appForm.unlock_at || null }) }); setAppForm({ title: "", message: "", unlock_at: "" }); await loadAppreciations() } catch { window.alert("Couldn't send appreciation. Try again.") } finally { setSubmitting(false) } }
-
-  const handleCreateMisunderstanding = async (e) => { e.preventDefault(); if (!misForm.title.trim()) return window.alert("Please give it a title"); setSubmitting(true); try { await fetch(API + "/communication/misunderstandings", { method: "POST", headers: headers(), body: JSON.stringify({ title: misForm.title.trim() }) }); setMisForm({ title: "" }); await loadMisunderstandings() } catch { window.alert("Couldn't create misunderstanding. Try again.") } finally { setSubmitting(false) } }
-
-  const handleSubmitPerspective = async (id) => { if (!misPerspective.trim()) return window.alert("Please share your perspective"); setSubmitting(true); try { await fetch(API + "/misunderstandings/" + id + "/perspective", { method: "POST", headers: headers(), body: JSON.stringify({ perspective: misPerspective.trim() }) }); setShowMisPerspective(true); setMisPerspective(""); await loadMisunderstandings() } catch { window.alert("Couldn't submit perspective.") } finally { setSubmitting(false) } }
-
-  const handleMarkResolved = async (id) => { setSubmitting(true); try { await fetch(API + "/misunderstandings/" + id + "/resolve", { method: "POST", headers: headers() }); setResolvedMisId(prev => prev || id); await loadMisunderstandings() } catch { window.alert("Couldn't mark resolved.") } finally { setSubmitting(false) } }
-
-
-  const handleCreateIssue = async (e) => { e.preventDefault(); if (!issueForm.title.trim() || !issueForm.what_happened.trim()) return window.alert("Please fill in the required fields"); setSubmitting(true); try { await fetch(API + "/communication/issues", { method: "POST", headers: headers(), body: JSON.stringify({ ...issueForm }) }); setIssueForm({ title: "", what_happened: "", how_it_felt: "", what_i_wish: "" }); await loadIssues() } catch { window.alert("Couldn't create issue. Try again.") } finally { setSubmitting(false) } }
-
-  const handleShareIssue = async (id) => { try { await fetch(API + "/issues/" + id + "/share", { method: "POST", headers: headers() }); await loadIssues() } catch { window.alert("Couldn't share issue.") } }
-
-  const handleResolveIssue = async (id) => { try { await fetch(API + "/issues/" + id + "/resolve", { method: "POST", headers: headers() }); await loadIssues() } catch { window.alert("Couldn't mark resolved.") } }
-
-  const handleSaveApology = async (e) => { e.preventDefault(); if (!form.apology) return window.alert("Please write an apology"); setSubmitting(true); try { await fetch(API + "/communication/apologies", { method: "POST", headers: headers(), body: JSON.stringify({ what_happened: form.what_happened, my_role: form.my_role, perceived_impact: form.perceived_impact, apology: form.apology, commitment: form.commitment, need_from_partner: form.need_from_partner }) }); setForm({ what_happened: "", my_role: "", perceived_impact: "", apology: "", commitment: "", need_from_partner: "" }); await loadApologies() } catch { window.alert("Couldn't save apology.") } finally { setSubmitting(false) } }
-
-  const handleSendApology = async (e) => { e.preventDefault(); if (!form.apology) return window.alert("Please write an apology"); setSubmitting(true); try { const res = await fetch(API + "/communication/apologies", { method: "POST", headers: headers(), body: JSON.stringify({ what_happened: form.what_happened, my_role: form.my_role, perceived_impact: form.perceived_impact, apology: form.apology, commitment: form.commitment, need_from_partner: form.need_from_partner }) }); const data = await res.json(); if (data.data?.id) { await fetch(API + "/communication/apologies/" + data.data.id + "/send", { method: "POST", headers: headers() }) } setForm({ what_happened: "", my_role: "", perceived_impact: "", apology: "", commitment: "", need_from_partner: "" }); await loadApologies() } catch { window.alert("Couldn't send apology.") } finally { setSubmitting(false) } }
-
-  const handleSaveDraft = async (e) => { e.preventDefault(); if (!invisibleContent.trim()) return window.alert("Please write something"); setSubmitting(true); try { await fetch(API + "/communication/drafts", { method: "POST", headers: headers(), body: JSON.stringify({ content: invisibleContent.trim() }) }); setInvisibleContent(""); await loadDrafts() } catch { window.alert("Couldn't save draft.") } finally { setSubmitting(false) } }
-
-  const handleShareDraft = async (id) => { try { await fetch(API + "/drafts/" + id + "/share", { method: "POST", headers: headers() }); await loadDrafts() } catch { window.alert("Couldn't share draft.") } }
-
-  const handleDeleteDraft = async (id) => { try { await fetch(API + "/drafts/" + id + "", { method: "DELETE", headers: headers() }); await loadDrafts() } catch { window.alert("Couldn't delete draft.") } }
-
-
-  /* Header */
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
+  // Format date function
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+    });
+  };
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--color-ivory)" }}>
-      <motion.header initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "1.5rem 2.5rem", borderBottom: "1px solid rgba(255,212,224,0.4)" }}>
-        <div>
-          <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.4)", textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem" }}>{greeting}</p>
-          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)" }}>Relationship Care <span style={{ color: "var(--color-rose)" }}>â™¡</span></h2>
+    <motion.div>
+      <section className="mb-8">
+        <p className="section-eyebrow text-gray-500 text-sm">Mood</p>
+        <div className="grid grid-cols-2 gap-6 mt-4">
+          {/* My Mood Card */}
+          <div className="glass-card p-6">
+            <p className="text-sm text-gray-400">My Mood</p>
+            {userMood
+              ? (
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="text-2xl">{MOOD_EMOJIS[userMood.mood] || "🙂"}</span>
+                  <span>{userMood.mood ? userMood.mood : "unknown"}</span>
+                  {userMood.note && <span className="ml-2 text-gray-400">({userMood.note})</span>}
+                </div>
+              ) : (
+                <p className="text-gray-500 mt-2">Not logged yet</p>
+              )}
+          </div>
+
+          {/* Manahil's Mood Card */}
+          <div className="glass-card p-6">
+            <p className="text-sm text-gray-400">Manahil's Mood</p>
+            {partnerMood
+              ? (
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="text-2xl">{MOOD_EMOJIS[partnerMood.mood] || "🙂"}</span>
+                  <span>{partnerMood.mood ? partnerMood.mood : "unknown"}</span>
+                  {partnerMood.note && <span className="ml-2 text-gray-400">({partnerMood.note})</span>}
+                </div>
+              ) : (
+                <p className="text-gray-500 mt-2">Not logged yet</p>
+              )}
+          </div>
         </div>
-        <div style={{ width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem", background: "linear-gradient(135deg, #E889A7, #D66588)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)" }}>{MY_NAME[0]?.toUpperCase()}</div>
-      </motion.header>
-      <motion.div variants={pageVariants} initial="hidden" animate="show" style={{ padding: "2rem 2.5rem 3rem" }}>
-        {/* Tab bar */}
-        <motion.div variants={listStagger} initial="hidden" animate="show" className="glass-card" style={{ padding: "0.5rem", marginBottom: "2rem", display: "flex", gap: "0.25rem", overflowX: "auto", scrollbarWidth: "none" }}>
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id
-            return (<motion.button key={id} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setActiveTab(id)} style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.55rem 1rem", borderRadius: "1rem", border: "none", background: isActive ? "linear-gradient(135deg, #E889A7 0%, #D66588 100%)" : "rgba(255,212,224,0.35)", color: isActive ? "white" : "rgba(113,57,77,0.65)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", boxShadow: isActive ? "var(--shadow-soft)" : "none" }}> <Icon size={13} strokeWidth={isActive ? 2.2 : 1.6} /> {label} </motion.button>)
-          })}
-        </motion.div>
-        {/* Tab content */}
-        <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} style={{ minHeight: "560px" }}>
-          {loading && (<motion.div variants={cardItem} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "400px", gap: "0.75rem" }}><RefreshCw size={20} style={{ color: "var(--color-rose)", animation: "spin 1s linear infinite" }} /><p style={{ fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.6)", fontSize: "0.9rem" }}>Loading your care space\u2026</p></motion.div>)}
-          {error && (<motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem 2rem" }}><p style={{ fontFamily: "var(--font-sans)", color: "var(--color-rose-deep)", fontSize: "0.9rem", marginBottom: "0.75rem" }}><AlertTriangle size={16} style={{ display: "inline", verticalAlign: "middle", marginRight: "0.4rem" }} />{error}</p><button onClick={() => { setError(null); window.location.reload() }} className="btn-ghost" style={{ padding: "0.5rem 1rem", fontSize: "0.85rem" }}>Retry</button></motion.div>)}
-          {!loading && !error && (<>)
+      </section>
 
+      <section className="mb-8">
+        <p className="section-eyebrow text-gray-500 text-sm">Select Your Mood</p>
+        <div className="grid grid-cols-5 gap-2 mt-4">
+          {Object.keys(MOOD_EMOJIS).map((mood) => (
+            <button
+              key={mood}
+              className={`
+                px-3 py-2 rounded transition-colors
+                ${selectedMood === mood
+                  ? "bg-pink-200 text-pink-600"
+                  : "text-pink-400 hover:bg-pink-200"}
+              `}
+              onClick={() => setSelectedMood(mood)}
+            >
+              {MOOD_EMOJIS[mood]}
+            </button>
+          ))}
+        </div>
 
-            {/* TAB 1: MOOD */}
-            {activeTab === "mood" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}><motion.div variants={cardItem} style={{ flex: 1, minWidth: "220px", display: "flex", flexDirection: "column", gap: "0.5rem", padding: "1.25rem", background: "rgba(255,212,224,0.25)", borderRadius: "1rem" }}><p className="section-eyebrow" style={{ marginBottom: "0.25rem" }}>MY MOOD</p>{currentMoods.my ? (<><div style={{ fontSize: "2.5rem", lineHeight: 1 }}">{MOOD_EMOJIS[currentMoods.my.mood] || "\u23F0"}</div><p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)", margin: 0 }}">{String(currentMoods.my.mood).charAt(0).toUpperCase() + String(currentMoods.my.mood).slice(1)}</p><p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}">{formatLoggedAt(currentMoods.my.logged_at)}</p></>) : (<><div style={{ fontSize: "2.5rem", lineHeight: 1, opacity: 0.4 }}">\u23F0</div><p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)", margin: 0 }}>Not logged yet</p><p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}">{MY_NAME} hasn't logged a mood today</p></>)}</motion.div>
-
-
-            <motion.div variants={cardItem} style={{ flex: 1, minWidth: "220px", display: "flex", flexDirection: "column", gap: "0.5rem", padding: "1.25rem", background: "rgba(155,145,210,0.15)", borderRadius: "1rem" }}><p className="section-eyebrow" style={{ marginBottom: "0.25rem" }}>{PARTNER_NAME.toUpperCase()}\u2019S MOOD</p>{currentMoods.partner ? (<><div style={{ fontSize: "2.5rem", lineHeight: 1 }}">{MOOD_EMOJIS[currentMoods.partner.mood] || "\u23F0"}</div><p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)", margin: 0 }}">{String(currentMoods.partner.mood).charAt(0).toUpperCase() + String(currentMoods.partner.mood).slice(1)}</p><p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}">{formatLoggedAt(currentMoods.partner.logged_at)}</p></>) : (<><div style={{ fontSize: "2.5rem", lineHeight: 1, opacity: 0.4 }}">\u23F0</div><p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)", margin: 0 }}>Not shared yet</p><p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}">{PARTNER_NAME} hasn't shared a mood today</p></>)}</motion.div></motion.div>
-
-
-            <motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}><p className="section-eyebrow">LOG MY MOOD</p><div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "0.75rem" }}>{MOOD_LIST.map(([mood, emoji]) => { const selected = selectedMood === mood; return (<motion.button key={mood} whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => handleSelectMood(mood)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem", padding: "0.9rem 0.5rem", borderRadius: "1rem", border: selected ? "2px solid var(--color-rose)" : "1px solid rgba(255,212,224,0.6)", background: selected ? "linear-gradient(135deg, #E889A7 0%, #D66588 100%)" : "rgba(255,248,250,0.7)", color: selected ? "white" : "rgba(113,57,77,0.8)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", fontWeight: 500, cursor: "pointer", transition: "all 0.2s ease" }}><span style={{ fontSize: "1.5rem", lineHeight: 1 }}">{emoji}</span><span>{mood.charAt(0).toUpperCase() + mood.slice(1)}</span></motion.button>)})}
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}><label style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, color: "rgba(113,57,77,0.65)", textTransform: "uppercase", letterSpacing: "0.08em" }}>Optional note</label><textarea value={moodNote} onChange={(e) => setMoodNote(e.target.value)} rows={2} placeholder="How are you feeling, really?" style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "0.7rem", border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)", fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none", resize: "none" }} /></div>
-                    <button onClick={handleLogMood} className="btn-primary" disabled={submitting || !selectedMood} style={{ width: "fit-content", marginTop: "0.5rem", padding: "0.7rem 1.75rem", fontSize: "0.9rem" }}>{submitting ? "Logging\u2026" : `Log Mood ${selectedMood ? MOOD_EMOJIS[selectedMood] : ""}`}</button>
-                  </motion.div>
-
-
-            <motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", marginTop: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">MOOD HISTORY â€” LAST 7 DAYS</p></div>{moodHistory.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No mood entries yet. Log your first mood above â¤</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>{moodHistory.map((entry) => (<motion.div key={entry.logged_at + entry.mood} variants={cardItem} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.6rem 0.9rem", borderRadius: "0.8rem", background: "rgba(255,248,250,0.6)" }}><div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flex: 1 }}><span style={{ fontSize: "1.3rem" }}">{MOOD_EMOJIS[entry.mood] || "\u23F0"}</span><span style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", fontWeight: 500, color: "var(--color-wine-deep)" }}>{String(entry.mood).charAt(0).toUpperCase() + String(entry.mood).slice(1)}</span><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginLeft: "auto" }}">{formatDate(entry.logged_at)} \u00B7 {formatLoggedAt(entry.logged_at)}</span></div>{entry.note && <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.55)", fontStyle: "italic", maxWidth: "340px" }}">{entry.note}</p>}</motion.div>))}</motion.div>)}</motion.div>)}
-
-
-            {/* TAB 2: TALK */}
-            {activeTab === "talk" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", marginBottom: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}><p className="section-eyebrow">NEW TALK REQUEST</p><form onSubmit={handleCreateTalk} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}><input type="text" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="Topic for the conversation" style={{ padding: "0.7rem 0.9rem", borderRadius: "0.7rem", border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)", fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none" }} /><textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} placeholder="A little context or what's on your mind\u2026" style={{ padding: "0.7rem 0.9rem", borderRadius: "0.7rem", border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)", fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none", resize: "vertical" }} /><div style={{ display: "flex", gap: "0.75rem" }}><input type="date" value={form.suggested_time} onChange={(e) => setForm({ ...form, suggested_time: e.target.value })} style={{ padding: "0.6rem 0.9rem", borderRadius: "0.7rem", border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)", fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none" }} /><button type="submit" className="btn-primary" disabled={submitting} style={{ padding: "0.7rem 1.5rem", fontSize: "0.9rem" }}>{submitting ? "Sending\u2026" : "Send Request"}</button></div></form></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}><p className="section-eyebrow">TALK REQUESTS</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{talkRequests.length} pending</span></div>{talkRequests.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No pending talk requests right now \u2014 check back soon \u2764</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>{talkRequests.map((req) => { const isPartner = isPartnerRequest(req); return (<motion.div key={req.id} variants={cardItem} style={{ padding: "1rem", borderRadius: "0.8rem", background: "rgba(255,248,250,0.7)", borderLeft: isPartner ? "3px solid var(--color-rose)" : "3px solid var(--color-sky)" }}><div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}><h4 style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", fontWeight: 600, color: "var(--color-wine-deep)" }}>{req.topic || "Untitled"}</h4><span style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.45)", background: "rgba(255,212,224,0.2)", padding: "0.15rem 0.5rem", borderRadius: "0.5rem" }}>{formatDate(req.created_at || req.created_at)}</span></div>{req.description && <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.55)", margin: "0.5rem 0", fontStyle: "italic" }}>{req.description}</p>}<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}><button onClick={() => handleAcknowledge(req.id)} className="btn-ghost" style={{ padding: "0.4rem 0.85rem", fontSize: "0.8rem" }}>Acknowledge</button>{isPartner && <button onClick={() => handleResolve(req.id)} className="btn-ghost" style={{ padding: "0.4rem 0.85rem", fontSize: "0.8rem", background: "linear-gradient(135deg, #E889A7, #D66588)", color: "white", border: "none", borderRadius: "0.7rem" }}">Mark Discussed</button>}</div></motion.div>)})}</motion.div>)}</motion.div>)}
-
-            {/* TAB 3: CHECK-IN */}
-            {activeTab === "checkin" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", marginBottom: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}><p className="section-eyebrow">DAILY CHECK-IN</p><h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", marginBottom: "0.75rem" }}>How was your day?</h3><form onSubmit={handleSubmitCheckin} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}><input type="date" value={form.checkin_date} onChange={(e) => setForm({ ...form, checkin_date: e.target.value })} style={inputStyle} /><textarea value={form.what_went_well} onChange={(e) => setForm({ ...form, what_went_well: e.target.value })} rows={3} placeholder="What went well today?" style={textareaStyle} /><textarea value={form.what_bothered} onChange={(e) => setForm({ ...form, what_bothered: e.target.value })} rows={3} placeholder="What bothered you?" style={textareaStyle} /><textarea value={form.what_made_happy} onChange={(e) => setForm({ ...form, what_made_happy: e.target.value })} rows={3} placeholder="What made you happy?" style={textareaStyle} /><textarea value={form.improvement} onChange={(e) => setForm({ ...form, improvement: e.target.value })} rows={2} placeholder="What could have been better?" style={textareaStyle} /><textarea value={form.additional_note} onChange={(e) => setForm({ ...form, additional_note: e.target.value })} rows={2} placeholder="Anything else you want to share?" style={textareaStyle} /><button type="submit" className="btn-primary" disabled={submitting} style={{ width: "fit-content", padding: "0.7rem 1.5rem", fontSize: "0.9rem" }}>{submitting ? "Saving\u2026" : "Save Check-in"}</button></form></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">CHECK-IN HISTORY</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{checkins.length} entries</span></div>{checkins.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No check-ins yet. Share your day above \u2764</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>{checkins.map((entry) => (<motion.div key={entry.checkin_date || entry.id} variants={cardItem} style={{ padding: "1rem", borderRadius: "0.8rem", background: "rgba(255,248,250,0.7)" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: "1rem" }}><div style={{ flex: 1 }}>{entry.what_went_well && (<p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.7)", margin: "0 0 0.3rem 0" }}><span style={{ fontWeight: 600, color: "var(--color-wine-deep)" }}>Went well:</span> {entry.what_went_well}</p>)}<p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.7)", margin: "0 0 0.3rem 0" }}><span style={{ fontWeight: 600, color: "var(--color-wine-deep)" }}>Made you happy:</span> {entry.what_made_happy}</p>{entry.what_bothered && (<p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.7)", margin: 0 }}><span style={{ fontWeight: 600, color: "var(--color-wine-deep)" }}>Bothered you:</span> {entry.what_bothered}</p>)}</div><p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}>{formatDate(entry.checkin_date || entry.created_at)}</p></div></motion.div>))}</motion.div>)}</motion.div>)}
-
-            {/* TAB 4: APPRECIATION */}
-            {activeTab === "appreciation" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, #FFF0F4, #FFE8EF)", marginBottom: "1.5rem" }}><p className="section-eyebrow">SEND APPRECIATION</p><h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", marginBottom: "1rem" }}>Tell them something beautiful \u2764\uFE0F</h3><form onSubmit={handleSendAppreciation} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}><input value={appForm.title} onChange={(e) => setAppForm({ ...appForm, title: e.target.value })} placeholder="Title (e.g. Thank you for...)" style={inputStyle} /><textarea value={appForm.message} onChange={(e) => setAppForm({ ...appForm, message: e.target.value })} rows={4} placeholder="Your appreciation message..." style={textareaStyle} /><input type="datetime-local" value={appForm.unlock_at ? new Date(appForm.unlock_at).toISOString().slice(0, 16) : ""} onChange={(e) => setAppForm({ ...appForm, unlock_at: e.target.value })} placeholder="Schedule reveal (optional)" style={inputStyle} /><button type="submit" className="btn-primary" disabled={submitting} style={{ width: "fit-content", padding: "0.7rem 1.5rem", fontSize: "0.9rem" }}>{submitting ? "Sending\u2026" : "Send Appreciation \u270C\uFE0F"}</button></form></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">RECEIVED APPRECIATIONS</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{receivedAppreciations.length} received</span></div>{receivedAppreciations.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No received appreciations yet.</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "1rem" }}>{receivedAppreciations.map((item) => { const unlockAt = item.unlock_at; const locked = unlockAt && new Date(unlockAt) > new Date(); return (<motion.div key={item.id} variants={cardItem} style={{ padding: "1.25rem 1.5rem", borderRadius: "1rem", background: locked ? "rgba(255,240,244,0.4)" : "rgba(255,248,250,0.6)", filter: locked ? "blur(6px)" : "none", pointerEvents: locked ? "none" : "auto", position: "relative" }}>{locked && (<motion.div style={{ position: "absolute", top: "0.75rem", right: "1rem", fontSize: "0.75rem", color: "rgba(113,57,77,0.45)", fontFamily: "var(--font-sans)" }}>Unlocks in {unlockTimeLeft(unlockAt)}</motion.div>)}<div style={{ fontSize: "3rem", lineHeight: 1, marginBottom: "0.5rem", color: "rgba(113,57,77,0.3)" }}">"</div><p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "1.1rem", color: "var(--color-wine-deep)", margin: "0 0 0.75rem 0" }}>{item.message}</p><p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", margin: 0 }}>{(item.from_name || PARTNER_NAME)} \u00B7 {formatDate(item.created_at)}</p></motion.div>)}))} </motion.div>)}</motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", marginTop: "1rem" }}><button onClick={() => setShowSentAppreciations(!showSentAppreciations)} className="btn-ghost" style={{ fontSize: "0.8rem", padding: "0.4rem 0.9rem", color: "rgba(113,57,77,0.7)" }}>{showSentAppreciations ? "Hide my sent appreciations" : "Show my sent appreciations"}</button>{showSentAppreciations && sentAppreciations.length > 0 && (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>{sentAppreciations.map((item) => (<motion.div key={item.id} variants={cardItem} style={{ padding: "0.75rem 1rem", borderRadius: "0.7rem", background: "rgba(255,248,250,0.5)", display: "flex", justifyContent: "space-between", alignItems: "center" }}><div><div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-wine-deep)" }}>{item.title}</div><div style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>{formatDate(item.created_at)}</div></div></motion.div>))}</motion.div>)}</motion.div>)}</motion.div>)}
-
-            {/* TAB 5: MISUNDERSTANDING */}
-            {activeTab === "misunderstanding" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", marginBottom: "1.5rem" }}><p className="section-eyebrow">NEW</p><h3 style={{ fontFamily: "var(--font-display)" }}>Something to work through</h3><form onSubmit={handleCreateMisunderstanding} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}><input value={misForm.title} onChange={(e) => setMisForm({ ...misForm, title: e.target.value })} placeholder="Give it a title..." style={inputStyle} /><button type="submit" className="btn-primary" disabled={submitting} style={{ width: "fit-content", padding: "0.7rem 1.5rem", fontSize: "0.9rem" }}>{submitting ? "Creating\u2026" : "Create \u2764\uFE0F"}</button></form></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">MISUNDERSTANDINGS</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{misunderstandings.length} items</span></div>{misunderstandings.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No misunderstandings yet.</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "1rem" }}>{misunderstandings.map((item) => { const status = item.status || "open"; const badge = statusBadge(status); return (<motion.div key={item.id} variants={cardItem} style={{ padding: "1.25rem 1.5rem", borderRadius: "1rem", background: "rgba(255,248,250,0.6)" }}><div style={{ display: "flex", alignItems: "start", justifyContent: "space-between", gap: "1rem" }}><div style={{ flex: 1 }}><div style={{ fontWeight: 600, fontSize: "1rem", color: "var(--color-wine-deep)", marginBottom: "0.25rem" }}>{item.title}</div><span style={{ fontSize: "0.7rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: badge.bg, color: badge.color, fontFamily: "var(--font-sans)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{status}</span></div></div>{status === "open" && (<motion.div style={{ marginTop: "0.9rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}><button onClick={() => setExpandedMisId(item.id)} className="btn-ghost" style={{ width: "fit-content", fontSize: "0.8rem", padding: "0.4rem 0.9rem" }}>Share Your Side</button>{expandedMisId === item.id && (<><textarea value={misPerspective} onChange={(e) => setMisPerspective(e.target.value)} rows={3} placeholder="Share your side of what happened\u2026" style={textareaStyle} /><button onClick={() => handleSubmitPerspective(item.id)} className="btn-primary" disabled={submitting} style={{ width: "fit-content", marginTop: "0.4rem", fontSize: "0.85rem", padding: "0.5rem 1.2rem" }}>Send Perspective</button>{showMisPerspective && (<p style={{ fontSize: "0.8rem", color: "rgba(21,122,92,0.8)", fontFamily: "var(--font-sans)", marginTop: "0.5rem" }}>Your perspective has been shared.</p>)}</>)}</motion.div>)} {status === "perspectives_submitted" && (<motion.div style={{ marginTop: "0.9rem", display: "flex", flexDirection: "column", gap: "0.5rem", alignItems: "flex-start" }}><p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.7)", margin: 0 }}>Both perspectives submitted. Ready to reveal?</p><button onClick={() => handleRevealMisunderstanding(item.id)} className="btn-primary" disabled={submitting} style={{ width: "fit-content", fontSize: "0.85rem", padding: "0.5rem 1.2rem" }}>Reveal Both Sides</button></motion.div>)} {status === "revealed" && (<motion.div style={{ marginTop: "0.9rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}><div style={{ display: "flex", gap: "1rem" }}><div style={{ flex: 1, padding: "0.85rem", background: "rgba(255,240,244,0.5)", borderRadius: "0.8rem" }}><div style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "var(--font-sans)", marginBottom: "0.3rem" }}>Your side</div><p style={{ fontSize: "0.85rem", color: "var(--color-wine-deep)", margin: 0 }}>{item.your_perspective || item.perspective || "\u2014"}</p></div><div style={{ flex: 1, padding: "0.85rem", background: "rgba(155,145,210,0.1)", borderRadius: "0.8rem" }}><div style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "var(--font-sans)", marginBottom: "0.3rem" }}>{PARTNER_NAME}\u2019s side</div><p style={{ fontSize: "0.85rem", color: "var(--color-wine-deep)", margin: 0 }}>{item.partner_perspective || "\u2014"}</p></div></div><textarea value={misWhatLearned} onChange={(e) => setMisWhatLearned(e.target.value)} rows={2} placeholder="What did we learn from this? (optional)" style={textareaStyle} /><button onClick={() => handleResolveMisunderstanding(item.id)} className="btn-primary" disabled={submitting} style={{ width: "fit-content", fontSize: "0.85rem", padding: "0.5rem 1.2rem" }}>Mark Resolved</button></motion.div>)} {status === "resolved" && (<motion.div style={{ marginTop: "0.9rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}><span style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: "rgba(21,122,92,0.15)", color: "#157A5C", fontWeight: 600, fontFamily: "var(--font-sans)" }}>Resolved \u2713</span><p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.7)", margin: 0 }}>{item.resolution || item.what_learned || "You worked through this together."}</p></motion.div>)})}</motion.div>)}</motion.div>)}</motion.div>)}
-
-            {/* TAB 6: BOTHERED ME */}
-            {activeTab === "bothered" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem" }}><p className="section-eyebrow">PRIVATE</p><h3 style={{ fontFamily: "var(--font-display)" }}>Something bothered me</h3><p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", marginBottom: "1rem" }}>This is saved privately. Share only when ready.</p><form onSubmit={handleCreateIssue} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}><input value={issueForm.title} onChange={(e) => setIssueForm({ ...issueForm, title: e.target.value })} placeholder="What happened?" required style={inputStyle} /><textarea value={issueForm.what_happened} onChange={(e) => setIssueForm({ ...issueForm, what_happened: e.target.value })} rows={3} placeholder="Tell me what happened\u2026" required style={textareaStyle} /><textarea value={issueForm.how_it_felt} onChange={(e) => setIssueForm({ ...issueForm, how_it_felt: e.target.value })} rows={3} placeholder="How did it make you feel?" required style={textareaStyle} /><textarea value={issueForm.what_i_wish} onChange={(e) => setIssueForm({ ...issueForm, what_i_wish: e.target.value })} rows={2} placeholder="What I wish had happened\u2026 (optional)" style={textareaStyle} /><button type="submit" className="btn-primary" disabled={submitting} style={{ width: "fit-content", padding: "0.7rem 1.5rem", fontSize: "0.9rem" }}>{submitting ? "Saving\u2026" : "Save Privately \u270C\uFE0F"}</button></form></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">MY ISSUES</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{issues.length} issues</span>)}</motion.div>)})}</motion.div>)}</motion.div>)}</motion.div>)}
-
-            {/* TAB 7: APOLOGY */}
-            {activeTab === "apology" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, #FFF0F4, #FFF8FA)", marginBottom: "1.5rem" }}><p className="section-eyebrow">APOLOGY BUILDER</p><h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", marginBottom: "1.5rem" }}>I want to make this right \u270C\uFE0F</h3>{[{ key: "what_happened", label: "1. What happened?", required: true }, { key: "my_role", label: "2. My role in it", required: true }, { key: "perceived_impact", label: "3. How I think it affected you", required: true }, { key: "apology", label: "4. My apology", required: true }, { key: "commitment", label: "5. What I\u2019ll do differently", required: true }, { key: "need_from_partner", label: "6. What I need from you (optional)", required: false }].map((field) => (<div key={field.key} style={{ marginBottom: "1rem" }}><label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", display: "block", marginBottom: "0.4rem" }}>{field.label}</label><textarea value={form[field.key] || ""} onChange={(e) => setForm({ ...form, [field.key]: e.target.value })} rows={2} style={{ width: "100%", padding: "0.75rem", borderRadius: "0.75rem", border: "1px solid var(--color-blush)", background: "white", fontFamily: "var(--font-sans)", fontSize: "0.875rem", outline: "none", resize: "none" }} /></div>))}<div style={{ display: "flex", gap: "0.75rem" }}><button onClick={handleSaveApology} className="btn-ghost" disabled={submitting} style={{ flex: 1, padding: "0.6rem 1.2rem", fontSize: "0.85rem" }}>{submitting ? "Saving\u2026" : "Save Draft \u270D\uFE0F"}</button><button onClick={handleSendApology} className="btn-primary" disabled={submitting} style={{ flex: 1, padding: "0.6rem 1.5rem", fontSize: "0.85rem" }}>{submitting ? "Sending\u2026" : "Send Apology \u270C\uFE0F"}</button></div></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">RECEIVED APOLOGIES</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{receivedApologies.length} received</span></div>{receivedApologies.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No received apologies yet.</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "1rem" }}>{receivedApologies.map((item) => (<motion.div key={item.id} variants={cardItem} style={{ padding: "1.25rem 1.5rem", borderRadius: "1rem", background: "rgba(255,248,250,0.7)" }}>{[{ label: "What happened", key: "what_happened" }, { label: "My role", key: "my_role" }, { label: "Impact on you", key: "perceived_impact" }, { label: "My apology", key: "apology" }, { label: "Commitment", key: "commitment" }, { label: "What I need from you", key: "need_from_partner" }].map((f) => item[f.key] ? (<motion.div key={f.key} variants={cardItem} style={{ marginBottom: "0.7rem", paddingBottom: "0.7rem", borderBottom: "1px solid rgba(255,212,224,0.4)" }}><div style={{ fontSize: "0.72rem", fontWeight: 600, color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.25rem" }}>{f.label}</div><p style={{ fontFamily: "var(--font-display)", fontStyle: f.key === "apology" ? "italic" : "normal", fontSize: "0.9rem", color: "var(--color-wine-deep)", margin: 0 }}>{item[f.key]}</p></motion.div>) : null)}<p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0, marginTop: "0.5rem" }}>{formatDate(item.created_at)} sent</p></motion.div>)))}</motion.div>)}</motion.div>)}
-
-            {/* TAB 8: INVISIBLE MODE */}
-            {activeTab === "invisible" && (<motion.div variants={listStagger} initial="hidden" animate="show"><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem", background: "linear-gradient(135deg, #2D1B2E, #3D2535)", marginBottom: "1.5rem", borderRadius: "1.5rem" }}><p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em" }}>INVISIBLE MODE</p><h3 style={{ fontFamily: "var(--font-display)", color: "white", fontSize: "1.2rem", margin: "0.5rem 0" }}>Say it. Sleep on it. Decide.</h3><p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.8rem" }}>Write what you feel. It stays hidden for 24 hours. Then you decide \u2014 share or delete.</p></motion.div><motion.div variants={cardItem} style={{ background: "linear-gradient(135deg, #2D1B2E, #3D2535)", borderRadius: "1.5rem", padding: "1.5rem", marginBottom: "1.5rem" }}><textarea value={invisibleContent} onChange={(e) => setInvisibleContent(e.target.value)} placeholder="What's on your mind? No one will see this yet\u2026" rows={5} style={{ width: "100%", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "1rem", padding: "1rem", color: "rgba(255,255,255,0.85)", fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "0.95rem", outline: "none", resize: "none" }} /><button onClick={handleSaveDraft} style={{ marginTop: "0.75rem", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.7)", padding: "0.5rem 1rem", borderRadius: "0.75rem", cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: "0.8rem", disabled: submitting && "true" }}>{submitting ? "Saving\u2026" : "\u270E Save \u2014 I\u2019ll decide later"}</button></motion.div><motion.div variants={cardItem} className="glass-card" style={{ padding: "1.5rem" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}><p className="section-eyebrow">DRAFTS</p><span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)" }}>{drafts.length} drafts</span></div>{drafts.length === 0 ? (<p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.45)", marginTop: "0.75rem", textAlign: "center" }}>No drafts yet.</p>) : (<motion.div variants={listStagger} initial="hidden" animate="show" style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "1rem" }}>{drafts.map((item) => { const createdAt = item.created_at || item.createdAt; const ready = !createdAt || new Date(createdAt).getTime() + 86400000 <= Date.now(); const left = ready ? null : unlockTimeLeft(createdAt); return (<motion.div key={item.id} variants={cardItem} style={{ padding: "1.25rem 1.5rem", borderRadius: "1rem", background: "rgba(255,248,250,0.6)" }}><div style={{ marginBottom: "0.5rem", fontSize: "0.9rem", color: "var(--color-wine-deep)", fontStyle: "italic", filter: ready ? "none" : "blur(6px)" }}>{(item.content || item.text || "").slice(0, 140)}{(item.content || item.text || "").length > 140 ? "\u2026" : ""}</div><p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}>{ready ? "Ready to decide" : "Unlocks in " + left}</p>{ready && (<div style={{ display: "flex", gap: "0.5rem", marginTop: "0.6rem" }}><button onClick={() => handleShareDraft(item.id)} className="btn-primary" disabled={submitting} style={{ flex: 1, fontSize: "0.85rem", padding: "0.5rem 0" }}>Share with {PARTNER_NAME}</button><button onClick={() => handleDeleteDraft(item.id)} className="btn-ghost" style={{ fontSize: "0.8rem", padding: "0.5rem 1rem", color: "var(--color-rose-deep)" }}>Delete</button></div>)}</motion.div>)})}</motion.div>)}</motion.div>)}</motion.div>)}
-          </>
+        {/* Mood Note */}
+        {selectedMood && (
+          <div className="mt-4">
+            <label className="block text-sm text-gray-400 mb-1">Note</label>
+            <textarea
+              value={moodNote}
+              onChange={(e) => setMoodNote(e.target.value)}
+              className="w-full px-3 py-2 rounded border-gray-300 focus:border-pink-300 focus:outline-none"
+              rows={2}
+              placeholder="How are you feeling?"
+            />
+          </div>
         )}
-      </motion.div>
-    </div>
-  )
-}
+
+        {/* Log Mood Button */}
+        {selectedMood && (
+          <button
+            onClick={handleLogMood}
+            className="mt-4 px-6 py-2 rounded btn-primary"
+            disabled={submitting}
+          >
+            {submitting ? "Logging..." : "Log Mood"}
+          </button>
+        )}
+
+        {error && <p className="mt-2 text-red-400 text-sm">{error}</p>}
+      </section>
+
+      <section>
+        <p className="section-eyebrow text-gray-500 text-sm">Mood History</p>
+        <div className="mt-4 max-h-80 overflow-y-auto">
+          {moodHistory.length > 0 ? (
+            <div className="space-y-3">
+              {moodHistory
+                .slice(0, 7)
+                .map((entry) => (
+                  <div
+                    key={entry.id || entry.mood}
+                    className="flex items-center gap-3"
+                  >
+                    <span className="text-2xl">{MOOD_EMOJIS[entry.mood] || "🙂"}</span>
+                    <span>
+                      {entry.mood}: {entry.note ? `(Note: ${entry.note})` : ""}
+                    </span>
+                    <span className="text-xs text-gray-400 ml-auto">
+                      {formatDate(entry.date)}
+                    </span>
+                  </div>
+                ))
+            </div>
+          ) : (
+            <p className="text-gray-400 text-sm mt-2">No mood history yet</p>
+          )}
+        </div>
+      </section>
+    </motion.div>
+  );
+};
+const TalkTab = ({
+  talkRequests,
+  setTalkRequests,
+  currentUserId,
+}) => {
+  const [form, setForm] = useState({ topic: "", description: "", suggested_time: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const acknowledge = async (id) => {
+    setSubmitting(true);
+    setError("");
+    try {
+      await fetch(`${API}/communication/talk/${id}/acknowledge`, {
+        method: "POST",
+        headers: headers(),
+      });
+      const updated = talkRequests.map((req) =>
+        req.id === id ? { ...req, status: "acknowledged" } : req
+      );
+      setTalkRequests(updated);
+    } catch (err) {
+      setError("Failed to acknowledge");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resolve = async (id) => {
+    setSubmitting(true);
+    setError("");
+    try {
+      await fetch(`${API}/communication/talk/${id}/resolve`, {
+        method: "POST",
+        headers: headers(),
+      });
+      const updated = talkRequests.map((req) =>
+        req.id === id ? { ...req, status: "resolved" } : req
+      );
+      setTalkRequests(updated);
+    } catch (err) {
+      setError("Failed to resolve");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const createTalk = async (e) => {
+    e.preventDefault();
+    if (!form.topic) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const body = {
+        topic: form.topic,
+        description: form.description,
+      };
+      if (form.suggested_time) {
+        body.suggested_time = form.suggested_time;
+      }
+      const res = await fetch(`${API}/communication/talk`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify(body),
+      });
+      const newReq = await res.json();
+      setTalkRequests((prev) => [...prev, newReq]);
+      setForm({ topic: "", description: "", suggested_time: "" });
+    } catch (err) {
+      setError("Failed to create talk request");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <motion.div>
+      <section className="mb-8">
+        <p className="section-eyebrow text-gray-500 text-sm">Talk</p>
+        <div className="glass-card p-6 mb-6">
+          <h3 className="text-lg font-medium text-primary-600 mb-4">Start a Talk</h3>
+          <form onSubmit={createTalk} className="space-y-4">
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Topic <span className="text-red-400">*</span></label>
+              <input
+                value={form.topic}
+                onChange={(e) => setForm({ ...form, topic: e.target.value })}
+                className="w-full px-3 py-2 rounded border-gray-300 focus:border-pink-300 focus:outline-none"
+                placeholder="What's on your mind?"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Description</label>
+              <textarea
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className="w-full px-3 py-2 rounded border-gray-300 focus:border-pink-300 focus:outline-none"
+                rows={2}
+                placeholder="Add more details..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Suggested time</label>
+              <input
+                type="datetime-local"
+                value={form.suggested_time}
+                onChange={(e) => setForm({ ...form, suggested_time: e.target.value })}
+                className="w-full px-3 py-2 rounded border-gray-300 focus:border-pink-300 focus:outline-none"
+                placeholder="Optional"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-6 py-2 rounded btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? "Creating..." : "Create Talk"}
+            </button>
+            {error && <p className="mt-2 text-red-400 text-sm">{error}</p>}
+          </form>
+        </div>
+      </section>
+
+      <section>
+        <p className="section-eyebrow text-gray-500 text-sm">Talk Requests</p>
+        {talkRequests.length === 0 ? (
+          <p className="text-gray-400 text-sm mt-4">No talk requests</p>
+        ) : (
+          <div className="mt-4 max-h-80 overflow-y-auto">
+            {talkRequests.map((req) => (
+              <div
+                key={req.id}
+                className="glass-card p-4 mb-3 flex items-center gap-4"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-primary-600">{req.topic}</p>
+                  <p className="text-sm text-gray-400">{req.description || "No description"}</p>
+                  <p className="text-xs text-gray-500">
+                    {req.status || "pending"}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {req.status === "pending" && req.userId !== currentUserId ? (
+                    <>
+                      <button
+                        onClick={() => acknowledge(req.id)}
+                        className="px-3 py-1 rounded bg-pink-100 text-pink-600 text-sm btn-ghost"
+                        disabled={submitting}
+                      >
+                        Acknowledge
+                      </button>
+                      <button
+                        onClick={() => resolve(req.id)}
+                        className="px-3 py-1 rounded bg-pink-100 text-pink-600 text-sm btn-ghost"
+                        disabled={submitting}
+                      >
+                        Mark Discussed
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </motion.div>
+  );
+};
+
+const RelationshipCare = () => {
+  const [activeTab, setActiveTab] = useState("mood");
+  const [loading, setLoading] = useState(true);
+  const [currentMoods, setCurrentMoods] = useState(null);
+  const [moodHistory, setMoodHistory] = useState([]);
+  const [talkRequests, setTalkRequests] = useState([]);
+  const [checkins, setCheckins] = useState([]);
+  const [selectedMood, setSelectedMood] = useState(null);
+  const [moodNote, setMoodNote] = useState("");
+  const [form, setForm] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState(CURRENT_USER_ID);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [
+          meResponse,
+          moodCurrentResponse,
+          moodHistoryResponse,
+          talkResponse,
+          checkinsResponse,
+        ] = await Promise.all([
+          fetch(`${API}/auth/me`),
+          fetch(`${API}/communication/mood/current`),
+          fetch(`${API}/communication/mood/history`),
+          fetch(`${API}/communication/talk`),
+          fetch(`${API}/communication/checkins`),
+        ]);
+
+        const meData = await meResponse.json();
+        const moodCurrentData = await moodCurrentResponse.json();
+        const moodHistoryData = await moodHistoryResponse.json();
+        const talkData = await talkResponse.json();
+        const checkinsData = await checkinsResponse.json();
+
+        setCurrentUserId(meData.id || CURRENT_USER_ID);
+        setCurrentMoods(moodCurrentData);
+        setMoodHistory(moodHistoryData);
+        setTalkRequests(talkData);
+        setCheckins(checkinsData);
+      } catch (error) {
+        console.error("Failed to fetch RelationshipCare data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+};
+
+return (
+    <motion.div>
+      <header className="flex justify-between items-center mb-6">
+        <div>
+          <p className="text-sm text-gray-500">{getGreeting()}</p>
+          <h1 className="text-3xl font-bold text-primary-600">Relationship Care</h1>
+        </div>
+        <div className="text-right">
+          <p className="text-sm text-gray-500">Our World</p>
+          <p className="text-xs text-gray-400">Private & just for us</p>
+        </div>
+        <div className="flex items-center text-sm">
+          <span className="text-gray-500">A</span>
+          <span className="mx-2 text-gray-400">/</span>
+          <span className="text-gray-400">M</span>
+        </div>
+      </header>
+
+      <nav className="mb-8">
+        <div className="flex space-x-1">
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              className={`
+                px-4 py-2 rounded-full transition-colors
+                ${activeTab === tab
+                  ? "bg-gradient-to-r from-pink-300 to-red-300 text-white"
+                  : "border-2 border-pink-200 text-pink-600 hover:bg-pink-50"}
+              }>
+              {tab}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <main className="space-y-8">
+        {activeTab === "mood" && <MoodTab currentMoods={currentMoods} moodHistory={moodHistory} selectedMood={selectedMood} setSelectedMood={setSelectedMood} moodNote={moodNote} setMoodNote={setMoodNote} currentUserId={currentUserId} setCurrentMoods={setCurrentMoods} setMoodHistory={setMoodHistory} />}
+        {activeTab === "talk" && <TalkTab />}
+        {activeTab === "checkin" && <CheckinTab />}
+        {activeTab === "appreciation" && <ComingSoon />}
+        {activeTab === "misunderstanding" && <ComingSoon />}
+        {activeTab === "bothered" && <ComingSoon />}
+        {activeTab === "apology" && <ComingSoon />}
+        {activeTab === "invisible" && <ComingSoon />}
+      </main>
+    </motion.div>
+  );
+};
+
+export default RelationshipCare;
