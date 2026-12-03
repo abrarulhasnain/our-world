@@ -1,20 +1,22 @@
-﻿import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
   Home, Heart, Image, Sparkles, Calendar,
-  Gift, BookOpen, Bot, Settings, Star, LogOut, Trophy
+  Gift, BookOpen, BookMarked, Bot, Settings, Star, LogOut, Trophy,
+  HeartHandshake
 } from "lucide-react"
 
 const NAV_ITEMS = [
-  { icon: Home,      label: "Home",        path: "/" },
-  { icon: Heart,     label: "Love",        path: "/love" },
-  { icon: Heart,     label: "Care",        path: "/relationship-care" },
-  { icon: Image,     label: "Memories",    path: "/memories" },
+  { icon: Home,           label: "Home",        path: "/" },
+  { icon: Heart,          label: "Love",        path: "/love" },
+  { icon: HeartHandshake, label: "Care",        path: "/relationship-care" },
+  { icon: Image,          label: "Memories",    path: "/memories" },
   { icon: Star,      label: "Future",      path: "/future" },
   { icon: Trophy,    label: "Challenges",  path: "/challenges" },
   { icon: Calendar,  label: "Calendar",    path: "/calendar" },
   { icon: Gift,      label: "Treats",      path: "/treats" },
   { icon: BookOpen,  label: "Know Me",     path: "/know-me" },
+  { icon: BookMarked,  label: "Dictionary", path: "/dictionary" },
   { icon: Bot,       label: "AI",          path: "/ai" },
   { icon: Settings,  label: "Settings",    path: "/settings" },
 ]

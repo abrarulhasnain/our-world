@@ -12,6 +12,7 @@ import Treats from "../../pages/Treats"
 import KnowMe from "../../pages/KnowMe"
 import Challenges from "../../pages/Challenges"
 import RelationshipCare from "../../pages/RelationshipCare"
+import Dictionary from "../../pages/Dictionary"
 
 export default function AppShell() {
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function AppShell() {
           <Route path="/know-me" element={<KnowMe />} />
           <Route path="/challenges" element={<Challenges />} />
           <Route path="/relationship-care" element={<RelationshipCare />} />
+          <Route path="/dictionary" element={<Dictionary />} />
           {/* More routes will be added per module */}
         </Routes>
       </main>

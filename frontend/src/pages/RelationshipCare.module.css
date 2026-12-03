@@ -1,0 +1,29 @@
+/* Reusable form styling for RelationshipCare tabs */
+.formSection {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.inputBase {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-blush);
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  background: #fff; /* ensure white background */
+  transition: border-color 0.2s ease;
+}
+
+.inputBase:focus {
+  border-color: var(--color-pink-300);
+}
+
+.labelBase {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(113,57,77,0.6);
+  margin-bottom: 0.4rem;
+  font-family: var(--font-sans);
+}
