@@ -3,7 +3,7 @@ import { motion } from "framer-motion"
 import {
   Home, Heart, Image, Sparkles, Calendar,
   Gift, BookOpen, BookMarked, Bot, Settings, Star, LogOut, Trophy,
-  HeartHandshake
+  HeartHandshake, Clock
 } from "lucide-react"
 
 const NAV_ITEMS = [
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { icon: Gift,      label: "Treats",      path: "/treats" },
   { icon: BookOpen,  label: "Know Me",     path: "/know-me" },
   { icon: BookMarked,  label: "Dictionary", path: "/dictionary" },
+  { icon: Clock,       label: "Time Capsule", path: "/time-capsule" },
   { icon: Bot,       label: "AI",          path: "/ai" },
   { icon: Settings,  label: "Settings",    path: "/settings" },
 ]
