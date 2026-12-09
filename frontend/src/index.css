@@ -157,3 +157,22 @@ body {
   color: var(--color-wine-deep);
   line-height: 1.1;
 }
+
+html[data-accent="lavender"] {
+  --color-rose: #9B91D2; --color-rose-deep: #7B6FC4; --color-rose-soft: #B3ABDF;
+  --color-blush: #E4E0F4; --color-blush-light: #F0EEF8; --color-blush-mid: #C9C3EA;
+}
+html[data-accent="champagne"] {
+  --color-rose: #C09A5C; --color-rose-deep: #A07C40; --color-rose-soft: #D4B47E;
+  --color-blush: #F3E6CC; --color-blush-light: #FAF3E4; --color-blush-mid: #E5D0A5;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ivory: #1E1419; --color-surface: #2A1C24;
+  --color-wine-deep: #F3DDE6; --color-wine: #E3C3D0;
+  --color-blush-light: #33222B; --color-blush: #4A2F3B; --color-blush-mid: #6B4455;
+}
+html[data-theme="dark"] .glass-card { background: rgba(42, 28, 36, 0.75); border-color: rgba(107, 68, 85, 0.5); }
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+}

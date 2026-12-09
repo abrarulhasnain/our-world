@@ -1,4 +1,4 @@
-﻿"""
+"""
 Main AI Service — connects context builder, prompt manager, and Groq.
 All 23 AI features are handled here.
 """
@@ -23,7 +23,7 @@ def _save_generated(relationship_id: str, user_id: str, content_type: str,
             "title": title,
             "content": content,
             "reference_id": reference_id,
-            "model_used": "compound-beta-mini",
+            "model_used": "openai/gpt-oss-20b",
         }).execute()
         return result.data[0]["id"] if result.data else None
     except Exception:
