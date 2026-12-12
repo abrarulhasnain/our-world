@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { User, Palette, Heart, Sparkles, Shield, Database, Info } from "lucide-react"
+import { motion } from "framer-motion"
+import { User, Palette, Heart, Sparkles, Shield, Database, Info, Sun, Moon, Monitor } from "lucide-react"
 import { applyAppearance, loadAppearance } from "../utils/appearance"
 
 const API = "http://localhost:8000/api/v1"
@@ -19,7 +20,7 @@ const SECTIONS = [
   { id: "about", label: "About", Icon: Info },
 ]
 
-const ROSE_GRADIENT = "linear-gradient(135deg, #E889A7, #D66588)"
+const ROSE_GRADIENT = "linear-gradient(135deg, var(--btn-from), var(--btn-to))"
 const APP_VERSION = "1.0.0"
 const MY_NAME = "Abrar"
 const PARTNER_NAME = "Manahil"
@@ -28,8 +29,8 @@ const inputStyle = {
   width: "100%",
   padding: "0.6rem 0.85rem",
   borderRadius: "0.9rem",
-  border: "1px solid rgba(214, 101, 136, 0.3)",
-  background: "rgba(255, 255, 255, 0.6)",
+  border: "1px solid rgb(var(--rose-rgb) / 0.3)",
+  background: "rgb(var(--surface-rgb) / 0.6)",
   color: "var(--color-wine-deep)",
   fontFamily: "var(--font-sans)",
   fontSize: "0.9rem",
@@ -59,7 +60,7 @@ function Field({ label, children }) {
           fontWeight: 600,
           letterSpacing: "0.08em",
           textTransform: "uppercase",
-          color: "rgba(113, 57, 77, 0.6)",
+          color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
           marginBottom: "0.4rem",
         }}
       >
@@ -95,7 +96,7 @@ function Toggle({ checked, onChange }) {
           width: "20px",
           height: "20px",
           borderRadius: "50%",
-          background: "#ffffff",
+          background: "rgb(var(--surface-rgb))",
           transform: `translateX(${checked ? 22 : 2}px)`,
           transition: "transform 0.25s ease",
         }}
@@ -128,7 +129,7 @@ function SectionCard({ eyebrow, title, description, children }) {
         <p
           style={{
             fontSize: "0.9rem",
-            color: "rgba(113, 57, 77, 0.5)",
+            color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
             marginBottom: "1rem",
             lineHeight: 1.6,
           }}
@@ -331,44 +332,99 @@ function AppearanceSection() {
   }, [settings])
 
   const textPx = { small: "15px", medium: "16px", large: "17.5px" }[settings.textSize] || "16px"
+  const THEME_OPTIONS = [
+    { id: "light", label: "Light", Icon: Sun },
+    { id: "dark", label: "Dark", Icon: Moon },
+    { id: "system", label: "System", Icon: Monitor },
+  ]
+  const activeIndex = THEME_OPTIONS.findIndex((o) => o.id === settings.theme)
   const isDark =
     settings.theme === "system"
       ? window.matchMedia("(prefers-color-scheme: dark)").matches
       : settings.theme === "dark"
   const previewText = isDark ? "#F3DDE6" : "var(--color-wine-deep)"
-  const previewMuted = isDark ? "rgba(243, 221, 230, 0.6)" : "rgba(113, 57, 77, 0.5)"
+  const previewMuted = isDark ? "rgba(243, 221, 230, 0.6)" : "rgb(var(--wine-rgb) / 0.5)"
   const ACCENT_DEEP = { rose: "#D66588", lavender: "#7B6FC4", champagne: "#A07C40" }
 
   return (
     <>
       <SectionCard eyebrow="Appearance" title="Look & feel" description="Your choices are saved locally on your device and applied instantly.">
         <Field label="Theme">
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            {["system", "light", "dark"].map((id) => {
-              const sel = settings.theme === id
+          <div
+            style={{
+              position: "relative",
+              display: "inline-flex",
+              alignItems: "center",
+              borderRadius: "1.2rem",
+              border: `1px solid rgb(var(--rose-rgb) / 0.35)`,
+              background: "var(--color-blush-light)",
+              padding: "4px",
+            }}
+          >
+            <motion.div
+              layoutId="theme-thumb"
+              layout
+              layoutTransition={{ type: "spring", stiffness: 380, damping: 32 }}
+              style={{
+                position: "absolute",
+                left: `${activeIndex * (100 / 3)}%`,
+                top: "50%",
+                translate: "0 -50%",
+                width: "33.33%",
+                height: "calc(100% - 8px)",
+                borderRadius: "0.9rem",
+                background: ROSE_GRADIENT,
+                zIndex: 0,
+              }}
+            />
+            {THEME_OPTIONS.map((option) => {
+              const Icon = option.Icon
+              const active = settings.theme === option.id
               return (
                 <button
-                  key={id}
+                  key={option.id}
                   type="button"
-                  onClick={() => setSettings({ ...settings, theme: id })}
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    const next = { ...settings, theme: option.id }
+                    setSettings(next)
+                    applyAppearance(next, {
+                      x: rect.left + rect.width / 2,
+                      y: rect.top + rect.height / 2,
+                    })
+                  }}
                   style={{
+                    position: "relative",
+                    zIndex: 1,
                     flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "0.5rem",
                     padding: "0.55rem 0.8rem",
-                    borderRadius: "1rem",
-                    border: sel ? "2px solid var(--color-rose)" : "1px solid rgba(214, 101, 136, 0.2)",
-                    background: sel ? "var(--color-blush-light)" : "transparent",
-                    color: "var(--color-wine-deep)",
+                    borderRadius: "0.9rem",
+                    border: "none",
+                    background: "transparent",
+                    color: active ? "#ffffff" : "rgb(var(--wine-rgb) / 0.65)",
                     fontFamily: "var(--font-sans)",
-                    fontSize: "0.8rem",
+                    fontSize: "0.85rem",
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
                 >
-                  {id === "dark" ? (
-                    <>
-                      Dark <span style={{ fontSize: "0.65rem", opacity: 0.7, marginLeft: "0.3rem", fontFamily: "var(--font-sans)" }}>Beta</span>
-                    </>
-                  ) : id.charAt(0).toUpperCase() + id.slice(1)}
+                  <motion.span
+                    animate={{ scale: active ? 1.15 : 1, rotate: active ? 8 : 0 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  >
+                    <Icon
+                      size={16}
+                      style={{
+                        color: active ? "#ffffff" : "rgb(var(--wine-rgb) / 0.65)",
+                        verticalAlign: "middle",
+                      }}
+                    />
+                  </motion.span>
+                  <span style={{ whiteSpace: "nowrap" }}>{option.label}</span>
                 </button>
               )
             })}
@@ -377,7 +433,7 @@ function AppearanceSection() {
         <Field label="Accent color">
           <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
             {[
-              { id: "rose", color: "#E889A7" },
+              { id: "rose", color: "var(--color-rose-soft)" },
               { id: "lavender", color: "#9B91D2" },
               { id: "champagne", color: "#C09A5C" },
             ].map((sw) => {
@@ -413,7 +469,7 @@ function AppearanceSection() {
                   style={{
                     padding: "0.5rem 0.95rem",
                     borderRadius: "1rem",
-                    border: sel ? "2px solid var(--color-rose)" : "1px solid rgba(214, 101, 136, 0.2)",
+                    border: sel ? "2px solid var(--color-rose)" : "1px solid rgb(var(--rose-rgb) / 0.2)",
                     background: sel ? "var(--color-blush-light)" : "transparent",
                     color: "var(--color-wine-deep)",
                     fontFamily: "var(--font-sans)",
@@ -460,7 +516,7 @@ function AppearanceSection() {
               alignItems: "center",
               gap: "0.5rem",
               background: `linear-gradient(135deg, ${[
-                { id: "rose", color: "#E889A7" },
+                { id: "rose", color: "var(--color-rose-soft)" },
                 { id: "lavender", color: "#9B91D2" },
                 { id: "champagne", color: "#C09A5C" },
               ].find((s) => s.id === settings.accent).color} 0%, ${ACCENT_DEEP[settings.accent]} 100%)`,
@@ -660,11 +716,11 @@ function RelationshipSection({ showToast }) {
       <SectionCard eyebrow="Your partner" title="Partner" description="Read-only. Names cannot be edited from here.">
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <div style={{ flex: 1, padding: "1rem", background: "var(--color-blush-light)", borderRadius: "0.9rem", textAlign: "center" }}>
-            <p style={{ margin: "0 0 0.25rem", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(113, 57, 77, 0.5)", fontFamily: "var(--font-sans)" }}>You</p>
+            <p style={{ margin: "0 0 0.25rem", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>You</p>
             <p style={{ margin: 0, fontWeight: 600, color: "var(--color-wine-deep)" }}>{MY_NAME}</p>
           </div>
           <div style={{ flex: 1, padding: "1rem", background: "var(--color-blush-light)", borderRadius: "0.9rem", textAlign: "center" }}>
-            <p style={{ margin: "0 0 0.25rem", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(113, 57, 77, 0.5)", fontFamily: "var(--font-sans)" }}>Partner</p>
+            <p style={{ margin: "0 0 0.25rem", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>Partner</p>
             <p style={{ margin: 0, fontWeight: 600, color: "var(--color-wine-deep)" }}>{PARTNER_NAME}</p>
           </div>
         </div>
@@ -734,7 +790,7 @@ function AISection({ showToast }) {
           <p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)", margin: 0 }}>
             AI is {aiEnabled ? "ON" : "OFF"}
           </p>
-          <p style={{ fontSize: "0.85rem", color: "rgba(113, 57, 77, 0.5)", marginTop: "0.25rem" }}>
+          <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.25rem" }}>
             {featureCount} of 15 features enabled
           </p>
         </div>
@@ -744,7 +800,7 @@ function AISection({ showToast }) {
       <button type="button" className="btn-ghost" onClick={() => navigate("/ai")} disabled={toggling} style={{ padding: "0.5rem 1.1rem", marginTop: "0.5rem" }}>
         Manage feature permissions
       </button>
-      <p style={{ fontSize: "0.8rem", color: "rgba(113, 57, 77, 0.5)", marginTop: "0.7rem" }}>
+      <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.7rem" }}>
         AI only sees what you allow. You can turn it off anytime.
       </p>
     </SectionCard>
@@ -866,7 +922,7 @@ function DataSection({ showToast }) {
           {exporting ? "Collecting your data..." : "Export Our World"}
         </button>
         {progress && <p style={{ fontSize: "0.8rem", color: "var(--color-rose-deep)", marginTop: "0.5rem" }}>{progress}</p>}
-        <p style={{ fontSize: "0.8rem", color: "rgba(113, 57, 77, 0.5)", marginTop: "0.7rem" }}>
+        <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.7rem" }}>
           Only includes what your account can see. Locked or scheduled items stay locked. Media files are exported as links, not downloaded.
         </p>
       </SectionCard>
@@ -885,10 +941,10 @@ function DataSection({ showToast }) {
 function AboutSection() {
   return (
     <SectionCard eyebrow="About" title="Our World" description="A shared space for memories, plans, and the little things in between.">
-      <p style={{ margin: "0.5rem 0 0", fontSize: "0.85rem", color: "rgba(113, 57, 77, 0.5)" }}>
+      <p style={{ margin: "0.5rem 0 0", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
         <strong>Version {APP_VERSION}</strong>
       </p>
-      <p style={{ margin: "0.9rem 0 0", padding: "0.85rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush)", borderRadius: "0.9rem", fontSize: "0.85rem", color: "rgba(113, 57, 77, 0.7)", lineHeight: 1.6 }}>
+      <p style={{ margin: "0.9rem 0 0", padding: "0.85rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush)", borderRadius: "0.9rem", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", lineHeight: 1.6 }}>
         Your data lives in your own Supabase project. Nothing is sent anywhere else, apart from the AI features you switch on.
       </p>
     </SectionCard>
@@ -935,7 +991,7 @@ export default function Settings() {
             style={{
               fontSize: "0.7rem",
               fontFamily: "var(--font-sans)",
-              color: "rgba(113, 57, 77, 0.4)",
+              color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
               textTransform: "uppercase",
               letterSpacing: "0.15em",
               marginBottom: "0.25rem",
@@ -946,7 +1002,7 @@ export default function Settings() {
           <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", margin: 0 }}>
             Settings
           </h2>
-          <p style={{ fontSize: "0.9rem", color: "rgba(113, 57, 77, 0.5)", fontFamily: "var(--font-sans)", marginTop: "0.2rem" }}>
+          <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)", marginTop: "0.2rem" }}>
             Make it feel like home.
           </p>
         </div>
@@ -1000,7 +1056,7 @@ export default function Settings() {
                   padding: isSmall ? "0.5rem 0.9rem" : "0.7rem 1rem",
                   borderRadius: "0.9rem",
                   background: active ? ROSE_GRADIENT : "transparent",
-                  color: active ? "#ffffff" : "rgba(113, 57, 77, 0.65)",
+                  color: active ? "#ffffff" : "rgb(var(--wine-rgb) / 0.65)",
                   border: "none",
                   cursor: "pointer",
                   fontFamily: "var(--font-sans)",
@@ -1013,7 +1069,7 @@ export default function Settings() {
               >
                 <Icon
                   size={active ? 17 : 15}
-                  style={{ color: active ? "#ffffff" : "rgba(113, 57, 77, 0.55)", flexShrink: 0 }}
+                  style={{ color: active ? "#ffffff" : "rgb(var(--wine-rgb) / 0.55)", flexShrink: 0 }}
                   strokeWidth={active ? 2 : 1.4}
                 />
                 <span style={{ whiteSpace: isSmall ? "nowrap" : "normal" }}>{section.label}</span>
@@ -1038,7 +1094,7 @@ export default function Settings() {
             bottom: "1.5rem",
             left: "50%",
             transform: "translateX(-50%)",
-            background: "rgba(113, 57, 77, 0.85)",
+            background: "rgb(var(--wine-rgb) / 0.85)",
             color: "#ffffff",
             padding: "0.75rem 1.25rem",
             borderRadius: "1rem",

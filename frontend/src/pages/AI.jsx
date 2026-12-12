@@ -11,7 +11,7 @@ const TABS = [
   { id: "permissions", label: "Permissions" },
 ]
 
-const ROSE = "linear-gradient(135deg, #E889A7, #D66588)"
+const ROSE = "linear-gradient(135deg, var(--btn-from), var(--btn-to))"
 
 const STARTERS = [
   "What should we do this weekend?",
@@ -134,7 +134,7 @@ function ChatTab() {
         <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
           {conversations.map(conv => (
             <div key={conv.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.6rem 0.75rem", borderRadius: "1rem", background: activeConvId === conv.id ? "var(--color-blush-light)" : "transparent", cursor: "pointer" }}>
-              <button onClick={() => openConversation(conv.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", color: activeConvId === conv.id ? "var(--color-wine-deep)" : "rgba(113,57,77,0.7)", fontFamily: "var(--font-sans)", fontSize: "0.85rem", padding: 0, cursor: "pointer" }}>
+              <button onClick={() => openConversation(conv.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", color: activeConvId === conv.id ? "var(--color-wine-deep)" : "rgb(var(--wine-rgb) / 0.7)", fontFamily: "var(--font-sans)", fontSize: "0.85rem", padding: 0, cursor: "pointer" }}>
                 {conv.title || "Conversation"}
               </button>
               <button onClick={event => removeConversation(conv.id, event)} className="btn-ghost" style={{ fontSize: "0.7rem", padding: "0.25rem 0.5rem" }}>
@@ -143,7 +143,7 @@ function ChatTab() {
             </div>
           ))}
           {conversations.length === 0 && (
-            <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontFamily: "var(--font-sans)", padding: "0.75rem", textAlign: "center", margin: 0 }}>
+            <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontFamily: "var(--font-sans)", padding: "0.75rem", textAlign: "center", margin: 0 }}>
               No conversations yet.
             </p>
           )}
@@ -155,12 +155,12 @@ function ChatTab() {
         <div style={{ flex: 1, overflowY: "auto", padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
           {empty ? (
             <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1 }}>
-              <p style={{ fontSize: "0.95rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-display)", marginBottom: "1.5rem", marginTop: 0 }}>
+              <p style={{ fontSize: "0.95rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-display)", marginBottom: "1.5rem", marginTop: 0 }}>
                 Ask me anything about us.
               </p>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "center" }}>
                 {STARTERS.map(starter => (
-                  <button key={starter} onClick={() => setInput(starter)} style={{ padding: "0.6rem 1rem", borderRadius: "2rem", border: "1.5px solid var(--color-blush)", background: "transparent", color: "rgba(113,57,77,0.7)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", cursor: "pointer" }}>
+                  <button key={starter} onClick={() => setInput(starter)} style={{ padding: "0.6rem 1rem", borderRadius: "2rem", border: "1.5px solid var(--color-blush)", background: "transparent", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontFamily: "var(--font-sans)", fontSize: "0.8rem", cursor: "pointer" }}>
                     {starter}
                   </button>
                 ))}
@@ -170,16 +170,16 @@ function ChatTab() {
             <>
               {messages.map((m, i) => (
                 <div key={i} style={{ display: "flex", flexDirection: "column", gap: "0.2rem", alignSelf: m.role === "user" ? "flex-end" : "flex-start" }}>
-                  <p style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.1em", color: m.role === "user" ? "#D66588" : "rgba(113,57,77,0.4)", fontFamily: "var(--font-sans)", margin: 0 }}>
+                  <p style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.1em", color: m.role === "user" ? "var(--color-rose)" : "rgb(var(--wine-rgb) / 0.4)", fontFamily: "var(--font-sans)", margin: 0 }}>
                     {m.role === "user" ? "You" : "Assistant"}
                   </p>
-                  <div style={{ maxWidth: "75%", padding: "0.75rem 1rem", borderRadius: m.role === "user" ? "1rem 1rem 0 1rem" : "1rem 1rem 1rem 0", background: m.role === "user" ? ROSE : "white", border: m.role === "user" ? "none" : "1.5px solid var(--color-blush)", color: m.role === "user" ? "white" : "rgba(113,57,77,0.9)", fontFamily: "var(--font-sans)", fontSize: "0.9rem", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
+                  <div style={{ maxWidth: "75%", padding: "0.75rem 1rem", borderRadius: m.role === "user" ? "1rem 1rem 0 1rem" : "1rem 1rem 1rem 0", background: m.role === "user" ? ROSE : "white", border: m.role === "user" ? "none" : "1.5px solid var(--color-blush)", color: m.role === "user" ? "white" : "rgb(var(--wine-rgb) / 0.9)", fontFamily: "var(--font-sans)", fontSize: "0.9rem", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
                     {m.content}
                   </div>
                 </div>
               ))}
               {error && (
-                <p style={{ fontSize: "0.8rem", color: "#C04570", fontFamily: "var(--font-sans)", alignSelf: "flex-start", margin: 0 }}>
+                <p style={{ fontSize: "0.8rem", color: "var(--color-rose-deep)", fontFamily: "var(--font-sans)", alignSelf: "flex-start", margin: 0 }}>
                   {error}
                 </p>
               )}
@@ -207,7 +207,7 @@ function ChatTab() {
               fontSize: "0.875rem",
               resize: "none",
               boxSizing: "border-box",
-              background: "white",
+              background: "rgb(var(--surface-rgb))",
             }}
           />
           <button onClick={handleSend} disabled={sending} className="btn-primary" style={{ padding: "0.625rem 1.25rem", fontSize: "0.85rem" }}>
@@ -356,23 +356,23 @@ function ToolsTab() {
             onClick={() => selectTool(tool)}
           >
             <h4 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)", margin: 0 }}>{tool.title}</h4>
-            <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", margin: 0 }}>{tool.desc}</p>
+            <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", margin: 0 }}>{tool.desc}</p>
           </div>
         ))}
       </div>
       {selectedTool && (
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)", margin: 0 }}>{selectedTool.title}</h3>
-          <p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.5)", margin: 0 }}>{selectedTool.desc}</p>
+          <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", margin: 0 }}>{selectedTool.desc}</p>
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             {selectedTool.inputs.map(input => (
               <div key={input.key} style={{ display: "flex", flexDirection: "column", gap: "0.35rem", minWidth: "150px" }}>
-                <label style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.6)", fontFamily: "var(--font-sans)" }}>{input.label}</label>
+                <label style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>{input.label}</label>
                 {input.type === "select" ? (
                   <select
                     value={inputValues[input.key] ?? ""}
                     onChange={e => setInput(input.key, e.target.value)}
-                    style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "1rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", background: "white" }}
+                    style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "1rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", background: "rgb(var(--surface-rgb))" }}
                   >
                     {input.options.map(opt => (
                       <option key={opt} value={opt}>{opt}</option>
@@ -384,7 +384,7 @@ function ToolsTab() {
                     value={inputValues[input.key] ?? input.defaultValue ?? ""}
                     onChange={e => setInput(input.key, e.target.value)}
                     placeholder={input.placeholder}
-                    style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "1rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", background: "white" }}
+                    style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "1rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", background: "rgb(var(--surface-rgb))" }}
                   />
                 )}
               </div>
@@ -397,7 +397,7 @@ function ToolsTab() {
       )}
 
       {generateError && (
-        <div style={{ padding: "0.75rem 1rem", borderRadius: "1rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush)", color: "rgba(113,57,77,0.8)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>
+        <div style={{ padding: "0.75rem 1rem", borderRadius: "1rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush)", color: "rgb(var(--wine-rgb) / max(0.8, var(--min-alpha)))", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>
           {generateError}
         </div>
       )}
@@ -405,7 +405,7 @@ function ToolsTab() {
       {result && (
         <div style={{ marginTop: "0.5rem" }}>
           <div className="glass-card" style={{ padding: "1.25rem", marginBottom: "0.75rem" }}>
-            <p style={{ whiteSpace: "pre-wrap", fontSize: "0.9rem", color: "rgba(113,57,77,0.9)", fontFamily: "var(--font-sans)", lineHeight: 1.6, margin: 0 }}>{result.text}</p>
+            <p style={{ whiteSpace: "pre-wrap", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.9, var(--min-alpha)))", fontFamily: "var(--font-sans)", lineHeight: 1.6, margin: 0 }}>{result.text}</p>
           </div>
           <div style={{ display: "flex", gap: "0.5rem" }}>
             <button onClick={() => handleCopy(result.text)} className="btn-ghost">Copy</button>
@@ -416,21 +416,21 @@ function ToolsTab() {
       <div style={{ marginTop: "2rem" }}>
         <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)", margin: "0 0 1rem" }}>Saved by AI</h3>
         {savedLoading ? (
-          <p style={{ color: "rgba(113,57,77,0.4)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Loading...</p>
+          <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Loading...</p>
         ) : savedContent.length === 0 ? (
-          <p style={{ color: "rgba(113,57,77,0.4)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Nothing saved yet.</p>
+          <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Nothing saved yet.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
             {savedContent.map(item => (
               <div key={item.id || item.content_type + item.title} className="glass-card" style={{ padding: "1rem" }}>
-                <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)", margin: "0 0 0.25rem" }}>{item.content_type}</p>
+                <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)", margin: "0 0 0.25rem" }}>{item.content_type}</p>
                 {item.title && <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)", margin: 0 }}>{item.title}</p>}
-                <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.4)", margin: "0.25rem 0 0.5rem" }}>{item.date || ""}</p>
+                <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", margin: "0.25rem 0 0.5rem" }}>{item.date || ""}</p>
                 <button onClick={() => setOpenId(openId === item.id ? null : item.id)} className="btn-ghost" style={{ padding: "0.4rem 0.9rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)" }}>
                   {openId === item.id ? "Hide preview" : "Show preview"}
                 </button>
                 {openId === item.id && item.content && (
-                  <p style={{ whiteSpace: "pre-wrap", fontSize: "0.85rem", color: "rgba(113,57,77,0.7)", fontFamily: "var(--font-sans)", marginTop: "0.5rem" }}>{item.content}</p>
+                  <p style={{ whiteSpace: "pre-wrap", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontFamily: "var(--font-sans)", marginTop: "0.5rem" }}>{item.content}</p>
                 )}
               </div>
             ))}
@@ -482,31 +482,31 @@ function InsightsTab() {
   const readableLabel = (type) => String(type).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())
 
   if (loading) {
-    return <p style={{ color: "rgba(113,57,77,0.4)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Loading...</p>
+    return <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Loading...</p>
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       {error && (
-        <p style={{ color: "#C04570", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>{error}</p>
+        <p style={{ color: "var(--color-rose-deep)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>{error}</p>
       )}
       {insights.length === 0 ? (
-        <p style={{ color: "rgba(113,57,77,0.4)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>
+        <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>
           Nothing noticed yet. Insights appear after you use mood, conflict or love-language tools.
         </p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           {insights.map(insight => (
             <div key={insight.id} className="glass-card" style={{ padding: "1rem" }}>
-              <p style={{ fontSize: "0.75rem", color: "#D66588", fontFamily: "var(--font-sans)", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 0.5rem" }}>{readableLabel(insight.insight_type)}</p>
-              <p style={{ whiteSpace: "pre-wrap", fontSize: "0.9rem", color: "rgba(113,57,77,0.9)", fontFamily: "var(--font-sans)", lineHeight: 1.6, margin: "0 0 0.5rem" }}>{insight.content}</p>
-              <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.4)", margin: 0 }}>{insight.date || ""}</p>
+              <p style={{ fontSize: "0.75rem", color: "var(--color-rose)", fontFamily: "var(--font-sans)", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 0.5rem" }}>{readableLabel(insight.insight_type)}</p>
+              <p style={{ whiteSpace: "pre-wrap", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.9, var(--min-alpha)))", fontFamily: "var(--font-sans)", lineHeight: 1.6, margin: "0 0 0.5rem" }}>{insight.content}</p>
+              <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", margin: 0 }}>{insight.date || ""}</p>
               <button onClick={() => dismissInsight(insight.id)} className="btn-ghost" style={{ marginTop: "0.5rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)" }}>Dismiss</button>
             </div>
           ))}
         </div>
       )}
-      <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic", fontFamily: "var(--font-sans)", marginTop: "1rem" }}>
+      <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic", fontFamily: "var(--font-sans)", marginTop: "1rem" }}>
         These are gentle observations from what you've logged, not diagnoses.
       </p>
     </div>
@@ -587,11 +587,11 @@ function PermissionsTab({ permissions, setPermissions }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-      <p style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.5)", fontFamily: "var(--font-sans)", lineHeight: 1.5 }}>
+      <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)", lineHeight: 1.5 }}>
         AI only sees what you allow here. You can turn anything off anytime.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "0.75rem 1rem", borderRadius: "1rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush)" }}>
-        <div style={{ fontSize: "0.85rem", color: "rgba(113,57,77,0.8)", fontFamily: "var(--font-sans)" }}>{saving ? "Saving..." : "Enable AI"}</div>
+        <div style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.8, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>{saving ? "Saving..." : "Enable AI"}</div>
         <div
           style={{
             position: "relative",
@@ -612,7 +612,7 @@ function PermissionsTab({ permissions, setPermissions }) {
               width: "20px",
               height: "20px",
               borderRadius: "10px",
-              background: "white",
+              background: "rgb(var(--surface-rgb))",
               transform: `translateX(${aiEnabled ? 20 : 0}px)`,
               transition: "transform 0.2s",
             }}
@@ -620,7 +620,7 @@ function PermissionsTab({ permissions, setPermissions }) {
         </div>
       </div>
       {saveError && (
-        <p style={{ color: "#C04570", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>{saveError}</p>
+        <p style={{ color: "var(--color-rose-deep)", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>{saveError}</p>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
         {FEATURES.map(f => {
@@ -631,7 +631,7 @@ function PermissionsTab({ permissions, setPermissions }) {
               key={f.key}
               style={{ display: "flex", alignItems: "center", gap: "0.75rem", opacity: disabled ? 0.5 : 1 }}
             >
-              <div style={{ fontSize: "0.85rem", color: disabled ? "rgba(113,57,77,0.3)" : "rgba(113,57,77,0.8)", fontFamily: "var(--font-sans)", flex: 1 }}>
+              <div style={{ fontSize: "0.85rem", color: disabled ? "rgb(var(--wine-rgb) / 0.3)" : "rgb(var(--wine-rgb) / 0.8)", fontFamily: "var(--font-sans)", flex: 1 }}>
                 <div style={{ fontWeight: 500 }}>{f.label}</div>
                 <div style={{ fontSize: "0.75rem", marginTop: "0.1rem" }}>{f.desc}</div>
               </div>
@@ -656,7 +656,7 @@ function PermissionsTab({ permissions, setPermissions }) {
                     width: "20px",
                     height: "20px",
                     borderRadius: "10px",
-                    background: "white",
+                    background: "rgb(var(--surface-rgb))",
                     transform: `translateX(${val ? 20 : 0}px)`,
                     transition: "transform 0.2s",
                   }}
@@ -723,16 +723,16 @@ export default function AI() {
           <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)", margin: 0 }}>
             Our AI {"\u2728"}
           </h1>
-          <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic", margin: "0.25rem 0 0" }}>
+          <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic", margin: "0.25rem 0 0" }}>
             Gentle, private, only with your permission.
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div style={{ textAlign: "right" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", margin: 0 }}>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", margin: 0 }}>
               Our World {"\u2665"}
             </p>
-            <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.3)", margin: 0 }}>Private & just for us</p>
+            <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", margin: 0 }}>Private & just for us</p>
           </div>
           <div style={{ width: "2.5rem", height: "2.5rem", borderRadius: "0.75rem", background: ROSE, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 600, fontSize: "0.875rem" }}>
             A
@@ -751,7 +751,7 @@ export default function AI() {
               borderRadius: "2rem",
               border: activeTab === tab.id ? "none" : "1px solid var(--color-blush)",
               background: activeTab === tab.id ? ROSE : "transparent",
-              color: activeTab === tab.id ? "white" : "rgba(113,57,77,0.6)",
+              color: activeTab === tab.id ? "white" : "rgb(var(--wine-rgb) / 0.6)",
               fontFamily: "var(--font-sans)",
               fontSize: "0.8rem",
               cursor: "pointer",
@@ -766,7 +766,7 @@ export default function AI() {
       {/* AI disabled banner */}
       {aiDisabled && (
         <div style={{ margin: "0 2rem 1rem", padding: "1rem 1.25rem", borderRadius: "1rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush)", display: "flex", alignItems: "center", gap: "1rem" }}>
-          <p style={{ fontSize: "0.9rem", color: "rgba(113,57,77,0.8)", fontFamily: "var(--font-sans)", margin: 0 }}>
+          <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.8, var(--min-alpha)))", fontFamily: "var(--font-sans)", margin: 0 }}>
             AI is turned off. Enable it in the Permissions tab.
           </p>
           <button onClick={() => setActiveTab("permissions")} className="btn-primary">
@@ -776,8 +776,8 @@ export default function AI() {
       )}
 
       {permissionsError && (
-        <div style={{ margin: "0 2rem 1rem", padding: "1rem 1.25rem", borderRadius: "1rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush-mid)", color: "#C04570", display: "flex", alignItems: "center", gap: "1rem" }}>
-          <p style={{ fontSize: "0.9rem", color: "#C04570", fontFamily: "var(--font-sans)", margin: 0 }}>
+        <div style={{ margin: "0 2rem 1rem", padding: "1rem 1.25rem", borderRadius: "1rem", background: "var(--color-blush-light)", border: "1px solid var(--color-blush-mid)", color: "var(--color-rose-deep)", display: "flex", alignItems: "center", gap: "1rem" }}>
+          <p style={{ fontSize: "0.9rem", color: "var(--color-rose-deep)", fontFamily: "var(--font-sans)", margin: 0 }}>
             Couldn't load permissions.
           </p>
           <button onClick={loadPermissions} className="btn-ghost">

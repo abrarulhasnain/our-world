@@ -246,6 +246,7 @@ function LoadingScreen({ onComplete }) {
 
   return (
     <motion.div
+      className="force-light"
       exit={{ opacity: 0, transition: { duration: 0.8 } }}
       style={{
         position: "fixed", inset: 0,
@@ -533,6 +534,7 @@ function SuccessScreen({ onDone }) {
 
   return (
     <motion.div
+      className="force-light"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -681,7 +683,7 @@ export default function Login() {
   }, [navigate])
 
   return (
-    <div style={{
+    <div className="force-light" style={{
       minHeight: "100vh",
       background: "linear-gradient(145deg, #FFF0F4 0%, #FFF8FA 50%, #F8F0FF 100%)",
       position: "relative", overflow: "hidden",

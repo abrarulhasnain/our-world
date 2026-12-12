@@ -74,11 +74,11 @@ const QUOTE_SPEAKERS = ["Abrar", "Manahil"]
 
 // Card background gradients per memory type (used when a memory has no image).
 const MEMORY_TYPE_GRADIENTS = {
-  regular: "linear-gradient(135deg, #FFF0F4, #FFE8EF)",
-  first: "linear-gradient(135deg, #FFE8EF, #FFD4E0)",
-  funny: "linear-gradient(135deg, #FFF8FA, #FFE8EF)",
-  quote: "linear-gradient(135deg, #F0EEF8, #E8E4F4)",
-  voice: "linear-gradient(135deg, #FEF0EC, #FDDDD6)",
+  regular: "linear-gradient(135deg, var(--color-surface), var(--color-blush-light))",
+  first: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))",
+  funny: "linear-gradient(135deg, var(--color-ivory), var(--color-blush-light))",
+  quote: "linear-gradient(135deg, var(--lav-soft), var(--lav-soft-2))",
+  voice: "linear-gradient(135deg, var(--coral-soft), var(--coral-soft-2))",
 }
 
 // ── Helpers & fetch ─────────────────────────────────────
@@ -194,7 +194,7 @@ const inputStyle = {
   padding: "0.6rem 0.8rem",
   borderRadius: "0.7rem",
   border: "1px solid var(--color-blush)",
-  background: "rgba(255,255,255,0.6)",
+  background: "rgb(var(--surface-rgb) / 0.6)",
   fontFamily: "var(--font-sans)",
   fontSize: "0.85rem",
   color: "var(--color-wine-deep)",
@@ -222,7 +222,7 @@ function MemoriesHeader({ userName = getCurrentUserName() }) {
         <p style={{
           fontSize: "0.7rem",
           fontFamily: "var(--font-sans)",
-          color: "rgba(113,57,77,0.4)",
+          color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
           textTransform: "uppercase",
           letterSpacing: "0.15em",
           marginBottom: "0.25rem",
@@ -242,7 +242,7 @@ function MemoriesHeader({ userName = getCurrentUserName() }) {
         </div>
         <div style={{
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
-          background: "linear-gradient(135deg, #E889A7, #D66588)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "white", fontWeight: 600, fontSize: "1rem",
           boxShadow: "var(--shadow-soft)",
@@ -260,11 +260,11 @@ function StatPill({ emoji, value, label }) {
       display: "inline-flex", alignItems: "center", gap: "0.4rem",
       padding: "0.45rem 0.9rem", borderRadius: "0.8rem",
       background: "rgba(255,212,224,0.5)", border: "1px solid rgba(246,181,200,0.5)",
-      fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.75)",
+      fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.75, var(--min-alpha)))",
     }}>
       <span>{emoji}</span>
       <strong style={{ fontWeight: 600 }}>{value}</strong>
-      <span style={{ color: "rgba(113,57,77,0.5)" }}>{label}</span>
+      <span style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{label}</span>
     </div>
   )
 }
@@ -298,7 +298,7 @@ function HeroStrip({ memories, collections, milestones, motd, onThisDay }) {
             style={{
               padding: "1.15rem 1.25rem", borderRadius: "1.25rem",
               border: "2px solid transparent",
-              backgroundImage: "linear-gradient(#FFF8FA, #FFF0F4), linear-gradient(135deg, #E889A7, #C09A5C)",
+              backgroundImage: "linear-gradient(var(--color-ivory), var(--color-surface)), linear-gradient(135deg, var(--color-rose-soft), #C09A5C)",
               backgroundOrigin: "border-box",
               backgroundClip: "padding-box, border-box",
             }}
@@ -307,7 +307,7 @@ function HeroStrip({ memories, collections, milestones, motd, onThisDay }) {
             <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)" }}>
               {motd.title}
             </h3>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.35rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.55)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.35rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
               {motd.memory_date && <span>{formatDate(motd.memory_date)}</span>}
               {motd.location && <span>📍 {motd.location}</span>}
             </div>
@@ -324,8 +324,8 @@ function HeroStrip({ memories, collections, milestones, motd, onThisDay }) {
                   style={{
                     flexShrink: 0, whiteSpace: "nowrap", fontSize: "0.72rem", fontFamily: "var(--font-sans)",
                     padding: "0.3rem 0.7rem", borderRadius: "999px",
-                    background: "rgba(255,255,255,0.6)", border: "1px solid rgba(246,181,200,0.4)",
-                    color: "rgba(113,57,77,0.7)",
+                    background: "rgb(var(--surface-rgb) / 0.6)", border: "1px solid rgba(246,181,200,0.4)",
+                    color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))",
                   }}
                 >
                   {(TYPE_META[m.memory_type] ?? TYPE_META.regular).emoji} {m.title}
@@ -351,19 +351,19 @@ function AtAGlance({ milestones, collections, quotes, onAddQuote, onNewCollectio
 
       {/* Milestones mini timeline (max 3) */}
       <div style={{ marginTop: "0.9rem" }}>
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 500, color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 500, color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           🏆 Milestones
         </p>
         <div style={{ marginTop: "0.45rem" }}>
           {shown.length === 0 ? (
-            <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgba(113,57,77,0.45)" }}>No milestones yet</p>
+            <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))" }}>No milestones yet</p>
           ) : (
             shown.map((m) => (
               <div key={m.id} style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.4rem" }}>
-                <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "linear-gradient(135deg, #E889A7, #C04570)", flexShrink: 0 }} />
+                <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))", flexShrink: 0 }} />
                 <span style={{ fontSize: "0.85rem", lineHeight: 1 }}>{MILESTONE_EMOJI[m.category] ?? "⭐"}</span>
                 <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.76rem", color: "var(--color-wine-deep)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.title}</span>
-                <span style={{ marginLeft: "auto", flexShrink: 0, fontSize: "0.65rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.4)" }}>{formatDate(m.milestone_date)}</span>
+                <span style={{ marginLeft: "auto", flexShrink: 0, fontSize: "0.65rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}>{formatDate(m.milestone_date)}</span>
               </div>
             ))
           )}
@@ -387,7 +387,7 @@ function AtAGlance({ milestones, collections, quotes, onAddQuote, onNewCollectio
 
       {/* Collections pills */}
       <div>
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 500, color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 500, color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           <FolderHeart size={16} style={{ color: "white" }} /> Collections
         </p>
         <div style={{ display: "flex", gap: "0.4rem", overflowX: "auto", marginTop: "0.45rem", paddingBottom: "0.25rem" }}>
@@ -401,9 +401,9 @@ function AtAGlance({ milestones, collections, quotes, onAddQuote, onNewCollectio
               style={{
                 padding: "0.3rem 0.75rem", borderRadius: "999px", fontSize: "0.72rem",
                 fontFamily: "var(--font-sans)", cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-                border: "1px solid rgba(214,101,136,0.25)",
-                background: "rgba(255,255,255,0.5)",
-                color: "rgba(113,57,77,0.7)",
+                border: "1px solid rgb(var(--rose-rgb) / 0.25)",
+                background: "rgb(var(--surface-rgb) / 0.5)",
+                color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))",
               }}
             >
               <FolderHeart size={16} style={{ color: "white" }} /> {c.name}
@@ -417,7 +417,7 @@ function AtAGlance({ milestones, collections, quotes, onAddQuote, onNewCollectio
             style={{
               padding: "0.3rem 0.75rem", borderRadius: "999px", fontSize: "0.72rem",
               fontFamily: "var(--font-sans)", cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-              border: "1px dashed rgba(214,101,136,0.45)",
+              border: "1px dashed rgb(var(--rose-rgb) / 0.45)",
               background: "rgba(255,240,244,0.7)",
               color: "var(--color-rose)",
             }}
@@ -431,7 +431,7 @@ function AtAGlance({ milestones, collections, quotes, onAddQuote, onNewCollectio
 
       {/* Latest quote */}
       <div style={{ flex: 1 }}>
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 500, color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 500, color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           💬 Our Quotes
         </p>
         {latestQuote ? (
@@ -439,12 +439,12 @@ function AtAGlance({ milestones, collections, quotes, onAddQuote, onNewCollectio
             <p style={{ margin: "0.45rem 0 0", fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "0.85rem", color: "var(--color-wine-deep)", lineHeight: 1.5 }}>
               “{latestQuote.content}”
             </p>
-            <p style={{ margin: "0.35rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgba(113,57,77,0.55)" }}>
+            <p style={{ margin: "0.35rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
               — {latestQuote.said_by}
             </p>
           </>
         ) : (
-          <p style={{ margin: "0.45rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgba(113,57,77,0.45)" }}>No quotes yet</p>
+          <p style={{ margin: "0.45rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))" }}>No quotes yet</p>
         )}
         <button type="button" onClick={onAddQuote} className="btn-ghost" style={{ marginTop: "0.6rem", padding: "0.28rem 0.75rem", fontSize: "0.72rem" }}>
           + Add Quote
@@ -472,7 +472,7 @@ function FilterBar({
         <div style={{ position: "relative", flex: "1 1 220px", minWidth: 180 }}>
           <Search
             size={15}
-            style={{ position: "absolute", left: "0.7rem", top: "50%", transform: "translateY(-50%)", color: "rgba(113,57,77,0.45)", pointerEvents: "none" }}
+            style={{ position: "absolute", left: "0.7rem", top: "50%", transform: "translateY(-50%)", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))", pointerEvents: "none" }}
           />
           <input
             type="text"
@@ -498,9 +498,9 @@ function FilterBar({
               style={{
                 padding: "0.4rem 0.9rem", borderRadius: "999px", fontSize: "0.78rem",
                 fontFamily: "var(--font-sans)", fontWeight: 500, cursor: "pointer",
-                border: "1px solid rgba(214,101,136,0.35)", transition: "all 0.2s ease",
-                background: isActive ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-                color: isActive ? "#fff" : "rgba(113,57,77,0.7)",
+                border: "1px solid rgb(var(--rose-rgb) / 0.35)", transition: "all 0.2s ease",
+                background: isActive ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+                color: isActive ? "#fff" : "rgb(var(--wine-rgb) / 0.7)",
               }}
             >
               {t.label}
@@ -523,9 +523,9 @@ function FilterBar({
                 style={{
                   padding: "0.3rem 0.75rem", borderRadius: "999px", fontSize: "0.72rem",
                   fontFamily: "var(--font-sans)", cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-                  border: "1px solid rgba(214,101,136,0.25)",
+                  border: "1px solid rgb(var(--rose-rgb) / 0.25)",
                   background: isActive ? "#F6B5C8" : "rgba(255,255,255,0.4)",
-                  color: isActive ? "#fff" : "rgba(113,57,77,0.6)",
+                  color: isActive ? "#fff" : "rgb(var(--wine-rgb) / 0.6)",
                 }}
               >
                 #{tag.name}
@@ -632,7 +632,7 @@ export function MemoryCard({
             position: "absolute",
             top: "0.5rem",
             left: "0.5rem",
-            background: "rgba(255,255,255,0.8)",
+            background: "rgb(var(--surface-rgb) / 0.8)",
             border: "none",
             borderRadius: "50%",
             width: "28px",
@@ -644,7 +644,7 @@ export function MemoryCard({
             fontSize: "0.9rem",
             zIndex: 5,
             boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            color: memory.is_favorite ? "#C04570" : "rgba(113,57,77,0.5)",
+            color: memory.is_favorite ? "var(--color-rose-deep)" : "rgb(var(--wine-rgb) / 0.5)",
           }}
         >
           {memory.is_favorite ? "♥" : "♡"}
@@ -725,7 +725,7 @@ export function MemoryCard({
         <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "0.9rem", fontWeight: 500, color: "var(--color-wine-deep)", lineHeight: 1.3 }}>
           {memory.title}
         </h3>
-        <p style={{ margin: "0.25rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.45)" }}>
+        <p style={{ margin: "0.25rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))" }}>
           {formatDate(memory.memory_date)}
         </p>
         {memory.voice_url && (
@@ -740,7 +740,7 @@ export function MemoryCard({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(214,101,136,0.12), rgba(84,43,59,0.55))", pointerEvents: "none" }}
+            style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgb(var(--rose-rgb) / 0.12), rgba(84,43,59,0.55))", pointerEvents: "none" }}
           />
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -757,11 +757,11 @@ export function MemoryCard({
             <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.82rem", fontWeight: 700, color: "var(--color-wine-deep)" }}>
               {memory.title}
             </p>
-            <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.6)" }}>
+            <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
               📅 {formatDate(memory.memory_date)}{memory.location ? ` · 📍 ${memory.location}` : ""}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", marginTop: "0.45rem" }}>
-              <span style={{ fontSize: "0.62rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.03em", padding: "0.18rem 0.5rem", borderRadius: "999px", background: "rgba(232,137,167,0.18)", color: "#C04570" }}>
+              <span style={{ fontSize: "0.62rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.03em", padding: "0.18rem 0.5rem", borderRadius: "999px", background: "rgb(var(--rose-soft-rgb) / 0.18)", color: "var(--color-rose-deep)" }}>
                 {info.emoji} {info.label}
               </span>
               <span style={{ fontSize: "0.62rem", fontFamily: "var(--font-sans)", fontWeight: 500, padding: "0.18rem 0.5rem", borderRadius: "999px", background: vis.bg, color: vis.color }}>
@@ -776,7 +776,7 @@ export function MemoryCard({
                   </button>
                 )}
                 {onDelete && (
-                  <button type="button" onClick={() => onDelete(memory)} className="btn-ghost" style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}>
+                  <button type="button" onClick={() => onDelete(memory)} className="btn-ghost" style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)" }}>
                     🗑 Delete
                   </button>
                 )}
@@ -900,13 +900,13 @@ function EmptyState({ hasMemories, onAdd }) {
       className="glass-card"
       style={{ padding: "2.5rem 1.5rem", textAlign: "center", border: "2px dashed rgba(246,181,200,0.7)" }}
     >
-      <div style={{ width: "3rem", height: "3rem", borderRadius: "1rem", background: "linear-gradient(135deg, #FFE8EF, #FFD4E0)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem" }}>
+      <div style={{ width: "3rem", height: "3rem", borderRadius: "1rem", background: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem" }}>
         <Camera size={20} style={{ color: "var(--color-rose)" }} />
       </div>
-      <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.6)", marginBottom: "0.25rem" }}>
+      <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginBottom: "0.25rem" }}>
         {hasMemories ? "No memories match this filter" : "No memories yet"}
       </p>
-      <p style={{ fontSize: "0.78rem", color: "rgba(113,57,77,0.4)", marginBottom: "1.1rem" }}>
+      <p style={{ fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginBottom: "1.1rem" }}>
         {hasMemories ? "Try another type or deselect tags" : "Your story starts with a single moment"}
       </p>
       <button className="btn-primary" onClick={onAdd}>Add First Memory</button>
@@ -947,7 +947,7 @@ function Modal({ title, eyebrow, onClose, children }) {
           style={{
             position: "absolute", top: "1rem", right: "1rem",
             width: "1.9rem", height: "1.9rem", borderRadius: "0.6rem",
-            border: "none", background: "rgba(255,240,244,0.8)", color: "rgba(113,57,77,0.6)",
+            border: "none", background: "rgba(255,240,244,0.8)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >
@@ -964,7 +964,7 @@ function Modal({ title, eyebrow, onClose, children }) {
 function Field({ label, children }) {
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-      <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase" }}>
+      <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase" }}>
         {label}
       </span>
       {children}
@@ -975,7 +975,7 @@ function Field({ label, children }) {
 function PillGroup({ label, value, options, onChange }) {
   return (
     <div>
-      <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase" }}>
+      <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase" }}>
         {label}
       </span>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginTop: "0.35rem" }}>
@@ -991,9 +991,9 @@ function PillGroup({ label, value, options, onChange }) {
               style={{
                 padding: "0.35rem 0.85rem", borderRadius: "999px", fontSize: "0.78rem",
                 fontFamily: "var(--font-sans)", cursor: "pointer",
-                border: "1px solid rgba(214,101,136,0.35)",
-                background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-                color: active ? "#fff" : "rgba(113,57,77,0.7)",
+                border: "1px solid rgb(var(--rose-rgb) / 0.35)",
+                background: active ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+                color: active ? "#fff" : "rgb(var(--wine-rgb) / 0.7)",
               }}
             >
               {o.label}
@@ -1100,9 +1100,9 @@ function MemoryModal({
                   style={{
                     padding: "0.3rem 0.7rem", borderRadius: "999px", fontSize: "0.72rem",
                     fontFamily: "var(--font-sans)", cursor: "pointer",
-                    border: "1px solid rgba(214,101,136,0.25)",
+                    border: "1px solid rgb(var(--rose-rgb) / 0.25)",
                     background: on ? "#F6B5C8" : "rgba(255,255,255,0.4)",
-                    color: on ? "#fff" : "rgba(113,57,77,0.6)",
+                    color: on ? "#fff" : "rgb(var(--wine-rgb) / 0.6)",
                   }}
                 >
                   #{tag.name}
@@ -1114,9 +1114,9 @@ function MemoryModal({
               style={{
                 display: "inline-flex", alignItems: "center", gap: "0.3rem",
                 padding: "0.3rem 0.7rem", borderRadius: "999px",
-                border: "1px dashed rgba(214,101,136,0.45)",
+                border: "1px dashed rgb(var(--rose-rgb) / 0.45)",
                 background: "rgba(255,240,244,0.7)",
-                color: "rgba(113,57,77,0.6)",
+                color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
               }}
             >
               <span style={{ fontSize: "0.72rem", color: "var(--color-rose)", lineHeight: 1 }}>+</span>
@@ -1154,9 +1154,9 @@ function MemoryModal({
                   style={{
                     padding: "0.3rem 0.75rem", borderRadius: "999px", fontSize: "0.72rem",
                     fontFamily: "var(--font-sans)", cursor: "pointer",
-                    border: "1px solid rgba(214,101,136,0.25)",
+                    border: "1px solid rgb(var(--rose-rgb) / 0.25)",
                     background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "rgba(255,255,255,0.4)",
-                    color: active ? "#fff" : "rgba(113,57,77,0.6)",
+                    color: active ? "#fff" : "rgb(var(--wine-rgb) / 0.6)",
                   }}
                 >
                   <FolderHeart size={16} style={{ color: "white" }} /> {c.name}
@@ -1173,7 +1173,7 @@ function MemoryModal({
                 style={{
                   padding: "0.3rem 0.75rem", borderRadius: "999px", fontSize: "0.72rem",
                   fontFamily: "var(--font-sans)", cursor: "pointer",
-                  border: "1px dashed rgba(214,101,136,0.45)",
+                  border: "1px dashed rgb(var(--rose-rgb) / 0.45)",
                   background: "rgba(255,240,244,0.7)",
                   color: "var(--color-rose)",
                 }}
@@ -1185,9 +1185,9 @@ function MemoryModal({
                 style={{
                   display: "inline-flex", alignItems: "center", gap: "0.3rem",
                   padding: "0.3rem 0.75rem", borderRadius: "999px",
-                  border: "1px dashed rgba(214,101,136,0.45)",
+                  border: "1px dashed rgb(var(--rose-rgb) / 0.45)",
                   background: "rgba(255,240,244,0.7)",
-                  color: "rgba(113,57,77,0.6)",
+                  color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
                 }}
               >
                 <span style={{ fontSize: "0.72rem", color: "var(--color-rose)", lineHeight: 1 }}>+</span>
@@ -1223,7 +1223,7 @@ function MemoryModal({
           <div style={{ marginBottom: "0.75rem" }}>
             <p style={{
               fontSize: "0.7rem",
-              color: "rgba(113,57,77,0.5)",
+              color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
               marginBottom: "0.5rem",
               textTransform: "uppercase",
               letterSpacing: "0.1em"
@@ -1323,7 +1323,7 @@ function MemoryModal({
                 padding: "0.625rem 1rem",
                 border: "1.5px dashed var(--color-blush-mid)",
                 borderRadius: "0.75rem",
-                background: "white",
+                background: "rgb(var(--surface-rgb))",
                 color: "var(--color-wine)",
                 fontFamily: "var(--font-sans)",
                 fontSize: "0.875rem",
@@ -1339,7 +1339,7 @@ function MemoryModal({
             </button>
           </div>
           {selectedFiles.length >= 5 && (
-            <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "#C04570" }}>
+            <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "var(--color-rose-deep)" }}>
               Max 5 files
             </p>
           )}
@@ -1356,7 +1356,7 @@ function MemoryModal({
                     position: "relative",
                     borderRadius: "0.75rem",
                     overflow: "hidden",
-                    border: "1px solid rgba(214,101,136,0.3)",
+                    border: "1px solid rgb(var(--rose-rgb) / 0.3)",
                     background: "#241d29",
                   }}
                 >
@@ -2085,7 +2085,7 @@ if (loading) {
             style={{ padding: "3rem", textAlign: "center" }}
           >
             <Camera size={30} style={{ color: "var(--color-rose)", margin: "0 auto 0.75rem" }} />
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
               Gathering our memories...
             </p>
           </motion.div>
@@ -2100,7 +2100,7 @@ if (loading) {
         <MemoriesHeader />
         <div style={{ padding: "2rem 2.5rem" }}>
           <div className="glass-card" style={{ padding: "3rem", textAlign: "center" }}>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgba(113,57,77,0.6)", marginBottom: "1.25rem" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginBottom: "1.25rem" }}>
               Couldn&apos;t load data. Try again.
             </p>
             <button onClick={() => refresh()} className="btn-ghost">Try again</button>
@@ -2219,12 +2219,12 @@ if (loading) {
                       <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>
                         {memory.title}
                       </p>
-                      <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginTop: "0.25rem" }}>
+                      <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.25rem" }}>
                         {new Date(memory.memory_date).toLocaleDateString("en-US", { month: "long", day: "numeric" })}
                         {memory.location && ` · 📍 ${memory.location}`}
                       </p>
                       {memory.description && (
-                        <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", marginTop: "0.5rem" }}>
+                        <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginTop: "0.5rem" }}>
                           {memory.description}
                         </p>
                       )}

@@ -15,7 +15,7 @@ const headers = () => ({ Authorization: `Bearer ${token()}`, "Content-Type": "ap
 
 // ─── Meta ───────────────────────────────────────────────
 const STATUS_META = {
-  idea:      { label: "Idea",      bg: "#FFD4E0", color: "#C04570" },
+  idea:      { label: "Idea",      bg: "#FFD4E0", color: "var(--color-rose-deep)" },
   saved:     { label: "Saved",     bg: "#E5E1F6", color: "#5B55A8" },
   planned:   { label: "Planned",   bg: "#F6ECDC", color: "#8A6A2F" },
   booked:    { label: "Booked",    bg: "#DFF2E3", color: "#2F7D4F" },
@@ -69,11 +69,11 @@ const fadeUp = {
 // ─── Helpers ────────────────────────────────────────────
 function pinColor(type) {
   return {
-    dream_trip: "#D66588",
+    dream_trip: "var(--color-rose)",
     after_marriage: "#C09A5C",
     bucket_list: "#9B91D2",
     completed: "#4CAF50",
-  }[type] || "#D66588"
+  }[type] || "var(--color-rose)"
 }
 
 function pinTypeLabel(type) {
@@ -191,7 +191,7 @@ function FuturePlansHeader({ userName = getCurrentUserName() }) {
     >
       <div>
         <p style={{
-          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.4)",
+          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
           textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem",
         }}>
           {greeting}
@@ -211,7 +211,7 @@ function FuturePlansHeader({ userName = getCurrentUserName() }) {
         </div>
         <div style={{
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
-          background: "linear-gradient(135deg, #E889A7, #D66588)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "white", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
         }}>
@@ -239,10 +239,10 @@ function TabBar({ activeTab, onChange }) {
             fontSize: "0.85rem",
             fontFamily: "var(--font-sans)",
             cursor: "pointer",
-            border: "1px solid rgba(214,101,136,0.3)",
-            background: activeTab === t.value ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-            color: activeTab === t.value ? "#fff" : "rgba(113,57,77,0.75)",
-            boxShadow: activeTab === t.value ? "0 4px 14px rgba(214,101,136,0.3)" : "none",
+            border: "1px solid rgb(var(--rose-rgb) / 0.3)",
+            background: activeTab === t.value ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+            color: activeTab === t.value ? "#fff" : "rgb(var(--wine-rgb) / 0.75)",
+            boxShadow: activeTab === t.value ? "0 4px 14px rgb(var(--rose-rgb) / 0.3)" : "none",
           }}
         >
           {t.label}
@@ -258,7 +258,7 @@ function Field({ label, children }) {
     <label style={{ display: "block", marginBottom: "0.85rem" }}>
       <span style={{
         display: "block", fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500,
-        letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase", marginBottom: "0.35rem",
+        letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase", marginBottom: "0.35rem",
       }}>
         {label}
       </span>
@@ -285,9 +285,9 @@ function PillGroup({ options, value, onChange, disabled }) {
               fontSize: "0.75rem",
               fontFamily: "var(--font-sans)",
               cursor: disabled ? "default" : "pointer",
-              border: "1px solid rgba(214,101,136,0.35)",
-              background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-              color: active ? "#fff" : "rgba(113,57,77,0.7)",
+              border: "1px solid rgb(var(--rose-rgb) / 0.35)",
+              background: active ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+              color: active ? "#fff" : "rgb(var(--wine-rgb) / 0.7)",
             }}
           >
             {o.label}
@@ -334,7 +334,7 @@ function ModalShell({ title, onClose, children }) {
               onClick={onClose}
               style={{
                 width: "2rem", height: "2rem", borderRadius: "50%", border: "none",
-                background: "rgba(214,101,136,0.12)", color: "var(--color-wine-deep)",
+                background: "rgb(var(--rose-rgb) / 0.12)", color: "var(--color-wine-deep)",
                 fontSize: "1rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
@@ -427,7 +427,7 @@ function EmptyHint({ text }) {
       className="glass-card"
       style={{ padding: "2.5rem 1.5rem", textAlign: "center" }}
     >
-      <p style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgba(113,57,77,0.55)" }}>
+      <p style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
         {text}
       </p>
     </motion.div>
@@ -445,7 +445,7 @@ function PlanCard({ plan, onEdit, onDelete }) {
         <span style={{
           padding: "0.2rem 0.6rem", borderRadius: "999px", fontSize: "0.65rem",
           fontFamily: "var(--font-sans)", fontWeight: 500,
-          background: "rgba(232,137,167,0.16)", color: "#C04570",
+          background: "rgb(var(--rose-soft-rgb) / 0.16)", color: "var(--color-rose-deep)",
         }}>
           {cat.emoji} {cat.label}
         </span>
@@ -457,19 +457,19 @@ function PlanCard({ plan, onEdit, onDelete }) {
       </h3>
 
       {plan.location && (
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           📍 {plan.location}
         </p>
       )}
 
       {plan.planned_date && (
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           📅 {formatDate(plan.planned_date)}
         </p>
       )}
 
       {plan.estimated_cost != null && plan.estimated_cost !== "" && (
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           💰 {formatPKR(plan.estimated_cost)}
         </p>
       )}
@@ -486,7 +486,7 @@ function PlanCard({ plan, onEdit, onDelete }) {
         <div>
           <p style={{
             margin: 0, fontFamily: "var(--font-sans)", fontStyle: "italic",
-            fontSize: "0.78rem", color: "rgba(113,57,77,0.7)", lineHeight: 1.5,
+            fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", lineHeight: 1.5,
             display: "-webkit-box", WebkitLineClamp: expanded ? "unset" : 2,
             WebkitBoxOrient: "vertical", overflow: "hidden",
           }}>
@@ -510,7 +510,7 @@ function PlanCard({ plan, onEdit, onDelete }) {
         <button type="button" onClick={() => onEdit(plan)} className="btn-ghost" style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem" }}>
           ✏️ Edit
         </button>
-        <button type="button" onClick={() => onDelete(plan)} className="btn-ghost" style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}>
+        <button type="button" onClick={() => onDelete(plan)} className="btn-ghost" style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)" }}>
           🗑 Delete
         </button>
       </div>
@@ -585,7 +585,7 @@ function SavingsCard({ goal, plans, onUpdateAmount }) {
       </h3>
 
       {linkedPlan && (
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.55)" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
           🗺 For: {linkedPlan.title}
         </p>
       )}
@@ -622,7 +622,7 @@ function SavingsCard({ goal, plans, onUpdateAmount }) {
       </div>
 
       {dl && (
-        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: dl.overdue ? "#C04570" : "rgba(113,57,77,0.55)", fontWeight: dl.overdue ? 600 : 400 }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: dl.overdue ? "var(--color-rose-deep)" : "rgb(var(--wine-rgb) / 0.55)", fontWeight: dl.overdue ? 600 : 400 }}>
           {dl.overdue ? "⏰ " : "⏳ "}{dl.text}{goal.deadline ? ` · ${formatDate(goal.deadline)}` : ""}
         </p>
       )}
@@ -708,7 +708,7 @@ function MapTab({
             border: "1.5px solid var(--color-blush)",
             fontFamily: "var(--font-sans)",
             fontSize: "0.875rem",
-            background: "white",
+            background: "rgb(var(--surface-rgb))",
             color: "var(--color-wine-deep)",
             outline: "none",
           }}
@@ -784,7 +784,7 @@ function MapTab({
                             <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", marginBottom: "0.25rem" }}>
                               {pin.place_name}
                             </p>
-                            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.6)", marginBottom: "0.5rem" }}>
+                            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginBottom: "0.5rem" }}>
                               {getPinUserNote(pin)}
                             </p>
                             <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -867,9 +867,9 @@ function MapTab({
                     transform: "translate(-50%, calc(-100% - 18px))",
                     width: "220px",
                     zIndex: 20,
-                    background: "rgba(255,255,255,0.92)",
+                    background: "rgb(var(--surface-rgb) / 0.92)",
                     backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(214,101,136,0.35)",
+                    border: "1px solid rgb(var(--rose-rgb) / 0.35)",
                     borderRadius: "0.9rem",
                     padding: "0.75rem 0.9rem",
                     boxShadow: "var(--shadow-soft)",
@@ -882,7 +882,7 @@ function MapTab({
                     <button
                       type="button"
                       onClick={() => setActivePinPopup(null)}
-                      style={{ border: "none", background: "none", cursor: "pointer", color: "rgba(113,57,77,0.5)", fontSize: "0.8rem", padding: 0, lineHeight: 1 }}
+                      style={{ border: "none", background: "none", cursor: "pointer", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontSize: "0.8rem", padding: 0, lineHeight: 1 }}
                     >
                       ✕
                     </button>
@@ -895,7 +895,7 @@ function MapTab({
                     {pinTypeLabel(activePin.pin_type)}
                   </span>
                   {userNote && (
-                    <p style={{ margin: "0.4rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.65)", lineHeight: 1.45 }}>
+                    <p style={{ margin: "0.4rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.65, var(--min-alpha)))", lineHeight: 1.45 }}>
                       {userNote}
                     </p>
                   )}
@@ -905,7 +905,7 @@ function MapTab({
                         ✓ Mark Complete
                       </button>
                     )}
-                    <button type="button" onClick={() => onDeletePin(activePin)} className="btn-ghost" style={{ padding: "0.22rem 0.6rem", fontSize: "0.68rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}>
+                    <button type="button" onClick={() => onDeletePin(activePin)} className="btn-ghost" style={{ padding: "0.22rem 0.6rem", fontSize: "0.68rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)" }}>
                       🗑 Delete
                     </button>
                   </div>
@@ -1013,7 +1013,7 @@ function YearCard({ yearNumber, displayYear, items, onCreate, editingFiveYear, s
                 {item.title}
               </button>
               {item.description && (
-                <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.6)", lineHeight: 1.45 }}>
+                <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", lineHeight: 1.45 }}>
                   {item.description}
                 </p>
               )}
@@ -1058,7 +1058,7 @@ function YearCard({ yearNumber, displayYear, items, onCreate, editingFiveYear, s
                   onClick={() => onDelete(item.id)}
                   style={{
                     fontSize: "0.75rem", padding: "0.25rem 0.5rem", background: "none", border: "none",
-                    color: "rgba(113,57,77,0.4)", cursor: "pointer", marginLeft: "auto",
+                    color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", cursor: "pointer", marginLeft: "auto",
                   }}
                 >
                   🗑
@@ -1075,7 +1075,7 @@ function YearCard({ yearNumber, displayYear, items, onCreate, editingFiveYear, s
             className="btn-ghost"
             style={{
               width: "100%", justifyContent: "center", padding: "0.55rem 0.5rem", fontSize: "0.72rem",
-              border: "1.5px dashed rgba(214,101,136,0.45)", borderRadius: "0.7rem",
+              border: "1.5px dashed rgb(var(--rose-rgb) / 0.45)", borderRadius: "0.7rem",
             }}
           >
             + Add Vision
@@ -1181,11 +1181,11 @@ function PromiseCard({ promise, onFulfill }) {
       <p style={{ margin: 0, fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "0.88rem", color: "var(--color-wine-deep)", lineHeight: 1.4 }}>
         If {promise.condition}...
       </p>
-      <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "rgba(113,57,77,0.85)", lineHeight: 1.5 }}>
+      <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "rgb(var(--wine-rgb) / max(0.85, var(--min-alpha)))", lineHeight: 1.5 }}>
         → {promise.promise}
       </p>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginTop: "0.3rem" }}>
-        <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgba(113,57,77,0.5)" }}>
+        <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
           {promise.recipient_id === PARTNER_ID ? "To Manahil" : "To Abrar"}
         </span>
         {fulfilled ? (
@@ -1250,7 +1250,7 @@ function BucketListTab({ plans, onToggleComplete, onDelete, setForm, setActiveMo
       {/* Progress bar */}
       <div className="glass-card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-          <span style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.6)" }}>Progress</span>
+          <span style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>Progress</span>
           <span style={{ fontSize: "0.8rem", color: "var(--color-rose)", fontWeight: 600 }}>
             {completedCount} / {bucketList.length} done
           </span>
@@ -1258,7 +1258,7 @@ function BucketListTab({ plans, onToggleComplete, onDelete, setForm, setActiveMo
         <div style={{ background: "var(--color-blush-light)", borderRadius: "1rem", height: "8px" }}>
           <div style={{
             width: `${bucketList.length ? (completedCount / bucketList.length) * 100 : 0}%`,
-            background: "linear-gradient(135deg, #E889A7, #D66588)",
+            background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
             height: "100%",
             borderRadius: "1rem",
             transition: "width 0.5s ease",
@@ -1274,7 +1274,7 @@ function BucketListTab({ plans, onToggleComplete, onDelete, setForm, setActiveMo
             <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)" }}>
               No bucket list items yet
             </p>
-            <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", marginTop: "0.25rem" }}>
+            <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.25rem" }}>
               What do you want to do together?
             </p>
           </div>
@@ -1296,7 +1296,7 @@ function BucketListTab({ plans, onToggleComplete, onDelete, setForm, setActiveMo
                 width: "24px", height: "24px",
                 borderRadius: "50%",
                 border: item.status === "completed" ? "none" : "2px solid var(--color-blush-mid)",
-                background: item.status === "completed" ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
+                background: item.status === "completed" ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
                 cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 color: "white", fontSize: "0.75rem", flexShrink: 0,
@@ -1314,18 +1314,18 @@ function BucketListTab({ plans, onToggleComplete, onDelete, setForm, setActiveMo
                 {item.title}
               </p>
               {item.description && (
-                <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginTop: "0.2rem" }}>
+                <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.2rem" }}>
                   {item.description}
                 </p>
               )}
             </div>
             {item.estimated_cost && (
-              <span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>
+              <span style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                 PKR {Number(item.estimated_cost).toLocaleString()}
               </span>
             )}
             <button onClick={() => onDelete(item)}
-              style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(113,57,77,0.3)", fontSize: "0.8rem" }}>
+              style={{ background: "none", border: "none", cursor: "pointer", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", fontSize: "0.8rem" }}>
               🗑
             </button>
           </motion.div>
@@ -1395,7 +1395,7 @@ function LetterCard({ letter, currentUserId, onDelete }) {
         <div style={{
           position: "absolute", top: "1.1rem", right: "1.3rem",
           width: "54px", height: "54px", borderRadius: "50%",
-          background: "radial-gradient(circle at 40% 40%, #c04570, #8b1a3a)",
+          background: "radial-gradient(circle at 40% 40%, var(--color-rose-deep), #8b1a3a)",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: "1.1rem",
           boxShadow: "0 4px 12px rgba(139,26,58,0.4)",
@@ -1519,7 +1519,7 @@ function LetterCard({ letter, currentUserId, onDelete }) {
             onClick={() => onDelete(letter)}
             className="btn-ghost"
             style={{
-              padding: "0.24rem 0.6rem", fontSize: "0.68rem", color: "#C04570",
+              padding: "0.24rem 0.6rem", fontSize: "0.68rem", color: "var(--color-rose-deep)",
               borderColor: "rgba(192,69,112,0.35)", background: "rgba(255,255,255,0.4)",
             }}
           >
@@ -1922,7 +1922,7 @@ export default function FuturePlans() {
         {loading ? (
           <p style={{
             textAlign: "center", padding: "3.5rem 0",
-            fontFamily: "var(--font-display)", fontSize: "1.05rem", color: "rgba(113,57,77,0.55)",
+            fontFamily: "var(--font-display)", fontSize: "1.05rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))",
           }}>
             Loading your future… ✨
           </p>
@@ -2070,7 +2070,7 @@ export default function FuturePlans() {
                 width: "48px",
                 height: "48px",
                 borderRadius: "50%",
-                background: "radial-gradient(circle at 40% 40%, #c04570, #8b1a3a)",
+                background: "radial-gradient(circle at 40% 40%, var(--color-rose-deep), #8b1a3a)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -2182,7 +2182,7 @@ export default function FuturePlans() {
                   Discard
                 </button>
                 <button onClick={handleSubmitLetter} disabled={submitting} style={{
-                  background: "linear-gradient(135deg, #8b1a3a, #c04570)", color: "white", border: "none",
+                  background: "linear-gradient(135deg, #8b1a3a, var(--color-rose-deep))", color: "white", border: "none",
                   padding: "0.5rem 1.5rem", borderRadius: "0.5rem",
                   fontFamily: "'Playfair Display', serif", fontStyle: "italic", cursor: "pointer", fontSize: "0.875rem",
                   boxShadow: "0 4px 12px rgba(139,26,58,0.3)",
@@ -2295,13 +2295,13 @@ export default function FuturePlans() {
               <>
                 <div style={{
                   padding: "0.6rem 0.8rem", borderRadius: "0.7rem", marginBottom: "0.85rem",
-                  background: "rgba(232,137,167,0.1)", border: "1px solid rgba(214,101,136,0.25)",
+                  background: "rgb(var(--rose-soft-rgb) / 0.1)", border: "1px solid rgb(var(--rose-rgb) / 0.25)",
                 }}>
                   <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "var(--color-wine-deep)" }}>
                     📍 Will be pinned on the {form.is_pakistan ? "Pakistan" : "World"} map
                   </p>
                   {form.is_pakistan && (
-                    <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.6)" }}>
+                    <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
                       🌍 Also visible on the World map ✓
                     </p>
                   )}

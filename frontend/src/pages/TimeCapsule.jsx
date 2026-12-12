@@ -57,7 +57,7 @@ const inputStyle = {
   fontSize: "0.875rem",
   marginBottom: "0.75rem",
   boxSizing: "border-box",
-  background: "white",
+  background: "rgb(var(--surface-rgb))",
 }
 
 function isChallengeCompleted(challenge) {
@@ -258,27 +258,27 @@ export default function TimeCapsule() {
         }}
       >
         <div>
-          <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.4)", textTransform: "uppercase", letterSpacing: "0.15em" }}>
+          <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.15em" }}>
             {greeting}
           </p>
           <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)" }}>
             Time Capsule {"\u231B"}
           </h1>
-          <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic" }}>
+          <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>
             Moments sealed in time.
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div style={{ textAlign: "right" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>Our World {"\u2665"}</p>
-            <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.3)" }}>Private & just for us</p>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Our World {"\u2665"}</p>
+            <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))" }}>Private & just for us</p>
           </div>
           <div
             style={{
               width: "2.5rem",
               height: "2.5rem",
               borderRadius: "0.75rem",
-              background: "linear-gradient(135deg, #E889A7, #D66588)",
+              background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -302,8 +302,8 @@ export default function TimeCapsule() {
               padding: "0.5rem 1.25rem",
               borderRadius: "2rem",
               border: activeTab === tab.id ? "none" : "1px solid var(--color-blush)",
-              background: activeTab === tab.id ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-              color: activeTab === tab.id ? "white" : "rgba(113,57,77,0.6)",
+              background: activeTab === tab.id ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+              color: activeTab === tab.id ? "white" : "rgb(var(--wine-rgb) / 0.6)",
               fontFamily: "var(--font-sans)",
               fontSize: "0.8rem",
               cursor: "pointer",
@@ -318,7 +318,7 @@ export default function TimeCapsule() {
       {/* Content */}
       <div style={{ padding: "2rem" }}>
         {loading ? (
-          <p style={{ color: "rgba(113,57,77,0.4)", textAlign: "center", padding: "3rem" }}>Loading...</p>
+          <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textAlign: "center", padding: "3rem" }}>Loading...</p>
         ) : (
           <AnimatePresence mode="wait">
             {/* TAB 1 — SEASONS */}
@@ -405,7 +405,7 @@ export default function TimeCapsule() {
                                 {season.custom_name || season.season_name}
                               </p>
                             </div>
-                            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>
+                            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                               {new Date(season.start_date).toLocaleDateString("en-US", {
                                 month: "long",
                                 day: "numeric",
@@ -425,7 +425,7 @@ export default function TimeCapsule() {
                               background: "none",
                               border: "none",
                               cursor: "pointer",
-                              color: "rgba(113,57,77,0.3)",
+                              color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))",
                               fontSize: "0.75rem",
                               fontFamily: "var(--font-sans)",
                             }}
@@ -434,7 +434,7 @@ export default function TimeCapsule() {
                           </button>
                         </div>
                         {season.description && (
-                          <p style={{ fontSize: "0.875rem", color: "rgba(113,57,77,0.7)", marginTop: "0.75rem", fontStyle: "italic" }}>
+                          <p style={{ fontSize: "0.875rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", marginTop: "0.75rem", fontStyle: "italic" }}>
                             {season.description}
                           </p>
                         )}
@@ -444,7 +444,7 @@ export default function TimeCapsule() {
 
                   {seasons.length === 0 && (
                     <div style={{ textAlign: "center", padding: "3rem", border: "2px dashed var(--color-blush)", borderRadius: "1.5rem" }}>
-                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgba(113,57,77,0.4)", marginBottom: "1rem" }}>
+                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginBottom: "1rem" }}>
                         No seasons yet. When did your story begin?
                       </p>
                       <button onClick={() => openModal("season")} className="btn-primary">
@@ -486,14 +486,14 @@ export default function TimeCapsule() {
                   ].map((s, i) => (
                     <div key={i} className="glass-card" style={{ padding: "1rem", textAlign: "center" }}>
                       <p style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)" }}>{s.value}</p>
-                      <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>{s.label}</p>
+                      <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{s.label}</p>
                     </div>
                   ))}
                 </div>
 
                 {challenges.length === 0 ? (
                   <div style={{ textAlign: "center", padding: "3rem", border: "2px dashed var(--color-blush)", borderRadius: "1.5rem" }}>
-                    <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgba(113,57,77,0.4)", marginBottom: "1rem" }}>
+                    <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginBottom: "1rem" }}>
                       No challenges yet. Ready to start something together?
                     </p>
                     <button onClick={() => openModal("challenge")} className="btn-primary">
@@ -518,7 +518,7 @@ export default function TimeCapsule() {
                             borderRadius: "50%",
                             flexShrink: 0,
                             border: done ? "none" : "2px solid var(--color-blush-mid)",
-                            background: done ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
+                            background: done ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
                             cursor: done ? "default" : "pointer",
                             display: "flex",
                             alignItems: "center",
@@ -543,12 +543,12 @@ export default function TimeCapsule() {
                             {challenge.title}
                           </p>
                           {challenge.description && (
-                            <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", marginTop: "0.25rem" }}>
+                            <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.25rem" }}>
                               {challenge.description}
                             </p>
                           )}
                           {(challenge.week_start || challenge.week_end) && (
-                            <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.3)", marginTop: "0.25rem" }}>
+                            <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", marginTop: "0.25rem" }}>
                               {challenge.week_start
                                 ? new Date(challenge.week_start).toLocaleDateString("en-US", { month: "short", day: "numeric" })
                                 : ""}
@@ -599,7 +599,7 @@ export default function TimeCapsule() {
                 {moodTimeline.length === 0 && summaryMonths.length === 0 ? (
                   <div style={{ textAlign: "center", padding: "3rem", border: "2px dashed var(--color-blush)", borderRadius: "1.5rem" }}>
                     <p style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{"\uD83D\uDC95"}</p>
-                    <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgba(113,57,77,0.4)" }}>
+                    <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}>
                       No mood history yet. Start logging your moods in Relationship Care.
                     </p>
                   </div>
@@ -637,7 +637,7 @@ export default function TimeCapsule() {
                                     fontSize: "0.75rem",
                                     color: "var(--color-rose)",
                                     fontWeight: 600,
-                                    background: "white",
+                                    background: "rgb(var(--surface-rgb))",
                                     padding: "0.1rem 0.5rem",
                                     borderRadius: "1rem",
                                   }}
@@ -648,7 +648,7 @@ export default function TimeCapsule() {
                             ))}
                         </div>
                       ) : (
-                        <p style={{ fontSize: "0.875rem", color: "rgba(113,57,77,0.6)" }}>
+                        <p style={{ fontSize: "0.875rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
                           {moodSummary?.total_logs || 0} mood logs recorded across {summaryMonths.length}{" "}
                           {summaryMonths.length === 1 ? "month" : "months"}.
                         </p>
@@ -680,7 +680,7 @@ export default function TimeCapsule() {
                                   <span style={{ fontSize: "0.75rem", color: "var(--color-wine)", textTransform: "capitalize" }}>
                                     {entry.mood}
                                   </span>
-                                  <span style={{ fontSize: "0.65rem", color: "rgba(113,57,77,0.4)" }}>
+                                  <span style={{ fontSize: "0.65rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}>
                                     {entry._displayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                                   </span>
                                 </div>
@@ -756,7 +756,7 @@ export default function TimeCapsule() {
             style={{
               width: "100%",
               maxWidth: "500px",
-              background: "white",
+              background: "rgb(var(--surface-rgb))",
               borderRadius: "1.5rem",
               padding: "2rem",
               maxHeight: "90vh",
@@ -774,7 +774,7 @@ export default function TimeCapsule() {
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                color: "rgba(113,57,77,0.4)",
+                color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
                 fontSize: "1.25rem",
                 lineHeight: 1,
               }}
@@ -799,8 +799,8 @@ export default function TimeCapsule() {
                         padding: "0.4rem 0.9rem",
                         borderRadius: "2rem",
                         border: form.season_name === s ? "none" : "1px solid var(--color-blush)",
-                        background: form.season_name === s ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-                        color: form.season_name === s ? "white" : "rgba(113,57,77,0.6)",
+                        background: form.season_name === s ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+                        color: form.season_name === s ? "white" : "rgb(var(--wine-rgb) / 0.6)",
                         fontSize: "0.8rem",
                         cursor: "pointer",
                         textTransform: "capitalize",
@@ -900,8 +900,8 @@ export default function TimeCapsule() {
                           padding: "0.4rem 0.9rem",
                           borderRadius: "2rem",
                           border: active ? "none" : "1px solid var(--color-blush)",
-                          background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-                          color: active ? "white" : "rgba(113,57,77,0.6)",
+                          background: active ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+                          color: active ? "white" : "rgb(var(--wine-rgb) / 0.6)",
                           fontSize: "0.8rem",
                           cursor: "pointer",
                           textTransform: "capitalize",
@@ -917,7 +917,7 @@ export default function TimeCapsule() {
             )}
 
             {formError && (
-              <p style={{ fontSize: "0.8rem", color: "#C04570", marginBottom: "0.75rem" }}>{formError}</p>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-rose-deep)", marginBottom: "0.75rem" }}>{formError}</p>
             )}
 
             <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>

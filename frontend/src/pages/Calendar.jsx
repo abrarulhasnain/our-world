@@ -53,11 +53,11 @@ function getCategoryColor(category) {
   return {
     anniversary: "#C09A5C",
     birthday: "#9B91D2",
-    trip: "#E889A7",
+    trip: "var(--color-rose-soft)",
     university: "#7CB9D4",
-    personal: "#D66588",
+    personal: "var(--color-rose)",
     treat: "#E89282",
-    gift: "#C04570",
+    gift: "var(--color-rose-deep)",
     custom: "#F6B5C8",
   }[category] || "#F6B5C8"
 }
@@ -129,7 +129,7 @@ const labelStyle = {
   fontSize: "0.7rem",
   letterSpacing: "0.08em",
   textTransform: "uppercase",
-  color: "rgba(113,57,77,0.55)",
+  color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))",
   fontFamily: "var(--font-sans)",
   fontWeight: 500,
 }
@@ -171,7 +171,7 @@ function Toggle({ checked, onChange }) {
         borderRadius: "999px",
         border: "none",
         cursor: "pointer",
-        background: checked ? "var(--color-rose)" : "rgba(214,101,136,0.25)",
+        background: checked ? "var(--color-rose)" : "rgb(var(--rose-rgb) / 0.25)",
         position: "relative",
         transition: "background 0.2s ease",
         flexShrink: 0,
@@ -185,7 +185,7 @@ function Toggle({ checked, onChange }) {
           width: "1rem",
           height: "1rem",
           borderRadius: "50%",
-          background: "#fff",
+          background: "rgb(var(--surface-rgb))",
           transition: "left 0.2s ease",
           boxShadow: "var(--shadow-soft)",
         }}
@@ -216,7 +216,7 @@ function PillSelector({ options, value, onChange, render }) {
               border: "1.5px solid",
               borderColor: active ? "var(--color-rose)" : "rgba(255,212,224,0.9)",
               background: active ? "var(--color-blush-light)" : "rgba(255,248,250,0.8)",
-              color: active ? "var(--color-rose-deep)" : "rgba(113,57,77,0.6)",
+              color: active ? "var(--color-rose-deep)" : "rgb(var(--wine-rgb) / 0.6)",
               transition: "all 0.2s ease",
             }}
           >
@@ -277,7 +277,7 @@ function ModalShell({ title, onClose, children }) {
                 height: "2rem",
                 borderRadius: "50%",
                 border: "none",
-                background: "rgba(214,101,136,0.12)",
+                background: "rgb(var(--rose-rgb) / 0.12)",
                 color: "var(--color-wine-deep)",
                 fontSize: "1rem",
                 cursor: "pointer",
@@ -315,7 +315,7 @@ function CalendarHeader({ userName = getCurrentUserName() }) {
       }}
     >
       <div>
-        <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.4)", textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem" }}>
+        <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem" }}>
           {greeting}
         </p>
         <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)" }}>
@@ -328,7 +328,7 @@ function CalendarHeader({ userName = getCurrentUserName() }) {
           <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
             Our World <span style={{ color: "var(--color-rose)" }}>♡</span>
           </p>
-          <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.45)", marginTop: "0.25rem" }}>
+          <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))", marginTop: "0.25rem" }}>
             Every moment counts
           </p>
         </div>
@@ -337,7 +337,7 @@ function CalendarHeader({ userName = getCurrentUserName() }) {
             width: "2.75rem",
             height: "2.75rem",
             borderRadius: "0.9rem",
-            background: "linear-gradient(135deg, #E889A7, #D66588)",
+            background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -360,7 +360,7 @@ const pillStyle = {
   fontSize: "0.72rem",
   fontFamily: "var(--font-sans)",
   fontWeight: 600,
-  background: "rgba(232,137,167,0.14)",
+  background: "rgb(var(--rose-soft-rgb) / 0.14)",
   color: "var(--color-rose-deep)",
 }
 
@@ -375,7 +375,7 @@ function TimeTogetherCard({ timeTogether, now, onSetDate, setForm, setActiveModa
             <span style={{ fontFamily: "var(--font-display)", fontSize: "3rem", color: "var(--color-rose)", lineHeight: 1 }}>
               {stats.days}
             </span>
-            <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.55)" }}>
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
               days together
             </span>
           </div>
@@ -383,7 +383,7 @@ function TimeTogetherCard({ timeTogether, now, onSetDate, setForm, setActiveModa
             <span style={pillStyle}>{stats.months} months</span>
             <span style={pillStyle}>{stats.years} years</span>
           </div>
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.5)" }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
             Since {formatDate(timeTogether?.together_since)}{" "}
             <button
               onClick={() => { setForm({ together_since: timeTogether?.together_since || "" }); setActiveModal("together") }}
@@ -395,7 +395,7 @@ function TimeTogetherCard({ timeTogether, now, onSetDate, setForm, setActiveModa
         </>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.75rem", marginTop: "1rem" }}>
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.55)", lineHeight: 1.55 }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", lineHeight: 1.55 }}>
             Every love story has a beginning — set yours and watch the days add up.
           </p>
           <button type="button" className="btn-ghost" onClick={onSetDate} style={{ fontSize: "0.8rem" }}>
@@ -419,7 +419,7 @@ function OnThisDayCard({ onThisDay }) {
         {formatDate(onThisDay?.date, { month: "long", day: "numeric" })}
       </h3>
       {total === 0 ? (
-        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.55)", lineHeight: 1.55 }}>
+        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", lineHeight: 1.55 }}>
           Nothing yet — make today memorable! 💕
         </p>
       ) : (
@@ -429,7 +429,7 @@ function OnThisDayCard({ onThisDay }) {
               <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", fontWeight: 600, color: "var(--color-wine-deep)" }}>
                 {IMPORTANT_EMOJI[d.category] || "⭐"} {d.title}
               </p>
-              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.5)" }}>
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                 {d.years_ago > 0 ? `${d.years_ago} ${d.years_ago === 1 ? "year" : "years"} ago` : "This year"}
               </p>
             </div>
@@ -439,7 +439,7 @@ function OnThisDayCard({ onThisDay }) {
               <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", fontWeight: 600, color: "var(--color-wine-deep)" }}>
                 {m.title}
               </p>
-              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.5)" }}>
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                 {m.memory_date ? new Date(m.memory_date).getFullYear() : "—"}
               </p>
             </div>
@@ -765,7 +765,7 @@ export default function Calendar() {
             style={{ padding: "3rem", textAlign: "center" }}
           >
             <CalendarDays size={30} style={{ color: "var(--color-rose)", margin: "0 auto 0.75rem" }} />
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
               Setting up the calendar...
             </p>
           </motion.div>
@@ -780,7 +780,7 @@ export default function Calendar() {
         <CalendarHeader />
         <div style={{ padding: "2rem 2.5rem" }}>
           <div className="glass-card" style={{ padding: "3rem", textAlign: "center" }}>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgba(113,57,77,0.6)", marginBottom: "1.25rem" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginBottom: "1.25rem" }}>
               Couldn&apos;t load the calendar. Try again.
             </p>
             <button onClick={() => loadData()} className="btn-ghost">Try again</button>
@@ -816,7 +816,7 @@ return (
             {/* Day headers */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "4px", marginBottom: "4px" }}>
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-                <div key={d} style={{ textAlign: "center", fontSize: "0.7rem", color: "rgba(113,57,77,0.5)", padding: "0.5rem" }}>{d}</div>
+                <div key={d} style={{ textAlign: "center", fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", padding: "0.5rem" }}>{d}</div>
               ))}
             </div>
 
@@ -853,7 +853,7 @@ return (
                           justifyContent: "center",
                           cursor: day ? "pointer" : "default",
                           background: isToday
-                            ? "linear-gradient(135deg, #E889A7, #D66588)"
+                            ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))"
                             : isSelected
                               ? "var(--color-blush-light)"
                               : hasEvents && eventColor
@@ -903,7 +903,7 @@ return (
                 </div>
 
                 {selectedEvents.length === 0 ? (
-                  <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.5)" }}>
+                  <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                     Nothing planned for this day yet 🕊
                   </p>
                 ) : (
@@ -912,16 +912,16 @@ return (
                       <div key={ev.id} style={{ borderLeft: `3px solid ${ev.color || getCategoryColor(ev.category)}`, background: "rgba(255,248,250,0.7)", borderRadius: "0.75rem", padding: "0.6rem 0.85rem" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
                           <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-wine-deep)" }}>{ev.title}</p>
-                          <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgba(113,57,77,0.5)", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                          <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: "0.25rem" }}>
                             {ev.all_day ? "All day" : (<><Clock size={11} /> {formatTime(ev.start_at)}</>)}
                           </span>
                           <button
                             onClick={() => handleDeleteEvent(ev.id)}
-                            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.75rem", color: "rgba(113,57,77,0.4)" }}
+                            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}
                           >🗑</button>
                         </div>
                         {ev.location && (
-                          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.55)", marginTop: "0.2rem", display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", marginTop: "0.2rem", display: "flex", alignItems: "center", gap: "0.25rem" }}>
                             <MapPin size={11} /> {ev.location}
                           </p>
                         )}
@@ -939,7 +939,7 @@ return (
               <p className="section-eyebrow">Counting Down</p>
               <h3 className="display-heading" style={{ fontSize: "1.1rem", margin: "0.25rem 0 0.85rem" }}>Upcoming</h3>
               {sortedCountdowns.length === 0 ? (
-                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", lineHeight: 1.5 }}>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", lineHeight: 1.5 }}>
                   No countdowns yet — is there something to look forward to? ✨
                 </p>
               ) : (
@@ -950,7 +950,7 @@ return (
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.1 + i * 0.06, duration: 0.35 }}
-                      style={{ display: "flex", alignItems: "center", gap: "0.7rem", padding: "0.6rem 0.7rem", background: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,212,224,0.4)", borderRadius: "0.9rem" }}
+                      style={{ display: "flex", alignItems: "center", gap: "0.7rem", padding: "0.6rem 0.7rem", background: "rgb(var(--surface-rgb) / 0.6)", border: "1px solid rgba(255,212,224,0.4)", borderRadius: "0.9rem" }}
                     >
                       <span style={{ fontSize: "1.4rem", lineHeight: 1 }}>{c.emoji || "🎯"}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -963,13 +963,13 @@ return (
                       </div>
                       <div style={{ textAlign: "right", minWidth: "2.4rem" }}>
                         {c.expired ? (
-                          <span style={{ fontSize: "0.72rem", color: "rgba(113,57,77,0.4)", fontWeight: 600 }}>✓ Done</span>
+                          <span style={{ fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontWeight: 600 }}>✓ Done</span>
                         ) : c.days_remaining === 0 ? (
                           <span style={{ fontSize: "0.72rem", color: "var(--color-rose)", fontWeight: 600 }}>🎉 Today!</span>
                         ) : (
                           <>
                             <p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-rose)", lineHeight: 1 }}>{c.days_remaining}</p>
-                            <p style={{ fontSize: "0.6rem", color: "rgba(113,57,77,0.45)", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "var(--font-sans)" }}>days</p>
+                            <p style={{ fontSize: "0.6rem", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "var(--font-sans)" }}>days</p>
                           </>
                         )}
                       </div>
@@ -980,7 +980,7 @@ return (
                         >✏️</button>
                         <button
                           onClick={() => handleDeleteCountdown(c.id)}
-                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.75rem", color: "rgba(113,57,77,0.4)" }}
+                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}
                         >🗑</button>
                       </div>
                     </motion.div>
@@ -996,7 +996,7 @@ return (
               <p className="section-eyebrow">Special Dates</p>
               <h3 className="display-heading" style={{ fontSize: "1.1rem", margin: "0.25rem 0 0.85rem" }}>Mark Your Calendar</h3>
               {importantDates.length === 0 ? (
-                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", lineHeight: 1.5 }}>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", lineHeight: 1.5 }}>
                   No special dates yet — save the moments that matter 🌷
                 </p>
               ) : (
@@ -1008,7 +1008,7 @@ return (
                         <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine-deep)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {d.title}
                         </p>
-                        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.5)" }}>
+                        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                           {formatDate(d.date)}{d.is_recurring ? " · 🔄 Yearly" : ""}
                         </p>
                       </div>
@@ -1019,7 +1019,7 @@ return (
                         >✏️</button>
                         <button
                           onClick={() => handleDeleteImportantDate(d.id)}
-                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.75rem", color: "rgba(113,57,77,0.4)" }}
+                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}
                         >🗑</button>
                       </div>
                     </div>
@@ -1049,7 +1049,7 @@ return (
                 </button>
               </div>
               {upcomingEvents.length === 0 ? (
-                <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic" }}>
+                <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>
                   No upcoming events — add something to look forward to! 🎉
                 </p>
               ) : (
@@ -1066,7 +1066,7 @@ return (
                         <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine-deep)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {ev.title}
                         </p>
-                        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgba(113,57,77,0.5)" }}>
+                        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.68rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                           {formatDate(ev.start_at)} · {ev.all_day ? "All day" : formatTime(ev.start_at)}
                         </p>
                       </div>
@@ -1077,7 +1077,7 @@ return (
                           border: "none",
                           cursor: "pointer",
                           fontSize: "0.75rem",
-                          color: "rgba(113,57,77,0.4)",
+                          color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
                           marginLeft: "auto",
                           padding: "0.2rem"
                         }}
@@ -1118,7 +1118,7 @@ return (
                 </Field>
               </div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.85rem" }}>
-                <span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.6)", fontFamily: "var(--font-sans)" }}>All day</span>
+                <span style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>All day</span>
                 <Toggle checked={!!form.all_day} onChange={(v) => setForm((f) => ({ ...f, all_day: v }))} />
               </div>
               <Field label="Location">
@@ -1162,7 +1162,7 @@ return (
                 <PillSelector options={IMPORTANT_CATEGORIES} value={form.category || "custom"} onChange={(v) => setForm((f) => ({ ...f, category: v }))} render={(opt) => `${opt.emoji} ${opt.label}`} />
               </Field>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.85rem" }}>
-                <span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.6)", fontFamily: "var(--font-sans)" }}>Repeats every year 🔄</span>
+                <span style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>Repeats every year 🔄</span>
                 <Toggle checked={!!form.is_recurring} onChange={(v) => setForm((f) => ({ ...f, is_recurring: v }))} />
               </div>
               <Field label="Linked memory ID">
@@ -1183,7 +1183,7 @@ return (
                 <PillSelector options={COUNTDOWN_CATEGORIES} value={form.category || "custom"} onChange={(v) => setForm((f) => ({ ...f, category: v }))} />
               </Field>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.85rem" }}>
-                <span style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.6)", fontFamily: "var(--font-sans)" }}>Repeats every year 🔄</span>
+                <span style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>Repeats every year 🔄</span>
                 <Toggle checked={!!form.is_recurring} onChange={(v) => setForm((f) => ({ ...f, is_recurring: v }))} />
               </div>
               <Field label="Emoji">
@@ -1213,7 +1213,7 @@ return (
               <Field label="Together since" required>
                 <input type="date" value={form.together_since || ""} onChange={(e) => setForm((f) => ({ ...f, together_since: e.target.value }))} style={inputStyle} />
               </Field>
-              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgba(113,57,77,0.55)", lineHeight: 1.5 }}>
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", lineHeight: 1.5 }}>
                 The day your story together began — every counter will start from here. 💞
               </p>
             </div>

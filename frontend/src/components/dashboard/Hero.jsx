@@ -19,18 +19,18 @@ export default function Hero({ daysTogther = 365, userName = "Abrar" }) {
         animate={{
           scale: [1, 1.08, 1],
           boxShadow: [
-            "0 0 40px rgba(232,137,167,0.45)",
-            "0 0 72px rgba(232,137,167,0.75)",
-            "0 0 40px rgba(232,137,167,0.45)",
+            "0 0 40px rgb(var(--rose-soft-rgb) / 0.45)",
+            "0 0 72px rgb(var(--rose-soft-rgb) / 0.75)",
+            "0 0 40px rgb(var(--rose-soft-rgb) / 0.45)",
           ],
         }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         style={{
           width: "120px", height: "120px", borderRadius: "50%",
-          background: "linear-gradient(135deg, #E889A7, #D66588, #C04570)",
+          background: "linear-gradient(135deg, var(--color-rose-soft), var(--color-rose), var(--color-rose-deep))",
           margin: "0 auto 1.75rem",
           display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: "0 0 40px rgba(232,137,167,0.45)",
+          boxShadow: "0 0 40px rgb(var(--rose-soft-rgb) / 0.45)",
         }}
       >
         <Heart size={44} style={{ color: "white", fill: "white" }} />
@@ -53,7 +53,7 @@ export default function Hero({ daysTogther = 365, userName = "Abrar" }) {
           {daysTogther.toLocaleString()}
         </span>
         <span style={{
-          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.5)",
+          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
           textTransform: "uppercase", letterSpacing: "0.18em",
         }}>
           days together
@@ -62,7 +62,7 @@ export default function Hero({ daysTogther = 365, userName = "Abrar" }) {
 
       {/* Bottom pills */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-        <span className="glass-card" style={{ padding: "0.45rem 1rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.6)", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+        <span className="glass-card" style={{ padding: "0.45rem 1rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
           Since Aug 12, 2024
         </span>
         <span className="glass-card" style={{ padding: "0.45rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>

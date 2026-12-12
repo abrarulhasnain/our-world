@@ -131,8 +131,8 @@ const MoodTab = ({
                 marginBottom: "1.5rem",
                 textAlign: "center",
                 background: who === "mine"
-                  ? "linear-gradient(135deg, #FFF0F4, #FFE8EF)"
-                  : "linear-gradient(135deg, #F0EEF8, #E8E4F4)",
+                  ? "linear-gradient(135deg, var(--color-surface), var(--color-blush-light))"
+                  : "linear-gradient(135deg, var(--lav-soft), var(--lav-soft-2))",
                 border: who === "mine"
                   ? "1px solid var(--color-blush-mid)"
                   : "1px solid var(--color-lavender)",
@@ -143,7 +143,7 @@ const MoodTab = ({
                 fontFamily: "var(--font-sans)",
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
-                color: "rgba(113,57,77,0.5)",
+                color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
                 marginBottom: "0.5rem",
               }}>
                 {label}
@@ -165,7 +165,7 @@ const MoodTab = ({
                   {data.note && (
                     <p style={{
                       fontSize: "0.8rem",
-                      color: "rgba(113,57,77,0.6)",
+                      color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
                       marginTop: "0.25rem",
                       fontStyle: "italic",
                       fontFamily: "var(--font-sans)",
@@ -177,7 +177,7 @@ const MoodTab = ({
               ) : (
                 <p style={{
                   fontSize: "0.85rem",
-                  color: "rgba(113,57,77,0.4)",
+                  color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
                   marginTop: "0.5rem",
                   fontFamily: "var(--font-sans)",
                 }}>
@@ -218,7 +218,7 @@ const MoodTab = ({
               <div style={{ fontSize: "1.75rem", lineHeight: 1 }}>{emoji}</div>
               <div style={{
                 fontSize: "0.65rem",
-                color: selectedMood === mood ? "var(--color-rose)" : "rgba(113,57,77,0.5)",
+                color: selectedMood === mood ? "var(--color-rose)" : "rgb(var(--wine-rgb) / 0.5)",
                 marginTop: "0.4rem",
                 textTransform: "capitalize",
                 fontFamily: "var(--font-sans)",
@@ -248,7 +248,7 @@ const MoodTab = ({
                 fontFamily: "var(--font-sans)",
                 fontSize: "0.875rem",
                 color: "var(--color-wine-deep)",
-                background: "white",
+                background: "rgb(var(--surface-rgb))",
                 marginBottom: "1rem",
                 boxSizing: "border-box",
               }}
@@ -401,7 +401,7 @@ const TalkTab = ({
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -423,7 +423,7 @@ const TalkTab = ({
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -445,7 +445,7 @@ const TalkTab = ({
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -602,7 +602,7 @@ function CheckinTab({ checkins, setCheckins }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -627,7 +627,7 @@ function CheckinTab({ checkins, setCheckins }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -652,7 +652,7 @@ function CheckinTab({ checkins, setCheckins }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -674,7 +674,7 @@ function CheckinTab({ checkins, setCheckins }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -696,7 +696,7 @@ function CheckinTab({ checkins, setCheckins }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -718,7 +718,7 @@ function CheckinTab({ checkins, setCheckins }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }}
@@ -817,7 +817,7 @@ function AppreciationTab({ currentUserId }) {
 
   return (
     <div>
-      <div className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, #FFF0F4, #FFE8EF)", marginBottom: "1.5rem" }}>
+      <div className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, var(--color-surface), var(--color-blush-light))", marginBottom: "1.5rem" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>SEND</p>
         <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>Tell them something beautiful</h3>
         <input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Title (e.g. Thank you for...)"
@@ -830,7 +830,7 @@ function AppreciationTab({ currentUserId }) {
             fontFamily: "var(--font-sans)",
             fontSize: "0.875rem",
             color: "var(--color-wine-deep)",
-            background: "white",
+            background: "rgb(var(--surface-rgb))",
             marginBottom: "1rem",
             boxSizing: "border-box",
           }} />
@@ -844,7 +844,7 @@ function AppreciationTab({ currentUserId }) {
             fontFamily: "var(--font-sans)",
             fontSize: "0.875rem",
             color: "var(--color-wine-deep)",
-            background: "white",
+            background: "rgb(var(--surface-rgb))",
             marginBottom: "1rem",
             boxSizing: "border-box",
           }} />
@@ -858,7 +858,7 @@ function AppreciationTab({ currentUserId }) {
             fontFamily: "var(--font-sans)",
             fontSize: "0.875rem",
             color: "var(--color-wine-deep)",
-            background: "white",
+            background: "rgb(var(--surface-rgb))",
             marginBottom: "1rem",
             boxSizing: "border-box",
           }} />
@@ -873,8 +873,8 @@ function AppreciationTab({ currentUserId }) {
             return (
               <div key={a.id} className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem", filter: locked ? "blur(4px)" : "none" }}>
                 <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)", marginBottom: "0.5rem" }}>{a.title}</p>
-                <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", color: "rgba(113,57,77,0.7)", fontSize: "0.95rem" }}>"{a.message}"</p>
-                <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.4)", marginTop: "0.75rem" }}>{new Date(a.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric" })}</p>
+                <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontSize: "0.95rem" }}>"{a.message}"</p>
+                <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.75rem" }}>{new Date(a.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric" })}</p>
               </div>
             )
           })}
@@ -887,7 +887,7 @@ function AppreciationTab({ currentUserId }) {
           {sent.map(a => (
             <div key={a.id} className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <p style={{ fontSize: "0.875rem", color: "var(--color-wine-deep)" }}>{a.title}</p>
-              <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.4)" }}>{new Date(a.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+              <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}>{new Date(a.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
             </div>
           ))}
         </div>
@@ -953,7 +953,7 @@ function MisunderstandingTab() {
             fontFamily: "var(--font-sans)",
             fontSize: "0.875rem",
             color: "var(--color-wine-deep)",
-            background: "white",
+            background: "rgb(var(--surface-rgb))",
             marginBottom: "1rem",
             boxSizing: "border-box",
           }} />
@@ -980,7 +980,7 @@ function MisunderstandingTab() {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }} />
@@ -989,7 +989,7 @@ function MisunderstandingTab() {
           )}
           {item.status === "perspectives_submitted" && (
             <div>
-              <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", marginBottom: "0.5rem" }}>Both perspectives submitted. Ready to reveal?</p>
+              <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginBottom: "0.5rem" }}>Both perspectives submitted. Ready to reveal?</p>
               <button onClick={() => reveal(item.id)} className="btn-primary" style={{ fontSize: "0.8rem", marginTop: "0.5rem" }}>Reveal Both Sides</button>
             </div>
           )}
@@ -1010,7 +1010,7 @@ function MisunderstandingTab() {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.875rem",
                   color: "var(--color-wine-deep)",
-                  background: "white",
+                  background: "rgb(var(--surface-rgb))",
                   marginBottom: "1rem",
                   boxSizing: "border-box",
                 }} />
@@ -1018,7 +1018,7 @@ function MisunderstandingTab() {
             </div>
           )}
           {item.status === "resolved" && item.what_we_learned && (
-            <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", fontStyle: "italic" }}>"{item.what_we_learned}"</p>
+            <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", fontStyle: "italic" }}>"{item.what_we_learned}"</p>
           )}
         </div>
       ))}
@@ -1063,7 +1063,7 @@ function BotheredTab({ currentUserId }) {
       <div className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>PRIVATE</p>
         <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>Something bothered me</h3>
-        <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", marginBottom: "1rem" }}>This is saved privately. Share only when ready.</p>
+        <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginBottom: "1rem" }}>This is saved privately. Share only when ready.</p>
         {[
           { key: "title", placeholder: "What happened? (title)", required: true },
           { key: "what_happened", placeholder: "Tell me what happened...", required: true },
@@ -1080,7 +1080,7 @@ function BotheredTab({ currentUserId }) {
               fontFamily: "var(--font-sans)",
               fontSize: "0.875rem",
               color: "var(--color-wine-deep)",
-              background: "white",
+              background: "rgb(var(--surface-rgb))",
               marginBottom: "1rem",
               boxSizing: "border-box",
             }} />
@@ -1146,7 +1146,7 @@ function ApologyTab({ currentUserId }) {
 
   return (
     <div>
-      <div className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, #FFF0F4, #FFF8FA)", marginBottom: "1.5rem" }}>
+      <div className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, var(--color-surface), var(--color-ivory))", marginBottom: "1.5rem" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>APOLOGY BUILDER</p>
         <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>I want to make this right</h3>
         {FIELDS.map(f => (
@@ -1162,7 +1162,7 @@ function ApologyTab({ currentUserId }) {
                 fontFamily: "var(--font-sans)",
                 fontSize: "0.875rem",
                 color: "var(--color-wine-deep)",
-                background: "white",
+                background: "rgb(var(--surface-rgb))",
                 marginBottom: "1rem",
                 boxSizing: "border-box",
               }} />
@@ -1182,7 +1182,7 @@ function ApologyTab({ currentUserId }) {
               {FIELDS.map(f => a[f.key] && (
                 <div key={f.key} style={{ marginBottom: "0.75rem" }}>
                   <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.25rem" }}>{f.label}</p>
-                  <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", color: "rgba(113,57,77,0.7)", fontSize: "0.9rem" }}>{a[f.key]}</p>
+                  <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontSize: "0.9rem" }}>{a[f.key]}</p>
                 </div>
               ))}
             </div>
@@ -1247,7 +1247,7 @@ function InvisibleTab() {
             fontFamily: "var(--font-sans)",
             fontSize: "0.875rem",
             color: "var(--color-wine-deep)",
-            background: "white",
+            background: "rgb(var(--surface-rgb))",
             marginBottom: "1rem",
             boxSizing: "border-box",
           }} />
@@ -1258,7 +1258,7 @@ function InvisibleTab() {
 
       <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>YOUR DRAFTS</p>
       {drafts.length === 0 ? (
-        <p style={{ fontSize: "0.875rem", color: "rgba(113,57,77,0.4)" }}>No drafts yet.</p>
+        <p style={{ fontSize: "0.875rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))" }}>No drafts yet.</p>
       ) : drafts.map(draft => {
         const created = new Date(draft.created_at)
         const msLeft = (created.getTime() + 24*60*60*1000) - now
@@ -1271,7 +1271,7 @@ function InvisibleTab() {
               {draft.content}
             </p>
             {!ready ? (
-              <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>Unlocks in {hoursLeft}h {minsLeft}m</p>
+              <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Unlocks in {hoursLeft}h {minsLeft}m</p>
             ) : (
               <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
                 <button onClick={() => share(draft.id)} className="btn-primary" style={{ fontSize: "0.75rem", marginTop: "0.5rem" }}>Share with {PARTNER_NAME}</button>
@@ -1382,7 +1382,7 @@ export default function RelationshipCare() {
           <p style={{
             fontSize: "0.7rem",
             fontFamily: "var(--font-sans)",
-            color: "rgba(113,57,77,0.4)",
+            color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
             textTransform: "uppercase",
             letterSpacing: "0.15em",
             marginBottom: "0.25rem",
@@ -1403,7 +1403,7 @@ export default function RelationshipCare() {
             <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
               Our World <span style={{ color: "var(--color-rose)" }}>♡</span>
             </p>
-            <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.45)", marginTop: "0.25rem" }}>
+            <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))", marginTop: "0.25rem" }}>
               Private &amp; just for us
             </p>
           </div>
@@ -1411,7 +1411,7 @@ export default function RelationshipCare() {
             width: "2.75rem",
             height: "2.75rem",
             borderRadius: "0.9rem",
-            background: "linear-gradient(135deg, #E889A7, #D66588)",
+            background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1442,9 +1442,9 @@ export default function RelationshipCare() {
               borderRadius: "2rem",
               border: activeTab === tab.id ? "none" : "1px solid var(--color-blush)",
               background: activeTab === tab.id
-                ? "linear-gradient(135deg, #E889A7, #D66588)"
+                ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))"
                 : "transparent",
-              color: activeTab === tab.id ? "white" : "rgba(113,57,77,0.6)",
+              color: activeTab === tab.id ? "white" : "rgb(var(--wine-rgb) / 0.6)",
               fontFamily: "var(--font-sans)",
               fontSize: "0.8rem",
               cursor: "pointer",

@@ -14,12 +14,12 @@ function MemoryCard({ memory }) {
         {memory?.image ? (
           <img src={memory.image} alt={memory.title} className="w-full object-cover" style={{ maxHeight: "220px" }} />
         ) : (
-          <div style={{ height: "130px", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #FFE8EF, #FFF8FA)" }}>
-            <Camera size={22} style={{ color: "rgba(214,101,136,0.5)" }} />
+          <div style={{ height: "130px", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, var(--color-blush-light), var(--color-ivory))" }}>
+            <Camera size={22} style={{ color: "rgb(var(--rose-rgb) / 0.5)" }} />
           </div>
         )}
         {memory?.date && (
-          <div className="glass-card" style={{ position: "absolute", top: "0.6rem", left: "0.6rem", padding: "0.25rem 0.6rem", fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.55)" }}>
+          <div className="glass-card" style={{ position: "absolute", top: "0.6rem", left: "0.6rem", padding: "0.25rem 0.6rem", fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
             {memory.date}
           </div>
         )}
@@ -29,7 +29,7 @@ function MemoryCard({ memory }) {
           {memory?.title ?? "A quiet moment"}
         </h3>
         {memory?.description && (
-          <p style={{ fontSize: "0.8rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.5)", lineHeight: 1.5 }}>
+          <p style={{ fontSize: "0.8rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", lineHeight: 1.5 }}>
             {memory.description}
           </p>
         )}
@@ -68,13 +68,13 @@ export default function MemoriesPreview({ memories = [] }) {
         >
           <div style={{
             width: "3rem", height: "3rem", borderRadius: "1rem",
-            background: "linear-gradient(135deg, #FFE8EF, #FFD4E0)",
+            background: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))",
             display: "flex", alignItems: "center", justifyContent: "center",
             margin: "0 auto 1rem",
           }}>
             <Camera size={20} style={{ color: "var(--color-rose)" }} />
           </div>
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)", marginBottom: "1.25rem" }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginBottom: "1.25rem" }}>
             Your memories will appear here
           </p>
           <button onClick={() => navigate("/memories")} className="btn-primary">

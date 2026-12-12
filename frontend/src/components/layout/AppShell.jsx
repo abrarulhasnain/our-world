@@ -44,7 +44,7 @@ export default function AppShell() {
       {/* Main content */}
       <main
         className="flex-1 min-h-screen relative z-10"
-        style={{ marginLeft: "64px" }}
+        style={{ marginLeft: "72px" }}
       >
         <Routes>
           <Route path="/" element={<Dashboard />} />

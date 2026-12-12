@@ -77,7 +77,7 @@ function LoveHeader({ userName = getCurrentUserName() }) {
     >
       <div>
         <p style={{
-          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.4)",
+          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
           textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem",
         }}>
           {greeting}
@@ -98,7 +98,7 @@ function LoveHeader({ userName = getCurrentUserName() }) {
         </div>
         <div style={{
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
-          background: "linear-gradient(135deg, #E889A7, #D66588)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "white", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
         }}>
@@ -148,7 +148,7 @@ function HeroBanner({ stats, streak, delay = 0 }) {
         }}>
           Love &amp; Affection
         </h1>
-        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgba(113,57,77,0.55)", fontStyle: "italic" }}>
+        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", fontStyle: "italic" }}>
           Every little thing counts.
         </p>
       </div>
@@ -158,15 +158,15 @@ function HeroBanner({ stats, streak, delay = 0 }) {
           <span style={{ fontFamily: "var(--font-display)", fontSize: "4rem", fontWeight: 600, color: "var(--color-wine-deep)", lineHeight: 1 }}>
             {days}
           </span>
-          <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+          <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.08em" }}>
             day streak 🔥
           </span>
         </div>
         <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", marginTop: "0.9rem" }}>
-          <span className="glass-card" style={{ padding: "0.4rem 0.9rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.6)" }}>
+          <span className="glass-card" style={{ padding: "0.4rem 0.9rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
             💌 {sent} sent
           </span>
-          <span className="glass-card" style={{ padding: "0.4rem 0.9rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.6)" }}>
+          <span className="glass-card" style={{ padding: "0.4rem 0.9rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
             💝 {received} received
           </span>
         </div>
@@ -181,13 +181,13 @@ function HeroBanner({ stats, streak, delay = 0 }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.4, ease: "easeOut" }}
             style={{
-              background: "rgba(255,255,255,0.6)",
+              background: "rgb(var(--surface-rgb) / 0.6)",
               borderRadius: "1rem",
               padding: "0.75rem 1rem",
               border: "1px solid rgba(255,212,224,0.4)",
             }}
           >
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgba(113,57,77,0.5)", marginBottom: "0.15rem" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginBottom: "0.15rem" }}>
               {card.icon} {card.label}
             </p>
             <span style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", fontWeight: 600, lineHeight: 1 }}>
@@ -274,7 +274,7 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
                   fontFamily: "var(--font-sans)", fontSize: "0.82rem",
                   cursor: "pointer", border: "1px solid rgba(246,181,200,0.5)",
                   background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "rgba(255,255,255,0.6)",
-                  color: active ? "#FFFFFF" : "rgba(113,57,77,0.7)",
+                  color: active ? "#FFFFFF" : "rgb(var(--wine-rgb) / 0.7)",
                   boxShadow: active ? "var(--shadow-soft)" : "none",
                 }}
               >
@@ -294,10 +294,10 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
           placeholder="Add a little note..."
           rows={3}
           animate={{
-            borderColor: focused ? "#D66588" : "rgba(246,181,200,0.5)",
+            borderColor: focused ? "var(--color-rose)" : "rgba(246,181,200,0.5)",
             boxShadow: focused
-              ? "0 0 0 4px rgba(214,101,136,0.15)"
-              : "0 0 0 0px rgba(214,101,136,0)",
+              ? "0 0 0 4px rgb(var(--rose-rgb) / 0.15)"
+              : "0 0 0 0px rgb(var(--rose-rgb) / 0)",
           }}
           transition={{ duration: 0.25, ease: "easeOut" }}
           style={{
@@ -310,7 +310,7 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
             fontSize: "0.85rem",
             color: "var(--color-wine-deep)",
             marginBottom: "1rem",
-            background: "rgba(255,255,255,0.6)",
+            background: "rgb(var(--surface-rgb) / 0.6)",
             outline: "none",
           }}
         />
@@ -455,7 +455,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
                 {info.label}
               </span>
               {soonestDeadline && (
-                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.45)" }}>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))" }}>
                   Next due {soonestDeadline}
                 </p>
               )}
@@ -498,7 +498,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
               }}
               disabled={busy !== null}
               className="btn-ghost"
-              style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)", opacity: busy === `fine-${oldest.id}` ? 0.7 : 1 }}
+              style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)", opacity: busy === `fine-${oldest.id}` ? 0.7 : 1 }}
             >
               Charge Fine
             </button>
@@ -525,7 +525,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
               style={{
                 borderRadius: "0.7rem", border: "1px solid rgba(192,69,112,0.3)",
                 padding: "0.5rem 0.7rem", fontFamily: "var(--font-sans)", fontSize: "0.82rem",
-                color: "var(--color-wine-deep)", background: "rgba(255,255,255,0.6)", outline: "none",
+                color: "var(--color-wine-deep)", background: "rgb(var(--surface-rgb) / 0.6)", outline: "none",
               }}
             />
             <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -540,7 +540,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
               <button
                 onClick={() => { setDaringDebtId(null); setDareText("") }}
                 className="btn-ghost"
-                style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}
+                style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)" }}
               >
                 Cancel
               </button>
@@ -595,8 +595,8 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
 
       {isEmpty ? (
         <div style={{ textAlign: "center", padding: "2.5rem 1rem" }}>
-          <Heart size={28} style={{ color: "var(--color-rose)", fill: "rgba(232,137,167,0.2)", marginBottom: "0.75rem" }} />
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)" }}>
+          <Heart size={28} style={{ color: "var(--color-rose)", fill: "rgb(var(--rose-soft-rgb) / 0.2)", marginBottom: "0.75rem" }} />
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
             No pending debts 💕
           </p>
         </div>
@@ -605,7 +605,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
           {/* You Owe section */}
           <div>
             <p style={{
-              fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.5)",
+              fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
               textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.7rem",
             }}>
               You Owe
@@ -617,7 +617,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
                 )}
               </div>
             ) : (
-              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic" }}>
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>
                 Nothing owed right now 💕
               </p>
             )}
@@ -626,7 +626,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
           {/* Owed to You section */}
           <div>
             <p style={{
-              fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.5)",
+              fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
               textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.7rem",
             }}>
               Owed to You
@@ -638,7 +638,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
                 )}
               </div>
             ) : (
-              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic" }}>
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>
                 Nothing owed to you yet
               </p>
             )}
@@ -691,7 +691,7 @@ function DaresPenalties({ debts, delay = 0 }) {
       {fined.length === 0 ? (
         <div style={{ textAlign: "center", padding: "2.5rem 1rem" }}>
           <span style={{ fontSize: "1.6rem" }}>🎉</span>
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)", marginTop: "0.5rem" }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.5rem" }}>
             No penalties yet 🎉
           </p>
         </div>
@@ -709,7 +709,7 @@ function DaresPenalties({ debts, delay = 0 }) {
                   border: "1px solid rgba(246,181,200,0.4)",
                   borderRadius: "1rem",
                   padding: "0.9rem 1rem",
-                  background: "rgba(255,255,255,0.5)",
+                  background: "rgb(var(--surface-rgb) / 0.5)",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
@@ -720,22 +720,22 @@ function DaresPenalties({ debts, delay = 0 }) {
                     className="glass-card"
                     style={{
                       fontSize: "0.65rem", fontFamily: "var(--font-sans)",
-                      color: d.missedByMe ? "#C04570" : "var(--color-wine-deep)",
+                      color: d.missedByMe ? "var(--color-rose-deep)" : "var(--color-wine-deep)",
                       padding: "0.25rem 0.6rem", borderRadius: "999px", whiteSpace: "nowrap",
                     }}
                   >
                     {d.missedByMe ? "You missed this" : "Partner missed this"}
                   </span>
                 </div>
-                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", marginTop: "0.45rem" }}>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginTop: "0.45rem" }}>
                   Fine: <span style={{ fontWeight: 600 }}>{d.fine_text}</span>
                 </p>
                 {d.dare && (
-                  <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.6)", marginTop: "0.2rem" }}>
+                  <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginTop: "0.2rem" }}>
                     Dare: <span style={{ fontWeight: 600, fontStyle: "italic" }}>{d.dare}</span>
                   </p>
                 )}
-                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.4)", marginTop: "0.3rem" }}>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.3rem" }}>
                   Fined on: {formatFinedDate(d.fined_at)}
                 </p>
               </motion.div>
@@ -895,7 +895,7 @@ export default function Love() {
             style={{ padding: "3rem", textAlign: "center" }}
           >
             <Heart size={30} style={{ color: "var(--color-rose)", margin: "0 auto 0.75rem" }} />
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
               Gathering the love...
             </p>
           </motion.div>
@@ -910,7 +910,7 @@ export default function Love() {
         <LoveHeader />
         <div style={{ padding: "2rem 2.5rem" }}>
           <div className="glass-card" style={{ padding: "3rem", textAlign: "center" }}>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgba(113,57,77,0.6)", marginBottom: "1.25rem" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginBottom: "1.25rem" }}>
               Couldn&apos;t load data. Try again.
             </p>
             <button onClick={() => loadData()} className="btn-ghost">Try again</button>

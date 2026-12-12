@@ -114,7 +114,7 @@ function TreatsHeader({ userName = getCurrentUserName() }) {
     >
       <div>
         <p style={{
-          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.4)",
+          fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
           textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem",
         }}>
           {greeting}
@@ -134,7 +134,7 @@ function TreatsHeader({ userName = getCurrentUserName() }) {
         </div>
         <div style={{
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
-          background: "linear-gradient(135deg, #E889A7, #D66588)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "white", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
         }}>
@@ -164,10 +164,10 @@ function TabBar({ activeTab, onChange }) {
               fontSize: "0.85rem",
               fontFamily: "var(--font-sans)",
               cursor: "pointer",
-              border: "1px solid rgba(214,101,136,0.3)",
-              background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-              color: active ? "#fff" : "rgba(113,57,77,0.75)",
-              boxShadow: active ? "0 4px 14px rgba(214,101,136,0.3)" : "none",
+              border: "1px solid rgb(var(--rose-rgb) / 0.3)",
+              background: active ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+              color: active ? "#fff" : "rgb(var(--wine-rgb) / 0.75)",
+              boxShadow: active ? "0 4px 14px rgb(var(--rose-rgb) / 0.3)" : "none",
             }}
           >
             {t.label}
@@ -209,7 +209,7 @@ function Modal({ title, eyebrow, onClose, children }) {
           style={{
             position: "absolute", top: "1rem", right: "1rem",
             width: "1.9rem", height: "1.9rem", borderRadius: "0.6rem",
-            border: "none", background: "rgba(255,240,244,0.8)", color: "rgba(113,57,77,0.6)",
+            border: "none", background: "rgba(255,240,244,0.8)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >
@@ -228,7 +228,7 @@ function Field({ label, children }) {
     <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
       <span style={{
         fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500,
-        letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase",
+        letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase",
       }}>
         {label}
       </span>
@@ -242,7 +242,7 @@ function PillGroup({ label, value, options, onChange }) {
     <div>
       <span style={{
         fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500,
-        letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase",
+        letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase",
       }}>
         {label}
       </span>
@@ -259,9 +259,9 @@ function PillGroup({ label, value, options, onChange }) {
               style={{
                 padding: "0.35rem 0.85rem", borderRadius: "999px", fontSize: "0.78rem",
                 fontFamily: "var(--font-sans)", cursor: "pointer",
-                border: "1px solid rgba(214,101,136,0.35)",
-                background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent",
-                color: active ? "#fff" : "rgba(113,57,77,0.7)",
+                border: "1px solid rgb(var(--rose-rgb) / 0.35)",
+                background: active ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent",
+                color: active ? "#fff" : "rgb(var(--wine-rgb) / 0.7)",
               }}
             >
               {o.label}
@@ -334,12 +334,12 @@ function GiftCard({ gift, currentUserId, onEdit, onDelete }) {
         {gift.title}
       </h4>
 
-      <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgba(113,57,77,0.65)" }}>
+      <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.65, var(--min-alpha)))" }}>
         {recipient}
       </p>
 
       {gift.description && (
-        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgba(113,57,77,0.55)", marginTop: "0.4rem", lineHeight: 1.5 }}>
+        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", marginTop: "0.4rem", lineHeight: 1.5 }}>
           {gift.description}
         </p>
       )}
@@ -348,14 +348,14 @@ function GiftCard({ gift, currentUserId, onEdit, onDelete }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center", marginTop: "0.6rem" }}>
           {cost && (
             <span style={{
-              fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 600, color: "#C04570",
-              background: "rgba(232,137,167,0.14)", padding: "0.2rem 0.6rem", borderRadius: "999px",
+              fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 600, color: "var(--color-rose-deep)",
+              background: "rgb(var(--rose-soft-rgb) / 0.14)", padding: "0.2rem 0.6rem", borderRadius: "999px",
             }}>
               {cost}
             </span>
           )}
           {gift.unlock_at && (
-            <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.55)" }}>
+            <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
               🔐 Unlocks on {formatDate(gift.unlock_at)}
             </span>
           )}
@@ -375,7 +375,7 @@ function GiftCard({ gift, currentUserId, onEdit, onDelete }) {
           <button
             type="button"
             className="btn-ghost"
-            style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)" }}
+            style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)" }}
             onClick={() => onDelete(gift)}
           >
             🗑 Delete
@@ -416,7 +416,7 @@ function GiftCard({ gift, currentUserId, onEdit, onDelete }) {
               A surprise awaits...
             </p>
             {daysLeft != null && (
-              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgba(113,57,77,0.6)" }}>
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
                 {daysLeft <= 0 ? "Reveals today 💝" : daysLeft === 1 ? "Reveals in 1 day" : `Reveals in ${daysLeft} days`}
               </p>
             )}
@@ -456,7 +456,7 @@ function WishlistCard({ item, partnerView = false, onDelete, onGifted }) {
         <span style={{
           fontSize: "0.6rem", fontFamily: "var(--font-sans)", fontWeight: 600, whiteSpace: "nowrap",
           padding: "0.2rem 0.55rem", borderRadius: "999px",
-          background: isGifted ? "#DFF2E3" : "#FFD4E0",
+          background: isGifted ? "#DFF2E3" : "var(--color-blush)",
           color: isGifted ? "#2F7D4F" : "#71394D",
         }}>
           {isGifted ? "🎁 Gifted!" : "Wished for"}
@@ -464,7 +464,7 @@ function WishlistCard({ item, partnerView = false, onDelete, onGifted }) {
       </div>
 
       {item.description && (
-        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgba(113,57,77,0.55)", marginTop: "0.4rem", lineHeight: 1.5 }}>
+        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", marginTop: "0.4rem", lineHeight: 1.5 }}>
           {item.description}
         </p>
       )}
@@ -484,7 +484,7 @@ function WishlistCard({ item, partnerView = false, onDelete, onGifted }) {
           <button
             type="button"
             className="btn-ghost"
-            style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "#C04570", borderColor: "rgba(192,69,112,0.35)", marginLeft: "auto" }}
+            style={{ padding: "0.28rem 0.75rem", fontSize: "0.72rem", color: "var(--color-rose-deep)", borderColor: "rgba(192,69,112,0.35)", marginLeft: "auto" }}
             onClick={() => onDelete(item)}
           >
             🗑 Delete
@@ -514,7 +514,7 @@ function WishlistColumn({ eyebrow, title, items, partnerView = false, onAdd, onD
       {items.length === 0 ? (
         <motion.div variants={fadeUp} className="glass-card" style={{ padding: "2rem 1.25rem", textAlign: "center", border: "2px dashed rgba(246,181,200,0.7)" }}>
           <p style={{ fontSize: "1.6rem" }}>{partnerView ? "🌷" : "✨"}</p>
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "rgba(113,57,77,0.55)", marginTop: "0.4rem" }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", marginTop: "0.4rem" }}>
             {partnerView ? "No wishes here yet" : "Your wishlist is empty"}
           </p>
         </motion.div>
@@ -538,7 +538,7 @@ function SurpriseSection({ items, currentUserId, handleSurprise, surpriseLoading
         padding: "3rem 2rem",
         textAlign: "center",
         marginBottom: "2rem",
-        background: "linear-gradient(135deg, #FFF0F4, #FFE8EF)",
+        background: "linear-gradient(135deg, var(--color-surface), var(--color-blush-light))",
       }}>
         <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>🎉</div>
         <h3 style={{
@@ -551,7 +551,7 @@ function SurpriseSection({ items, currentUserId, handleSurprise, surpriseLoading
         </h3>
         <p style={{
           fontSize: "0.875rem",
-          color: "rgba(113,57,77,0.5)",
+          color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))",
           marginBottom: "1.5rem"
         }}>
           Send a random treat surprise — keep the love alive! 🌹
@@ -571,7 +571,7 @@ function SurpriseSection({ items, currentUserId, handleSurprise, surpriseLoading
             style={{
               marginTop: "1.5rem",
               padding: "1rem",
-              background: "white",
+              background: "rgb(var(--surface-rgb))",
               borderRadius: "1rem",
               border: "1px solid var(--color-blush)",
               fontSize: "0.875rem",
@@ -610,7 +610,7 @@ function TreatCalendar({ items }) {
                 <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
                   {treat.title}
                 </p>
-                <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>
+                <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                   {treat.status === "owed" ? "⏳ Pending" : "✅ Done"} ·{" "}
                   {treat.due_date ? new Date(treat.due_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "No due date"}
                 </p>
@@ -628,7 +628,7 @@ function TreatCalendar({ items }) {
           ))}
         </div>
       ) : (
-        <p style={{ fontSize: "0.875rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic", textAlign: "center" }}>
+        <p style={{ fontSize: "0.875rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic", textAlign: "center" }}>
           No treats yet — be the first to surprise! 🌹
         </p>
       )}
@@ -652,7 +652,7 @@ function StatsGrid({ stats }) {
           <div style={{ fontFamily: "var(--font-display)", fontSize: "2.5rem", color: "var(--color-wine-deep)", fontWeight: 600 }}>
             {s.value}
           </div>
-          <div style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", marginTop: "0.25rem" }}>
+          <div style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.25rem" }}>
             {s.label}
           </div>
         </div>
@@ -746,7 +746,7 @@ function GiftModal({ form, set, editingGift, currentUserId, submitting, formErro
               display: "flex", alignItems: "center", justifyContent: "space-between",
               padding: "0.6rem 0.85rem", borderRadius: "0.7rem",
               border: form.is_wishlist ? "1.5px solid var(--color-rose)" : "1.5px solid rgba(255,212,224,0.8)",
-              background: form.is_wishlist ? "rgba(232,137,167,0.14)" : "rgba(255,248,250,0.85)",
+              background: form.is_wishlist ? "rgb(var(--rose-soft-rgb) / 0.14)" : "rgba(255,248,250,0.85)",
               cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-wine-deep)",
             }}
           >
@@ -754,7 +754,7 @@ function GiftModal({ form, set, editingGift, currentUserId, submitting, formErro
             <span style={{
               width: "1.4rem", height: "1.4rem", borderRadius: "999px",
               display: "flex", alignItems: "center", justifyContent: "center",
-              background: form.is_wishlist ? "linear-gradient(135deg, #E889A7, #D66588)" : "rgba(255,212,224,0.8)",
+              background: form.is_wishlist ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "rgba(255,212,224,0.8)",
               color: form.is_wishlist ? "#fff" : "transparent", fontSize: "0.7rem",
             }}>
               {form.is_wishlist ? "✓" : ""}
@@ -762,7 +762,7 @@ function GiftModal({ form, set, editingGift, currentUserId, submitting, formErro
           </motion.button>
         )}
 
-        {formError && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "#C04570", margin: 0 }}>⚠️ {formError}</p>}
+        {formError && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "var(--color-rose-deep)", margin: 0 }}>⚠️ {formError}</p>}
 
         <div style={{ display: "flex", gap: "0.6rem", justifyContent: "flex-end" }}>
           <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
@@ -831,7 +831,7 @@ function WishlistModal({ form, set, submitting, formError, onSubmit, onClose }) 
           </div>
         </Field>
 
-        {formError && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "#C04570", margin: 0 }}>⚠️ {formError}</p>}
+        {formError && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "var(--color-rose-deep)", margin: 0 }}>⚠️ {formError}</p>}
 
         <div style={{ display: "flex", gap: "0.6rem", justifyContent: "flex-end" }}>
           <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
@@ -1114,7 +1114,7 @@ export default function Treats() {
             style={{ padding: "3rem", textAlign: "center" }}
           >
             <p style={{ fontSize: "2rem", marginBottom: "0.6rem" }}>🎁</p>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.6)" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>
               Loading your treats...
             </p>
           </motion.div>
@@ -1129,7 +1129,7 @@ export default function Treats() {
         <TreatsHeader />
         <div style={{ padding: "2rem 2.5rem" }}>
           <div className="glass-card" style={{ padding: "3rem", textAlign: "center" }}>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgba(113,57,77,0.6)", marginBottom: "1.25rem" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", marginBottom: "1.25rem" }}>
               Couldn&apos;t load data. Is the backend running? 🛠
             </p>
             <button onClick={() => loadData()} className="btn-ghost">Try again</button>
@@ -1169,7 +1169,7 @@ export default function Treats() {
                 {myGifts.length === 0 ? (
                   <motion.div variants={fadeUp} className="glass-card" style={{ padding: "2.5rem 1.5rem", textAlign: "center", border: "2px dashed rgba(246,181,200,0.7)" }}>
                     <p style={{ fontSize: "2rem", margin: 0 }}>🎁</p>
-                    <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.55)", marginTop: "0.5rem" }}>
+                    <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", marginTop: "0.5rem" }}>
                       No gifts planned yet — surprise someone special!
                     </p>
                   </motion.div>
@@ -1184,7 +1184,7 @@ export default function Treats() {
                 {/* Gifts For Me */}
                 <motion.div variants={fadeUp} style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem", marginTop: "0.5rem" }}>
                   <p className="section-eyebrow">Surprises</p>
-                  <span style={{ fontSize: "0.68rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.5)" }}>
+                  <span style={{ fontSize: "0.68rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                     — what {PARTNER_NAME} is planning for you
                   </span>
                 </motion.div>
@@ -1195,7 +1195,7 @@ export default function Treats() {
                 {giftsForMe.length === 0 ? (
                   <motion.div variants={fadeUp} className="glass-card" style={{ padding: "2.5rem 1.5rem", textAlign: "center", border: "2px dashed rgba(246,181,200,0.7)" }}>
                     <p style={{ fontSize: "2rem", margin: 0 }}>💝</p>
-                    <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.55)", marginTop: "0.5rem" }}>
+                    <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", marginTop: "0.5rem" }}>
                       Nothing headed your way yet — the best surprises are worth waiting for.
                     </p>
                   </motion.div>

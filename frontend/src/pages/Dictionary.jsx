@@ -99,7 +99,7 @@ export default function Dictionary() {
       value={form[key] || ""}
       onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))}
       placeholder={placeholder}
-      style={{ width: "100%", padding: "0.875rem 1rem", borderRadius: "0.875rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", marginBottom: "0.75rem", boxSizing: "border-box", background: "white" }}
+      style={{ width: "100%", padding: "0.875rem 1rem", borderRadius: "0.875rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", marginBottom: "0.75rem", boxSizing: "border-box", background: "rgb(var(--surface-rgb))" }}
     />
   )
 
@@ -110,14 +110,14 @@ export default function Dictionary() {
       onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))}
       placeholder={placeholder}
       rows={rows}
-      style={{ width: "100%", padding: "0.875rem 1rem", borderRadius: "0.875rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", marginBottom: "0.75rem", resize: "none", boxSizing: "border-box", background: "white" }}
+      style={{ width: "100%", padding: "0.875rem 1rem", borderRadius: "0.875rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", marginBottom: "0.75rem", resize: "none", boxSizing: "border-box", background: "rgb(var(--surface-rgb))" }}
     />
   )
 
   const pillBar = (options, active, setActive, replaceFn) => (
     <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.25rem" }}>
       {options.map(o => (
-        <button key={o} onClick={() => setActive(o)} style={{ padding: "0.3rem 0.9rem", borderRadius: "2rem", border: active === o ? "none" : "1px solid var(--color-blush)", background: active === o ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent", color: active === o ? "white" : "rgba(113,57,77,0.6)", fontSize: "0.75rem", cursor: "pointer", fontFamily: "var(--font-sans)", textTransform: "capitalize" }}>
+        <button key={o} onClick={() => setActive(o)} style={{ padding: "0.3rem 0.9rem", borderRadius: "2rem", border: active === o ? "none" : "1px solid var(--color-blush)", background: active === o ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent", color: active === o ? "white" : "rgb(var(--wine-rgb) / 0.6)", fontSize: "0.75rem", cursor: "pointer", fontFamily: "var(--font-sans)", textTransform: "capitalize" }}>
           {replaceFn ? replaceFn(o) : o}
         </button>
       ))}
@@ -126,13 +126,13 @@ export default function Dictionary() {
 
   const emptyState = (label, modalKey) => (
     <div style={{ textAlign: "center", padding: "3rem", border: "2px dashed var(--color-blush)", borderRadius: "1.5rem" }}>
-      <p style={{ fontSize: "0.9rem", color: "rgba(113,57,77,0.4)", fontFamily: "var(--font-display)", marginBottom: "1rem" }}>{label}</p>
+      <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontFamily: "var(--font-display)", marginBottom: "1rem" }}>{label}</p>
       <button onClick={() => { setForm({}); setModal(modalKey) }} className="btn-primary">+ Add First</button>
     </div>
   )
 
   const delBtn = (onClick) => (
-    <button onClick={onClick} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(113,57,77,0.3)", fontSize: "0.75rem", marginTop: "0.75rem", fontFamily: "var(--font-sans)" }}>
+    <button onClick={onClick} style={{ background: "none", border: "none", cursor: "pointer", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", fontSize: "0.75rem", marginTop: "0.75rem", fontFamily: "var(--font-sans)" }}>
       Remove
     </button>
   )
@@ -143,23 +143,23 @@ export default function Dictionary() {
       {/* Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.4)" }}>
         <div>
-          <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.4)", textTransform: "uppercase", letterSpacing: "0.15em" }}>{greeting}</p>
+          <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.15em" }}>{greeting}</p>
           <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)" }}>Our Dictionary {"\u2665"}</h1>
-          <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", fontStyle: "italic" }}>Words only we understand.</p>
+          <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>Words only we understand.</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div style={{ textAlign: "right" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>Our World {"\u2665"}</p>
-            <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.3)" }}>Private & just for us</p>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Our World {"\u2665"}</p>
+            <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))" }}>Private & just for us</p>
           </div>
-          <div style={{ width: "2.5rem", height: "2.5rem", borderRadius: "0.75rem", background: "linear-gradient(135deg, #E889A7, #D66588)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 600, fontSize: "0.875rem" }}>A</div>
+          <div style={{ width: "2.5rem", height: "2.5rem", borderRadius: "0.75rem", background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 600, fontSize: "0.875rem" }}>A</div>
         </div>
       </header>
 
       {/* Tab bar */}
       <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.2)" }}>
         {TABS.map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: "0.5rem 1.25rem", borderRadius: "2rem", border: activeTab === tab.id ? "none" : "1px solid var(--color-blush)", background: activeTab === tab.id ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent", color: activeTab === tab.id ? "white" : "rgba(113,57,77,0.6)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", cursor: "pointer", fontWeight: activeTab === tab.id ? 500 : 400 }}>
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: "0.5rem 1.25rem", borderRadius: "2rem", border: activeTab === tab.id ? "none" : "1px solid var(--color-blush)", background: activeTab === tab.id ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent", color: activeTab === tab.id ? "white" : "rgb(var(--wine-rgb) / 0.6)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", cursor: "pointer", fontWeight: activeTab === tab.id ? 500 : 400 }}>
             {tab.label}
           </button>
         ))}
@@ -172,11 +172,11 @@ export default function Dictionary() {
         {activeTab === "words" && (
           <div>
             <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem", alignItems: "center" }}>
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search our words..." style={{ flex: 1, padding: "0.875rem 1rem", borderRadius: "1rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", background: "white" }} />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search our words..." style={{ flex: 1, padding: "0.875rem 1rem", borderRadius: "1rem", border: "1.5px solid var(--color-blush)", outline: "none", fontFamily: "var(--font-sans)", fontSize: "0.875rem", background: "rgb(var(--surface-rgb))" }} />
               <button onClick={() => { setForm({ category: "phrase" }); setModal("word") }} className="btn-primary">+ Add Word</button>
             </div>
             {pillBar(WORD_CATS, wordCat, setWordCat, null)}
-            {loading ? <p style={{ color: "rgba(113,57,77,0.4)", textAlign: "center", padding: "2rem" }}>Loading...</p>
+            {loading ? <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textAlign: "center", padding: "2rem" }}>Loading...</p>
               : filteredWords.length === 0 ? emptyState("No words yet. What's your first secret word?", "word")
               : (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
@@ -184,8 +184,8 @@ export default function Dictionary() {
                     <div key={entry.id} className="glass-card" style={{ padding: "1.5rem" }}>
                       <span style={{ fontSize: "0.65rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: "var(--color-blush-light)", color: "var(--color-rose)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{entry.category}</span>
                       <p style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", margin: "0.5rem 0 0.25rem" }}>{entry.term}</p>
-                      <p style={{ fontSize: "0.9rem", color: "rgba(113,57,77,0.7)", fontStyle: "italic", marginBottom: "0.5rem" }}>"{entry.meaning}"</p>
-                      {entry.origin_story && <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>{entry.origin_story}</p>}
+                      <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontStyle: "italic", marginBottom: "0.5rem" }}>"{entry.meaning}"</p>
+                      {entry.origin_story && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{entry.origin_story}</p>}
                       {delBtn(() => handleDeleteWord(entry.id))}
                     </div>
                   ))}
@@ -201,16 +201,16 @@ export default function Dictionary() {
               <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>Places With Our Names</h3>
               <button onClick={() => { setForm({}); setModal("place") }} className="btn-primary">+ Add Place</button>
             </div>
-            {loading ? <p style={{ color: "rgba(113,57,77,0.4)", textAlign: "center" }}>Loading...</p>
+            {loading ? <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textAlign: "center" }}>Loading...</p>
               : places.length === 0 ? emptyState("No places yet. What's your first special place?", "place")
               : (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                   {places.map(place => (
                     <div key={place.id} className="glass-card" style={{ padding: "1.5rem" }}>
                       <p style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "0.25rem" }}>{place.our_name}</p>
-                      {place.real_name && <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.4)", marginBottom: "0.5rem" }}>(actually: {place.real_name})</p>}
-                      <p style={{ fontSize: "0.9rem", color: "rgba(113,57,77,0.7)", fontStyle: "italic" }}>"{place.meaning}"</p>
-                      {place.location && <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.4)", marginTop: "0.25rem" }}>{place.location}</p>}
+                      {place.real_name && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginBottom: "0.5rem" }}>(actually: {place.real_name})</p>}
+                      <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontStyle: "italic" }}>"{place.meaning}"</p>
+                      {place.location && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.25rem" }}>{place.location}</p>}
                       {delBtn(() => handleDeletePlace(place.id))}
                     </div>
                   ))}
@@ -227,24 +227,24 @@ export default function Dictionary() {
               <button onClick={() => { setForm({ category: "custom" }); setModal("song") }} className="btn-primary">+ Add Song</button>
             </div>
             {pillBar(SONG_CATS, songCat, setSongCat, s => s.replace(/_/g, " "))}
-            {loading ? <p style={{ color: "rgba(113,57,77,0.4)", textAlign: "center" }}>Loading...</p>
+            {loading ? <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textAlign: "center" }}>Loading...</p>
               : filteredSongs.length === 0 ? emptyState("No songs yet. Add your first song!", "song")
               : (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                   {filteredSongs.map((song, i) => (
                     <div key={song.id} className="glass-card" style={{ padding: "1rem 1.5rem", display: "flex", alignItems: "center", gap: "1rem" }}>
-                      <span style={{ fontSize: "0.9rem", color: "rgba(113,57,77,0.3)", width: "1.5rem", textAlign: "center" }}>{i + 1}</span>
+                      <span style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", width: "1.5rem", textAlign: "center" }}>{i + 1}</span>
                       <div style={{ flex: 1 }}>
                         <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>{song.title}</p>
-                        {song.artist && <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>{song.artist}</p>}
-                        {song.note && <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", fontStyle: "italic" }}>"{song.note}"</p>}
+                        {song.artist && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{song.artist}</p>}
+                        {song.note && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontStyle: "italic" }}>"{song.note}"</p>}
                       </div>
                       <span style={{ fontSize: "0.65rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: "var(--color-blush-light)", color: "var(--color-rose)", whiteSpace: "nowrap" }}>{song.category.replace(/_/g, " ")}</span>
                       <div style={{ display: "flex", gap: "0.5rem" }}>
                         {song.spotify_url && <a href={song.spotify_url} target="_blank" rel="noreferrer" style={{ fontSize: "0.75rem", color: "#1DB954", textDecoration: "none" }}>Spotify</a>}
                         {song.youtube_url && <a href={song.youtube_url} target="_blank" rel="noreferrer" style={{ fontSize: "0.75rem", color: "#FF0000", textDecoration: "none" }}>YouTube</a>}
                       </div>
-                      <button onClick={() => handleDeleteSong(song.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(113,57,77,0.3)", fontSize: "1rem" }}>&times;</button>
+                      <button onClick={() => handleDeleteSong(song.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", fontSize: "1rem" }}>&times;</button>
                     </div>
                   ))}
                 </div>
@@ -256,7 +256,7 @@ export default function Dictionary() {
       {/* MODALS */}
       {modal && (
         <div onClick={() => setModal(null)} style={{ position: "fixed", inset: 0, background: "rgba(84,43,59,0.3)", backdropFilter: "blur(4px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
-          <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: "500px", background: "white", borderRadius: "1.5rem", padding: "2rem", maxHeight: "90vh", overflowY: "auto" }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: "500px", background: "rgb(var(--surface-rgb))", borderRadius: "1.5rem", padding: "2rem", maxHeight: "90vh", overflowY: "auto" }}>
 
             {/* Word modal */}
             {modal === "word" && (
@@ -269,7 +269,7 @@ export default function Dictionary() {
                 <p style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem" }}>Category</p>
                 <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
                   {["joke","phrase","word","reference","custom"].map(c => (
-                    <button key={c} onClick={() => setForm(p => ({ ...p, category: c }))} style={{ padding: "0.3rem 0.75rem", borderRadius: "2rem", border: form.category === c ? "none" : "1px solid var(--color-blush)", background: form.category === c ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent", color: form.category === c ? "white" : "rgba(113,57,77,0.6)", fontSize: "0.75rem", cursor: "pointer", textTransform: "capitalize" }}>{c}</button>
+                    <button key={c} onClick={() => setForm(p => ({ ...p, category: c }))} style={{ padding: "0.3rem 0.75rem", borderRadius: "2rem", border: form.category === c ? "none" : "1px solid var(--color-blush)", background: form.category === c ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent", color: form.category === c ? "white" : "rgb(var(--wine-rgb) / 0.6)", fontSize: "0.75rem", cursor: "pointer", textTransform: "capitalize" }}>{c}</button>
                   ))}
                 </div>
               </div>
@@ -298,7 +298,7 @@ export default function Dictionary() {
                 <p style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem" }}>Category</p>
                 <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
                   {["our_song","reminds_me","road_trip","bad_days","happy","late_night","custom"].map(c => (
-                    <button key={c} onClick={() => setForm(p => ({ ...p, category: c }))} style={{ padding: "0.3rem 0.75rem", borderRadius: "2rem", border: form.category === c ? "none" : "1px solid var(--color-blush)", background: form.category === c ? "linear-gradient(135deg, #E889A7, #D66588)" : "transparent", color: form.category === c ? "white" : "rgba(113,57,77,0.6)", fontSize: "0.75rem", cursor: "pointer" }}>{c.replace(/_/g, " ")}</button>
+                    <button key={c} onClick={() => setForm(p => ({ ...p, category: c }))} style={{ padding: "0.3rem 0.75rem", borderRadius: "2rem", border: form.category === c ? "none" : "1px solid var(--color-blush)", background: form.category === c ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent", color: form.category === c ? "white" : "rgb(var(--wine-rgb) / 0.6)", fontSize: "0.75rem", cursor: "pointer" }}>{c.replace(/_/g, " ")}</button>
                   ))}
                 </div>
               </div>

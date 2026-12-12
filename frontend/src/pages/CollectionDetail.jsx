@@ -170,7 +170,7 @@ export default function CollectionDetail() {
             style={{ padding: "3rem", textAlign: "center" }}
           >
             <Camera size={30} style={{ color: "var(--color-rose)", margin: "0 auto 0.75rem" }} />
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.5)" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
               Opening this collection...
             </p>
           </motion.div>
@@ -217,7 +217,7 @@ export default function CollectionDetail() {
         </button>
         <div style={{
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
-          background: "linear-gradient(135deg, #E889A7, #D66588)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: "1rem", boxShadow: "var(--shadow-soft)",
         }}>
@@ -239,14 +239,14 @@ export default function CollectionDetail() {
             <FolderHeart size={16} style={{ color: "white" }} /> {collection.name}
           </h1>
           {collection.description && (
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.55)", lineHeight: 1.55 }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))", lineHeight: 1.55 }}>
               {collection.description}
             </p>
           )}
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.6rem" }}>
             <span style={{
               fontFamily: "var(--font-sans)", fontSize: "0.72rem",
-              letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(113,57,77,0.45)",
+              letterSpacing: "0.08em", textTransform: "uppercase", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))",
             }}>
               {shownMemories.length} {shownMemories.length === 1 ? "memory" : "memories"}
             </span>
@@ -264,13 +264,13 @@ export default function CollectionDetail() {
           >
             <div style={{
               width: "3rem", height: "3rem", borderRadius: "1rem",
-              background: "linear-gradient(135deg, #FFE8EF, #FFD4E0)",
+              background: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))",
               display: "flex", alignItems: "center", justifyContent: "center",
               margin: "0 auto 1rem",
             }}>
               <Camera size={20} style={{ color: "var(--color-rose)" }} />
             </div>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(113,57,77,0.55)" }}>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
               No memories in this collection yet
             </p>
           </motion.div>
@@ -297,8 +297,8 @@ export default function CollectionDetail() {
                     height: "1.75rem",
                     borderRadius: "50%",
                     border: "none",
-                    background: "#ffffff",
-                    color: "#C04570",
+                    background: "rgb(var(--surface-rgb))",
+                    color: "var(--color-rose-deep)",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -308,12 +308,12 @@ export default function CollectionDetail() {
                     zIndex: 5,
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#C04570"
+                    e.currentTarget.style.background = "var(--color-rose-deep)"
                     e.currentTarget.style.color = "#ffffff"
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "#ffffff"
-                    e.currentTarget.style.color = "#C04570"
+                    e.currentTarget.style.color = "var(--color-rose-deep)"
                   }}
                 >
                   <X size={14} />
@@ -361,7 +361,7 @@ export default function CollectionDetail() {
                   aria-label="Close"
                   style={{
                     width: "1.9rem", height: "1.9rem", borderRadius: "0.6rem",
-                    border: "none", background: "rgba(255,240,244,0.8)", color: "rgba(113,57,77,0.6)",
+                    border: "none", background: "rgba(255,240,244,0.8)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
                     cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                   }}
                 >
@@ -370,7 +370,7 @@ export default function CollectionDetail() {
               </div>
 
               {allMemories.length === 0 ? (
-                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.5)" }}>
+                <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                   No memories available yet — create some on the Memories page first.
                 </p>
               ) : (
@@ -389,8 +389,8 @@ export default function CollectionDetail() {
                         onClick={() => toggleSelect(m.id)}
                         style={{
                           position: "relative", borderRadius: "0.85rem", overflow: "hidden",
-                          border: isSelected ? "2px solid var(--color-rose)" : "1px solid rgba(214,101,136,0.25)",
-                          background: "#FFF8FA", cursor: "pointer", padding: 0, textAlign: "left",
+                          border: isSelected ? "2px solid var(--color-rose)" : "1px solid rgb(var(--rose-rgb) / 0.25)",
+                          background: "var(--color-ivory)", cursor: "pointer", padding: 0, textAlign: "left",
                           boxShadow: isSelected ? "var(--shadow-card)" : "none",
                         }}
                       >
@@ -404,7 +404,7 @@ export default function CollectionDetail() {
                         ) : (
                           <div style={{
                             height: "64px", display: "flex", alignItems: "center", justifyContent: "center",
-                            background: "linear-gradient(135deg, #FFE8EF, #FFD4E0)", fontSize: "1.1rem",
+                            background: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))", fontSize: "1.1rem",
                           }}>
                             🖼
                           </div>
@@ -422,7 +422,7 @@ export default function CollectionDetail() {
                           position: "absolute", top: "0.3rem", right: "0.3rem",
                           width: "1.15rem", height: "1.15rem", borderRadius: "50%",
                           background: isSelected ? "var(--color-rose)" : "rgba(255,255,255,0.92)",
-                          border: isSelected ? "none" : "1px solid rgba(113,57,77,0.35)",
+                          border: isSelected ? "none" : "1px solid rgb(var(--wine-rgb) / 0.35)",
                           color: "#fff",
                           display: "flex", alignItems: "center", justifyContent: "center",
                           fontSize: "0.6rem", fontWeight: 700,
@@ -439,7 +439,7 @@ export default function CollectionDetail() {
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid rgba(246,181,200,0.4)",
               }}>
-                <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgba(113,57,77,0.55)" }}>
+                <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
                   {selectedIds.size} selected
                 </span>
                 <div style={{ display: "flex", gap: "0.5rem" }}>

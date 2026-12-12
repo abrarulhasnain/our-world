@@ -12,7 +12,7 @@ const headers = () => ({
 const sectionEyebrow = {
   fontSize: "0.7rem",
   fontFamily: "var(--font-sans)",
-  color: "rgba(113,57,77,0.4)",
+  color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
   textTransform: "uppercase",
   letterSpacing: "0.15em",
   marginBottom: "0.25rem",
@@ -21,7 +21,7 @@ const sectionEyebrow = {
 const headerGreeting = {
   fontSize: "0.7rem",
   fontFamily: "var(--font-sans)",
-  color: "rgba(113,57,77,0.4)",
+  color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
   textTransform: "uppercase",
   letterSpacing: "0.15em",
   marginBottom: "0.25rem",
@@ -172,7 +172,7 @@ export default function Challenges() {
           </h1>
           <p style={{
             fontSize: "0.8rem",
-            color: "rgba(113,57,77,0.4)",
+            color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
             marginTop: "0.25rem",
             fontStyle: "italic",
           }}>
@@ -182,14 +182,14 @@ export default function Challenges() {
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div style={{ textAlign: "right" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)" }}>Our World \u2665</p>
-            <p style={{ fontSize: "0.7rem", color: "rgba(113,57,77,0.3)" }}>Private & just for us</p>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Our World \u2665</p>
+            <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))" }}>Private & just for us</p>
           </div>
           <div style={{
             width: "2.5rem",
             height: "2.5rem",
             borderRadius: "0.75rem",
-            background: "linear-gradient(135deg, #E889A7, #D66588)",
+            background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -207,7 +207,7 @@ export default function Challenges() {
         {/* Hero card */}
         <div className="glass-card" style={{
           padding: "2rem",
-          background: "linear-gradient(135deg, #FFF0F4, #FFE8EF)",
+          background: "linear-gradient(135deg, var(--color-surface), var(--color-blush-light))",
           marginBottom: "1.5rem",
           textAlign: "center",
         }}>
@@ -215,7 +215,7 @@ export default function Challenges() {
           <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", margin: 0 }}>
             Relationship Challenges
           </h2>
-          <p style={{ fontSize: "0.875rem", color: "rgba(113,57,77,0.5)", marginTop: "0.5rem" }}>
+          <p style={{ fontSize: "0.875rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.5rem" }}>
             Small acts, big love. 💕
           </p>
         </div>
@@ -223,7 +223,7 @@ export default function Challenges() {
         {/* Stats row */}
         <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem" }}>
           <div className="glass-card" style={{ flex: 1, padding: "1.25rem", textAlign: "center" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
               Total Challenges
             </p>
             <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", margin: "0.25rem 0 0" }}>
@@ -231,7 +231,7 @@ export default function Challenges() {
             </p>
           </div>
           <div className="glass-card" style={{ flex: 1, padding: "1.25rem", textAlign: "center" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
               Completed
             </p>
             <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-rose)", margin: "0.25rem 0 0" }}>
@@ -239,7 +239,7 @@ export default function Challenges() {
             </p>
           </div>
           <div className="glass-card" style={{ flex: 1, padding: "1.25rem", textAlign: "center" }}>
-            <p style={{ fontSize: "0.75rem", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
+            <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
               Streak
             </p>
             <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", margin: "0.25rem 0 0" }}>
@@ -252,11 +252,11 @@ export default function Challenges() {
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           {challenges.length === 0 ? (
             <div className="glass-card" style={{ padding: "3rem", textAlign: "center" }}>
-              <Trophy size={48} style={{ color: "rgba(214,101,136,0.3)", marginBottom: "1rem" }} />
+              <Trophy size={48} style={{ color: "rgb(var(--rose-rgb) / 0.3)", marginBottom: "1rem" }} />
               <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)" }}>
                 No challenges yet
               </p>
-              <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.4)", marginTop: "0.25rem" }}>
+              <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.25rem" }}>
                 Create your first challenge together.
               </p>
             </div>
@@ -285,7 +285,7 @@ export default function Challenges() {
                   {challenge.title}
                 </p>
                 {challenge.description && (
-                  <p style={{ fontSize: "0.8rem", color: "rgba(113,57,77,0.5)", margin: 0 }}>
+                  <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", margin: 0 }}>
                     {challenge.description}
                   </p>
                 )}
@@ -361,7 +361,7 @@ export default function Challenges() {
                 onClick={() => setOpenModal(false)}
                 style={{
                   width: "2rem", height: "2rem", borderRadius: "50%", border: "none",
-                  background: "rgba(214,101,136,0.12)", color: "var(--color-wine-deep)",
+                  background: "rgb(var(--rose-rgb) / 0.12)", color: "var(--color-wine-deep)",
                   fontSize: "1rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                 }}
               >
@@ -370,7 +370,7 @@ export default function Challenges() {
             </div>
             <form onSubmit={handleCreate}>
               <div style={{ marginBottom: "1rem" }}>
-                <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase", marginBottom: "0.35rem" }}>
+                <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase", marginBottom: "0.35rem" }}>
                   Title *
                 </label>
                 <input
@@ -386,7 +386,7 @@ export default function Challenges() {
                 />
               </div>
               <div style={{ marginBottom: "1rem" }}>
-                <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgba(113,57,77,0.6)", textTransform: "uppercase", marginBottom: "0.35rem" }}>
+                <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "var(--font-sans)", fontWeight: 500, letterSpacing: "0.04em", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", textTransform: "uppercase", marginBottom: "0.35rem" }}>
                   Description
                 </label>
                 <textarea

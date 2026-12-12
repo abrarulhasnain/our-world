@@ -2,7 +2,7 @@ import { motion } from "framer-motion"
 import { Heart, Image, Sparkles, Calendar } from "lucide-react"
 
 const STATS = [
-  { icon: Heart,    label: "Love Score",        pill: "linear-gradient(135deg, #FFE8EF, #FFD4E0)", color: "#E889A7" },
+  { icon: Heart,    label: "Love Score",        pill: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))", color: "var(--color-rose-soft)" },
   { icon: Image,    label: "Memories",          pill: "linear-gradient(135deg, #F1EEFF, #E6E1FF)", color: "#9B91D2" },
   { icon: Sparkles, label: "XP Points",         pill: "linear-gradient(135deg, #FFEFDE, #FFE2C4)", color: "#C09A5C" },
   { icon: Calendar, label: "Next Special Day",  pill: "linear-gradient(135deg, #FFE9E4, #FFDDD5)", color: "#E89282" },
@@ -51,7 +51,7 @@ export default function QuickStats({ stats = {} }) {
             }}>
               {typeof value === "number" ? value.toLocaleString() : value}
             </div>
-            <div style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.5)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            <div style={{ fontSize: "0.72rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.08em" }}>
               {label}
             </div>
           </motion.div>

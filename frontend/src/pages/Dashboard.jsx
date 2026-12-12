@@ -32,7 +32,7 @@ function DashboardHeader({ userName = getCurrentUserName() }) {
         <p style={{
           fontSize: "0.7rem",
           fontFamily: "var(--font-sans)",
-          color: "rgba(113,57,77,0.4)",
+          color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))",
           textTransform: "uppercase",
           letterSpacing: "0.15em",
           marginBottom: "0.25rem",
@@ -63,17 +63,17 @@ function DashboardHeader({ userName = getCurrentUserName() }) {
               style={{
                 width: "8px", height: "8px", borderRadius: "50%",
                 background: "var(--color-rose)",
-                boxShadow: "0 0 0 3px rgba(232,137,167,0.18)",
+                boxShadow: "0 0 0 3px rgb(var(--rose-soft-rgb) / 0.18)",
               }}
             />
-            <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgba(113,57,77,0.45)" }}>
+            <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))" }}>
               Partner online
             </p>
           </div>
         </div>
         <div style={{
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
-          background: "linear-gradient(135deg, #E889A7, #D66588)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "white", fontWeight: 600, fontSize: "1rem",
           boxShadow: "var(--shadow-soft)",
@@ -102,7 +102,7 @@ function PlaceholderWidget({ icon: Icon, eyebrow, title, hint, action }) {
         <Icon size={16} style={{ color: "var(--color-rose)" }} strokeWidth={1.8} />
         {title}
       </h3>
-      <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgba(113,57,77,0.5)", lineHeight: 1.55, marginBottom: "1.25rem" }}>
+      <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", lineHeight: 1.55, marginBottom: "1.25rem" }}>
         {hint}
       </p>
       {action}
