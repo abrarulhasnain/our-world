@@ -305,3 +305,34 @@ Structure:
 
 Warm, story-like, 3-4 paragraphs. No bullet points."""},
     ]
+
+
+def daily_answers_prompt(answers_text: str) -> list[dict]:
+    return [
+        {
+            "role": "system",
+            "content": SYSTEM_BASE,
+        },
+        {
+            "role": "user",
+            "content": f"""You are a warm, gentle relationship companion. From the daily question answers below, describe:
+
+1. Each partner's personality and what they value (their style, what they care about, how they express themselves)
+2. What they have in common
+3. Where they differ in a complementary way
+4. 3 conversation topics to explore together
+
+Daily question answers:
+{answers_text}
+
+Rules:
+- Base every point on the answers; quote or reference them.
+- Be observational and kind.
+- Never assign blame.
+- Never diagnose or label anyone psychologically.
+- Say "the answers suggest" rather than "you are".
+- Finish with a one-line reminder that this is only a reflection of their answers.
+- Keep it under about 350 words.""",
+        },
+    ]
+

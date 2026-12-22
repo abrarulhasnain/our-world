@@ -72,7 +72,7 @@ function LoveHeader({ userName = getCurrentUserName() }) {
         alignItems: "center",
         justifyContent: "space-between",
         padding: "1.5rem 2.5rem",
-        borderBottom: "1px solid rgba(255,212,224,0.4)",
+        borderBottom: "1px solid var(--color-blush-mid)",
       }}
     >
       <div>
@@ -83,7 +83,7 @@ function LoveHeader({ userName = getCurrentUserName() }) {
           {greeting}
         </p>
         <h2 style={{
-          fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)",
+          fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)",
         }}>
           Love &amp; Affection{" "}
           <span style={{ color: "var(--color-rose)" }}>♡</span>
@@ -92,7 +92,7 @@ function LoveHeader({ userName = getCurrentUserName() }) {
 
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <div style={{ textAlign: "right" }}>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>
             Our World <span style={{ color: "var(--color-rose)" }}>♡</span>
           </p>
         </div>
@@ -100,7 +100,7 @@ function LoveHeader({ userName = getCurrentUserName() }) {
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
           background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
-          color: "white", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
+          color: "var(--btn-text)", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
         }}>
           {userName[0]?.toUpperCase()}
         </div>
@@ -137,14 +137,14 @@ function HeroBanner({ stats, streak, delay = 0 }) {
         alignItems: "center",
         justifyContent: "space-between",
         gap: "2rem",
-        background: "radial-gradient(circle at 100% 0%, rgba(255,232,239,0.9), transparent 55%)",
+        background: "radial-gradient(circle at 100% 0%, rgb(var(--rose-soft-rgb) / 0.2), transparent 55%)",
       }}
     >
       <div style={{ maxWidth: "380px" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.5rem" }}>Our little world of love</p>
         <h1 style={{
           fontFamily: "var(--font-display)", fontSize: "2.6rem", lineHeight: 1.1,
-          color: "var(--color-wine-deep)", marginBottom: "0.75rem",
+          color: "var(--heading-color)", marginBottom: "0.75rem",
         }}>
           Love &amp; Affection
         </h1>
@@ -155,7 +155,7 @@ function HeroBanner({ stats, streak, delay = 0 }) {
 
       <div style={{ textAlign: "right" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end", gap: "0.35rem" }}>
-          <span style={{ fontFamily: "var(--font-display)", fontSize: "4rem", fontWeight: 600, color: "var(--color-wine-deep)", lineHeight: 1 }}>
+          <span style={{ fontFamily: "var(--font-display)", fontSize: "4rem", fontWeight: 600, color: "var(--heading-color)", lineHeight: 1 }}>
             {days}
           </span>
           <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.08em" }}>
@@ -184,13 +184,13 @@ function HeroBanner({ stats, streak, delay = 0 }) {
               background: "rgb(var(--surface-rgb) / 0.6)",
               borderRadius: "1rem",
               padding: "0.75rem 1rem",
-              border: "1px solid rgba(255,212,224,0.4)",
+              border: "1px solid rgb(var(--rose-rgb) / 0.2)",
             }}
           >
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginBottom: "0.15rem" }}>
               {card.icon} {card.label}
             </p>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", fontWeight: 600, lineHeight: 1 }}>
+            <span style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", fontWeight: 600, lineHeight: 1 }}>
               {typeof card.value === "number" ? card.value.toLocaleString() : card.value}
             </span>
           </motion.div>
@@ -252,7 +252,7 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
         className="glass-card"
         style={{ padding: "1.75rem" }}
       >
-        <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+        <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--heading-color)", marginBottom: "1.1rem" }}>
           Send Something Sweet
         </h2>
 
@@ -272,8 +272,8 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
                   display: "flex", alignItems: "center", gap: "0.35rem",
                   padding: "0.5rem 0.9rem", borderRadius: "999px",
                   fontFamily: "var(--font-sans)", fontSize: "0.82rem",
-                  cursor: "pointer", border: "1px solid rgba(246,181,200,0.5)",
-                  background: active ? "linear-gradient(135deg, #E889A7, #D66588)" : "rgba(255,255,255,0.6)",
+                  cursor: "pointer", border: "1px solid var(--color-blush)",
+                  background: active ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "rgb(var(--surface-rgb) / 0.6)",
                   color: active ? "#FFFFFF" : "rgb(var(--wine-rgb) / 0.7)",
                   boxShadow: active ? "var(--shadow-soft)" : "none",
                 }}
@@ -294,7 +294,7 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
           placeholder="Add a little note..."
           rows={3}
           animate={{
-            borderColor: focused ? "var(--color-rose)" : "rgba(246,181,200,0.5)",
+            borderColor: focused ? "var(--color-rose)" : "var(--color-blush-mid)",
             boxShadow: focused
               ? "0 0 0 4px rgb(var(--rose-rgb) / 0.15)"
               : "0 0 0 0px rgb(var(--rose-rgb) / 0)",
@@ -304,7 +304,7 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
             width: "100%",
             resize: "none",
             borderRadius: "0.9rem",
-            border: "1px solid rgba(246,181,200,0.5)",
+            border: "1px solid var(--color-blush)",
             padding: "0.8rem",
             fontFamily: "var(--font-sans)",
             fontSize: "0.85rem",
@@ -341,7 +341,7 @@ function SendAffection({ onSent, onSentType, delay = 0 }) {
               position: "absolute", top: -14, right: 0, zIndex: 10,
               padding: "0.6rem 1.2rem", borderRadius: "0.9rem",
               fontFamily: "var(--font-display)", fontSize: "0.9rem",
-              color: "var(--color-wine-deep)", boxShadow: "var(--shadow-glow)",
+              color: "var(--heading-color)", boxShadow: "var(--shadow-glow)",
             }}
           >
             Sent! 💕
@@ -445,13 +445,13 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="glass-card"
-        style={{ padding: "1rem", border: "1px solid rgba(246,181,200,0.4)" }}
+        style={{ padding: "1rem", border: "1px solid var(--color-blush-mid)" }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", minWidth: 0 }}>
             <span style={{ fontSize: "1.3rem" }}>{info.emoji}</span>
             <div>
-              <span style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>
+              <span style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)" }}>
                 {info.label}
               </span>
               {soonestDeadline && (
@@ -513,7 +513,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
             transition={{ duration: 0.2, ease: "easeOut" }}
             style={{
               marginTop: "0.75rem", paddingTop: "0.75rem",
-              borderTop: "1px solid rgba(246,181,200,0.3)",
+              borderTop: "1px solid var(--color-blush-mid)",
               display: "flex", flexDirection: "column", gap: "0.5rem",
             }}
           >
@@ -573,7 +573,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
               position: "absolute", top: -14, right: 0, zIndex: 10,
               padding: "0.6rem 1.2rem", borderRadius: "0.9rem",
               fontFamily: "var(--font-display)", fontSize: "0.9rem",
-              color: "var(--color-wine-deep)", boxShadow: "var(--shadow-glow)",
+              color: "var(--heading-color)", boxShadow: "var(--shadow-glow)",
             }}
           >
             {toast.text}
@@ -589,7 +589,7 @@ function DebtsCard({ debts, onChanged, delay = 0 }) {
         style={{ padding: "1.75rem" }}
       >
       <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>Things owed</p>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--heading-color)", marginBottom: "1.1rem" }}>
         Affection Debts
       </h2>
 
@@ -684,7 +684,7 @@ function DaresPenalties({ debts, delay = 0 }) {
       style={{ padding: "1.75rem" }}
     >
       <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>Accountability</p>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", color: "var(--heading-color)", marginBottom: "1.1rem" }}>
         Dares &amp; Penalties
       </h2>
 
@@ -706,14 +706,14 @@ function DaresPenalties({ debts, delay = 0 }) {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.4, ease: "easeOut" }}
                 style={{
-                  border: "1px solid rgba(246,181,200,0.4)",
+                  border: "1px solid var(--color-blush)",
                   borderRadius: "1rem",
                   padding: "0.9rem 1rem",
                   background: "rgb(var(--surface-rgb) / 0.5)",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+                  <span style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>
                     {info.emoji} {info.label} missed
                   </span>
                   <span
@@ -782,7 +782,7 @@ function AffectionBurst({ burst }) {
             style={{
               position: "absolute",
               inset: 0,
-              background: "radial-gradient(circle at 50% 50%, rgba(255,232,239,0.35), transparent 70%)",
+              background: "radial-gradient(circle at 50% 50%, rgb(var(--rose-soft-rgb) / 0.18), transparent 70%)",
             }}
           />
           {particles.map((p) => (
@@ -797,7 +797,7 @@ function AffectionBurst({ burst }) {
                 top: p.top,
                 left: p.left,
                 fontSize: p.size,
-                filter: "drop-shadow(0 4px 12px rgba(192,69,112,0.25))",
+                filter: "drop-shadow(0 4px 12px rgb(var(--wine-rgb) / 0.15))",
               }}
             >
               {emoji}

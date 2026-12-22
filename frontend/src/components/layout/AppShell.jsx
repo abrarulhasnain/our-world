@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
 import { startTokenRefreshInterval, refreshToken } from "../../utils/tokenRefresh"
+import { initUserTheme } from "../../utils/userTheme"
 import Sidebar from "./Sidebar"
 import Dashboard from "../../pages/Dashboard"
 import Love from "../../pages/Love"
@@ -17,13 +18,36 @@ import AI from "../../pages/AI"
 import TimeCapsule from "../../pages/TimeCapsule"
 import Settings from "../../pages/Settings"
 
+const API = "http://localhost:8000/api/v1"
+
 export default function AppShell() {
   useEffect(() => {
     // Refresh immediately on mount
     refreshToken()
     // Then every 45 minutes
     const interval = startTokenRefreshInterval()
-    return () => clearInterval(interval)
+
+    // Initialise the per-user theme engine once we know who is signed in
+    let mounted = true
+    async function loadUser() {
+      try {
+        const res = await fetch(`${API}/auth/me`)
+        if (!res.ok || !mounted) return
+        const json = await res.json()
+        const data = json && json.data ? json.data : json
+        if (mounted && data && data.id) {
+          initUserTheme(data.id)
+        }
+      } catch {
+        // not signed in yet; theme initialisation happens on next mount
+      }
+    }
+    loadUser()
+
+    return () => {
+      mounted = false
+      clearInterval(interval)
+    }
   }, [])
 
   return (

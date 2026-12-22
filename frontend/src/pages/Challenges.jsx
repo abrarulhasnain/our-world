@@ -152,7 +152,7 @@ export default function Challenges() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "1.5rem 2rem",
-          borderBottom: "1px solid rgba(255,212,224,0.4)",
+          borderBottom: "1px solid rgb(var(--rose-rgb) / 0.2)",
         }}
       >
         <div>
@@ -162,7 +162,7 @@ export default function Challenges() {
           <h1 style={{
             fontFamily: "var(--font-display)",
             fontSize: "1.75rem",
-            color: "var(--color-wine-deep)",
+            color: "var(--heading-color)",
             display: "flex",
             alignItems: "center",
             gap: "0.5rem",
@@ -193,7 +193,7 @@ export default function Challenges() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "white",
+            color: "var(--btn-text)",
             fontWeight: 600,
             fontSize: "0.875rem",
             boxShadow: "var(--shadow-soft)"
@@ -226,7 +226,7 @@ export default function Challenges() {
             <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
               Total Challenges
             </p>
-            <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", margin: "0.25rem 0 0" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", margin: "0.25rem 0 0" }}>
               {total}
             </p>
           </div>
@@ -242,7 +242,7 @@ export default function Challenges() {
             <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>
               Streak
             </p>
-            <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", margin: "0.25rem 0 0" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", margin: "0.25rem 0 0" }}>
               {streak}
             </p>
           </div>
@@ -253,7 +253,7 @@ export default function Challenges() {
           {challenges.length === 0 ? (
             <div className="glass-card" style={{ padding: "3rem", textAlign: "center" }}>
               <Trophy size={48} style={{ color: "rgb(var(--rose-rgb) / 0.3)", marginBottom: "1rem" }} />
-              <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)" }}>
+              <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--heading-color)" }}>
                 No challenges yet
               </p>
               <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.25rem" }}>
@@ -278,7 +278,7 @@ export default function Challenges() {
                 <p style={{
                   fontFamily: "var(--font-display)",
                   fontSize: "1rem",
-                  color: "var(--color-wine-deep)",
+                  color: "var(--heading-color)",
                   margin: "0 0 0.25rem",
                   textDecoration: challenge.status === "completed" ? "line-through" : "none",
                 }}>
@@ -301,7 +301,7 @@ export default function Challenges() {
               ) : (
                 <span style={{
                   display: "flex", alignItems: "center", gap: "0.3rem",
-                  fontSize: "0.8rem", color: "#2F7D4F", fontWeight: 600,
+                  fontSize: "0.8rem", color: "var(--badge-success-text)", fontWeight: 600,
                 }}>
                   <CheckCircle2 size={16} /> Done
                 </span>
@@ -353,7 +353,7 @@ export default function Challenges() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
-              <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)" }}>
+              <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--heading-color)" }}>
                 New Challenge
               </h3>
               <button
@@ -380,7 +380,7 @@ export default function Challenges() {
                   autoFocus
                   style={{
                     width: "100%", padding: "0.6rem 0.85rem", borderRadius: "0.7rem",
-                    border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)",
+                    border: "1.5px solid var(--color-blush-mid)", background: "var(--color-blush-light)",
                     fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none",
                   }}
                 />
@@ -395,7 +395,7 @@ export default function Challenges() {
                   rows={3}
                   style={{
                     width: "100%", padding: "0.6rem 0.85rem", borderRadius: "0.7rem",
-                    border: "1.5px solid rgba(255,212,224,0.8)", background: "rgba(255,248,250,0.85)",
+                    border: "1.5px solid var(--color-blush-mid)", background: "var(--color-blush-light)",
                     fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-wine-deep)", outline: "none", resize: "none",
                   }}
                 />

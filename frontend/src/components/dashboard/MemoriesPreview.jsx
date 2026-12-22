@@ -25,7 +25,7 @@ function MemoryCard({ memory }) {
         )}
       </div>
       <div style={{ padding: "0.9rem 1rem 1rem" }}>
-        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)", marginBottom: "0.25rem" }}>
+        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)", marginBottom: "0.25rem" }}>
           {memory?.title ?? "A quiet moment"}
         </h3>
         {memory?.description && (
@@ -50,7 +50,7 @@ export default function MemoriesPreview({ memories = [] }) {
       <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>
         Our Memories
       </p>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", marginBottom: "1.1rem" }}>
         Recent Moments
       </h2>
 
@@ -62,7 +62,7 @@ export default function MemoriesPreview({ memories = [] }) {
           style={{
             padding: "2.5rem 1.5rem",
             textAlign: "center",
-            border: "2px dashed rgba(246,181,200,0.7)",
+            border: "2px dashed var(--color-blush)",
             borderRadius: "1.25rem",
           }}
         >

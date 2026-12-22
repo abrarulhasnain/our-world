@@ -141,10 +141,10 @@ export default function Dictionary() {
     <div style={{ minHeight: "100vh" }}>
 
       {/* Header */}
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.4)" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid rgb(var(--rose-rgb) / 0.2)" }}>
         <div>
           <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.15em" }}>{greeting}</p>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)" }}>Our Dictionary {"\u2665"}</h1>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--heading-color)" }}>Our Dictionary {"\u2665"}</h1>
           <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>Words only we understand.</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -152,12 +152,12 @@ export default function Dictionary() {
             <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Our World {"\u2665"}</p>
             <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))" }}>Private & just for us</p>
           </div>
-          <div style={{ width: "2.5rem", height: "2.5rem", borderRadius: "0.75rem", background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 600, fontSize: "0.875rem" }}>A</div>
+          <div style={{ width: "2.5rem", height: "2.5rem", borderRadius: "0.75rem", background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--btn-text)", fontWeight: 600, fontSize: "0.875rem" }}>A</div>
         </div>
       </header>
 
       {/* Tab bar */}
-      <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.2)" }}>
+      <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid rgb(var(--rose-rgb) / 0.14)" }}>
         {TABS.map(tab => (
           <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: "0.5rem 1.25rem", borderRadius: "2rem", border: activeTab === tab.id ? "none" : "1px solid var(--color-blush)", background: activeTab === tab.id ? "linear-gradient(135deg, var(--btn-from), var(--btn-to))" : "transparent", color: activeTab === tab.id ? "white" : "rgb(var(--wine-rgb) / 0.6)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", cursor: "pointer", fontWeight: activeTab === tab.id ? 500 : 400 }}>
             {tab.label}
@@ -183,7 +183,7 @@ export default function Dictionary() {
                   {filteredWords.map(entry => (
                     <div key={entry.id} className="glass-card" style={{ padding: "1.5rem" }}>
                       <span style={{ fontSize: "0.65rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: "var(--color-blush-light)", color: "var(--color-rose)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{entry.category}</span>
-                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", margin: "0.5rem 0 0.25rem" }}>{entry.term}</p>
+                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", margin: "0.5rem 0 0.25rem" }}>{entry.term}</p>
                       <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontStyle: "italic", marginBottom: "0.5rem" }}>"{entry.meaning}"</p>
                       {entry.origin_story && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{entry.origin_story}</p>}
                       {delBtn(() => handleDeleteWord(entry.id))}
@@ -198,7 +198,7 @@ export default function Dictionary() {
         {activeTab === "places" && (
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>Places With Our Names</h3>
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>Places With Our Names</h3>
               <button onClick={() => { setForm({}); setModal("place") }} className="btn-primary">+ Add Place</button>
             </div>
             {loading ? <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textAlign: "center" }}>Loading...</p>
@@ -207,7 +207,7 @@ export default function Dictionary() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                   {places.map(place => (
                     <div key={place.id} className="glass-card" style={{ padding: "1.5rem" }}>
-                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "0.25rem" }}>{place.our_name}</p>
+                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "0.25rem" }}>{place.our_name}</p>
                       {place.real_name && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginBottom: "0.5rem" }}>(actually: {place.real_name})</p>}
                       <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontStyle: "italic" }}>"{place.meaning}"</p>
                       {place.location && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.25rem" }}>{place.location}</p>}
@@ -223,7 +223,7 @@ export default function Dictionary() {
         {activeTab === "songs" && (
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>Songs That Are Ours ({songs.length})</h3>
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>Songs That Are Ours ({songs.length})</h3>
               <button onClick={() => { setForm({ category: "custom" }); setModal("song") }} className="btn-primary">+ Add Song</button>
             </div>
             {pillBar(SONG_CATS, songCat, setSongCat, s => s.replace(/_/g, " "))}
@@ -235,7 +235,7 @@ export default function Dictionary() {
                     <div key={song.id} className="glass-card" style={{ padding: "1rem 1.5rem", display: "flex", alignItems: "center", gap: "1rem" }}>
                       <span style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.3, var(--min-alpha)))", width: "1.5rem", textAlign: "center" }}>{i + 1}</span>
                       <div style={{ flex: 1 }}>
-                        <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>{song.title}</p>
+                        <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)" }}>{song.title}</p>
                         {song.artist && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{song.artist}</p>}
                         {song.note && <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontStyle: "italic" }}>"{song.note}"</p>}
                       </div>
@@ -255,13 +255,13 @@ export default function Dictionary() {
 
       {/* MODALS */}
       {modal && (
-        <div onClick={() => setModal(null)} style={{ position: "fixed", inset: 0, background: "rgba(84,43,59,0.3)", backdropFilter: "blur(4px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
+        <div onClick={() => setModal(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", backdropFilter: "blur(4px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
           <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: "500px", background: "rgb(var(--surface-rgb))", borderRadius: "1.5rem", padding: "2rem", maxHeight: "90vh", overflowY: "auto" }}>
 
             {/* Word modal */}
             {modal === "word" && (
               <div>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>Add to Our Dictionary</h3>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>Add to Our Dictionary</h3>
                 {inp("term", "The word or phrase *")}
                 {ta("meaning", "What it means to us *")}
                 {ta("origin_story", "How did this start? (optional)", 2)}
@@ -278,7 +278,7 @@ export default function Dictionary() {
             {/* Place modal */}
             {modal === "place" && (
               <div>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>Add Our Place</h3>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>Add Our Place</h3>
                 {inp("our_name", "What do we call it? *")}
                 {inp("real_name", "Its actual name (optional)")}
                 {ta("meaning", "Why is it special? *")}
@@ -289,7 +289,7 @@ export default function Dictionary() {
             {/* Song modal */}
             {modal === "song" && (
               <div>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>Add to Our Playlist</h3>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>Add to Our Playlist</h3>
                 {inp("title", "Song title *")}
                 {inp("artist", "Artist (optional)")}
                 {ta("note", "Why is this our song? (optional)", 2)}

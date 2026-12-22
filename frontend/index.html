@@ -8,18 +8,50 @@
     <script>
       (function () {
         try {
-          var raw = localStorage.getItem("ow_appearance");
-          var s = raw ? JSON.parse(raw) : {};
-          var t = s.theme || "light";
-          if (t === "system") {
-            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          var urlParams = new URLSearchParams(window.location.search)
+
+          if (urlParams.get("resetTheme") === "1") {
+            var lastUser = localStorage.getItem("ow_last_user")
+            if (lastUser) {
+              localStorage.removeItem("ow_theme_v2:" + lastUser)
+              localStorage.removeItem("ow_vars:" + lastUser)
+            }
+            localStorage.setItem("ow_reset_pending", "1")
+            var newSearch = urlParams.toString()
+            var newUrl = window.location.protocol + "//" + window.location.host +
+              window.location.pathname +
+              (newSearch ? "?" + newSearch : "") +
+              window.location.hash
+            window.history.replaceState({}, "", newUrl)
           }
-          document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
-          document.documentElement.dataset.accent =
-            s.accent === "lavender" || s.accent === "champagne" ? s.accent : "rose";
+
+          var lastUser = localStorage.getItem("ow_last_user")
+          if (lastUser) {
+            var varsRaw = localStorage.getItem("ow_vars:" + lastUser)
+            if (varsRaw) {
+              var vars = JSON.parse(varsRaw)
+              var root = document.documentElement
+              if (vars && vars.variables) {
+                Object.keys(vars.variables).forEach(function (k) {
+                  root.style.setProperty(k, vars.variables[k])
+                })
+                root.style.colorScheme = vars.colorScheme
+                root.dataset.theme = "custom"
+              }
+            }
+
+            var themeRaw = localStorage.getItem("ow_theme_v2:" + lastUser)
+            if (themeRaw) {
+              var theme = JSON.parse(themeRaw)
+              if (theme && theme.theme) {
+                var sizes = { small: "15px", medium: "16px", large: "17.5px" }
+                root.style.fontSize = sizes[theme.theme.textSize] || sizes.medium
+                root.dataset.motion = theme.theme.reduceMotion ? "reduced" : "normal"
+              }
+            }
+          }
         } catch (e) {
-          document.documentElement.dataset.theme = "light";
-          document.documentElement.dataset.accent = "rose";
+          // best effort; React / initUserTheme will apply the theme
         }
       })();
     </script>

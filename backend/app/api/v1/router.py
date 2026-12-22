@@ -4,7 +4,8 @@ from app.api.v1.endpoints import ai as ai_router
 from app.api.v1.endpoints import (
     auth, relationships, affection, memories,
     media, communication, know_me, future_plans,
-    treats, calendar, dictionary
+    treats, calendar, dictionary, daily_questions,
+    preferences,
 )
 
 router = APIRouter(prefix="/api/v1")
@@ -22,3 +23,5 @@ router.include_router(future_plans.router)
 router.include_router(treats.router)
 router.include_router(calendar.router)
 router.include_router(dictionary.router)
+router.include_router(daily_questions.router)
+router.include_router(preferences.router)

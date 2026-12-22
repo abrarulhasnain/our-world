@@ -200,7 +200,7 @@ function ObservationColumn({ title, items, onGift }) {
 
   return (
     <div className="glass-card" style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-      <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)" }}>{title}</h3>
+      <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--heading-color)" }}>{title}</h3>
       {items.length === 0 ? (
         <p style={{ margin: 0, fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)" }}>
           No observations yet.
@@ -217,8 +217,8 @@ function ObservationColumn({ title, items, onGift }) {
                 style={{
                   padding: "1rem",
                   borderRadius: "0.75rem",
-                  background: locked ? "rgb(var(--wine-rgb) / 0.07)" : "rgba(255, 255, 255, 0.55)",
-                  border: locked ? "1px dashed rgb(var(--wine-rgb) / 0.2)" : "1px solid rgba(255, 212, 224, 0.4)",
+                  background: locked ? "rgb(var(--wine-rgb) / 0.07)" : "rgb(var(--surface-rgb) / 0.65)",
+                  border: locked ? "1px dashed rgb(var(--wine-rgb) / 0.2)" : "1px solid var(--color-blush)",
                   position: "relative",
                   overflow: "hidden",
                 }}
@@ -645,7 +645,7 @@ export default function KnowMe() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "1.5rem 2rem",
-          borderBottom: "1px solid rgba(255,212,224,0.4)",
+          borderBottom: "1px solid rgb(var(--rose-rgb) / 0.2)",
         }}
       >
         <div>
@@ -662,7 +662,7 @@ export default function KnowMe() {
           <h1 style={{
             fontFamily: "var(--font-display)",
             fontSize: "1.75rem",
-            color: "var(--color-wine-deep)",
+            color: "var(--heading-color)",
             display: "flex",
             alignItems: "center",
             gap: "0.5rem"
@@ -692,7 +692,7 @@ export default function KnowMe() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "white",
+            color: "var(--btn-text)",
             fontWeight: 600,
             fontSize: "0.875rem",
             boxShadow: "var(--shadow-soft)"
@@ -718,7 +718,7 @@ export default function KnowMe() {
                 fontWeight: 500,
                 cursor: "pointer",
                 ...(activeTab === tab.id
-                  ? { background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))", color: "white" }
+                  ? { background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))", color: "var(--btn-text)" }
                   : { background: "rgb(var(--surface-rgb) / 0.6)", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))" }),
               }}
               onClick={() => {
@@ -774,7 +774,7 @@ export default function KnowMe() {
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              color: "white",
+                              color: "var(--btn-text)",
                               fontWeight: 700,
                               fontSize: "1.4rem",
                               flexShrink: 0,
@@ -857,8 +857,8 @@ export default function KnowMe() {
                                       display: "inline-flex",
                                       alignItems: "center",
                                       gap: "0.3rem",
-                                      background: "rgba(255, 240, 244, 0.7)",
-                                      border: "1px solid rgba(246, 181, 200, 0.5)",
+                                      background: "var(--color-blush-light)",
+                                      border: "1px solid var(--color-blush)",
                                       borderRadius: "2rem",
                                       padding: "0.2rem 0.7rem",
                                       fontSize: "0.8rem",
@@ -1017,7 +1017,7 @@ export default function KnowMe() {
             {activeTab === "mentioned" && (
               <section style={{ padding: "2rem 0", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                  <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>Manahil Mentioned</h3>
+                  <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>Manahil Mentioned</h3>
                   {mentionsLoading && <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Loading mentions...</p>}
                   {mentionError && <p style={{ fontSize: "0.85rem", color: "var(--color-rose-deep)" }}>{mentionError}</p>}
                   {manahilMentions.length === 0 && !mentionsLoading && (
@@ -1030,7 +1030,7 @@ export default function KnowMe() {
                       animate={{ opacity: 1, y: 0 }}
                       style={{
                         background: "rgb(var(--surface-rgb) / 0.55)",
-                        borderLeft: `4px solid ${m.status === "noted" ? "#2E7D32" : "#C09A5C"}`,
+                        borderLeft: `4px solid ${m.status === "noted" ? "var(--badge-success-text)" : "var(--color-champagne)"}`,
                         borderRadius: "0 1rem 1rem 0",
                         padding: "1rem",
                         marginBottom: "0.75rem",
@@ -1047,7 +1047,7 @@ export default function KnowMe() {
                         <span style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                           {m.source_date ? new Date(m.source_date).toLocaleDateString() : ""}
                         </span>
-                        <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-sans)", padding: "0.15rem 0.55rem", borderRadius: "1rem", background: m.status === "noted" ? "rgba(46, 125, 50, 0.15)" : "rgba(192, 154, 92, 0.15)", color: m.status === "noted" ? "#2E7D32" : "#C09A5C" }}>
+                        <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-sans)", padding: "0.15rem 0.55rem", borderRadius: "1rem", background: m.status === "noted" ? "var(--badge-success-bg)" : "var(--badge-warning-bg)", color: m.status === "noted" ? "var(--badge-success-text)" : "var(--badge-warning-text)" }}>
                           {m.status}
                         </span>
                         {m.status === "pending" && (
@@ -1076,7 +1076,7 @@ export default function KnowMe() {
                   </button>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                  <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>I Mentioned</h3>
+                  <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>I Mentioned</h3>
                   {myMentions.length === 0 && !mentionsLoading && (
                     <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>No mentions by you yet.</p>
                   )}
@@ -1104,7 +1104,7 @@ export default function KnowMe() {
                         <span style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                           {m.source_date ? new Date(m.source_date).toLocaleDateString() : ""}
                         </span>
-                        <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-sans)", padding: "0.15rem 0.55rem", borderRadius: "1rem", background: m.status === "noted" ? "rgba(46, 125, 50, 0.15)" : "rgba(192, 154, 92, 0.15)", color: m.status === "noted" ? "#2E7D32" : "#C09A5C" }}>
+                        <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-sans)", padding: "0.15rem 0.55rem", borderRadius: "1rem", background: m.status === "noted" ? "var(--badge-success-bg)" : "var(--badge-warning-bg)", color: m.status === "noted" ? "var(--badge-success-text)" : "var(--badge-warning-text)" }}>
                           {m.status}
                         </span>
                         {m.status === "pending" && (
@@ -1144,10 +1144,10 @@ export default function KnowMe() {
             padding: "1.5rem",
             width: "min(420px, 90vw)",
             boxShadow: "var(--shadow-glow)",
-            border: "1px solid rgba(255, 212, 224, 0.5)",
+            border: "1px solid var(--color-blush)",
           }}
         >
-          <h3 style={{ margin: "0 0 1rem", fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)" }}>Add Observation</h3>
+          <h3 style={{ margin: "0 0 1rem", fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--heading-color)" }}>Add Observation</h3>
           <label style={{ display: "block", fontSize: "0.8rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", marginBottom: "0.3rem" }}>
             About
           </label>
@@ -1324,10 +1324,10 @@ export default function KnowMe() {
                 maxHeight: "85vh",
                 overflowY: "auto",
                 boxShadow: "var(--shadow-glow)",
-                border: "1px solid rgba(255, 212, 224, 0.5)",
+                border: "1px solid var(--color-blush)",
               }}
             >
-              <h3 style={{ margin: "0 0 1rem", fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)" }}>Add Mention</h3>
+              <h3 style={{ margin: "0 0 1rem", fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--heading-color)" }}>Add Mention</h3>
               <label style={{ display: "block", fontSize: "0.8rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", marginBottom: "0.3rem" }}>
                 Content
               </label>
@@ -1350,7 +1350,7 @@ export default function KnowMe() {
                   style={{
                     flex: 1,
                     border: `1px solid ${mentionForm.mentioned_by === userId ? "var(--color-rose-soft)" : "rgb(var(--wine-rgb) / 0.25)"}`,
-                    background: mentionForm.mentioned_by === userId ? "rgb(var(--rose-soft-rgb) / 0.15)" : "white",
+                    background: mentionForm.mentioned_by === userId ? "rgb(var(--rose-soft-rgb) / 0.15)" : "rgb(var(--surface-rgb))",
                     color: mentionForm.mentioned_by === userId ? "var(--color-rose)" : "rgb(var(--wine-rgb) / 0.7)",
                     borderRadius: "0.75rem",
                     padding: "0.5rem",
@@ -1367,8 +1367,8 @@ export default function KnowMe() {
                   style={{
                     flex: 1,
                     border: `1px solid ${mentionForm.mentioned_by === PARTNER_ID ? "#9B91D2" : "rgb(var(--wine-rgb) / 0.25)"}`,
-                    background: mentionForm.mentioned_by === PARTNER_ID ? "rgba(155, 145, 210, 0.15)" : "white",
-                    color: mentionForm.mentioned_by === PARTNER_ID ? "#5B5186" : "rgb(var(--wine-rgb) / 0.7)",
+                    background: mentionForm.mentioned_by === PARTNER_ID ? "var(--lav-soft)" : "rgb(var(--surface-rgb))",
+                    color: mentionForm.mentioned_by === PARTNER_ID ? "var(--color-lavender)" : "rgb(var(--wine-rgb) / 0.7)",
                     borderRadius: "0.75rem",
                     padding: "0.5rem",
                     fontSize: "0.85rem",

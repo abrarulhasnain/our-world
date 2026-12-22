@@ -266,7 +266,7 @@ function ModalShell({ title, onClose, children }) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
-            <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)" }}>
+            <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--heading-color)" }}>
               {title}
             </h3>
             <button
@@ -318,14 +318,14 @@ function CalendarHeader({ userName = getCurrentUserName() }) {
         <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "0.25rem" }}>
           {greeting}
         </p>
-        <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)" }}>
+        <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)" }}>
           Our Calendar <span style={{ color: "var(--color-rose)" }}>♡</span>
         </h2>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <div style={{ textAlign: "right" }}>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>
             Our World <span style={{ color: "var(--color-rose)" }}>♡</span>
           </p>
           <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))", marginTop: "0.25rem" }}>
@@ -341,7 +341,7 @@ function CalendarHeader({ userName = getCurrentUserName() }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "white",
+            color: "var(--btn-text)",
             fontWeight: 600,
             fontSize: "1rem",
             boxShadow: "var(--shadow-soft)",
@@ -807,7 +807,7 @@ return (
             {/* Month navigation */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
               <button onClick={prevMonth} className="btn-ghost" style={{ fontSize: "1.1rem", padding: "0.3rem 0.9rem" }} aria-label="Previous month">‹</button>
-              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)" }}>
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--heading-color)" }}>
                 {monthName} {currentYear}
               </h3>
               <button onClick={nextMonth} className="btn-ghost" style={{ fontSize: "1.1rem", padding: "0.3rem 0.9rem" }} aria-label="Next month">›</button>
@@ -894,7 +894,7 @@ return (
             {selectedDay && (
               <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid rgba(255,212,224,0.4)" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                  <h4 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>
+                  <h4 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)" }}>
                     Events on {new Date(currentYear, currentMonth, selectedDay).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
                   </h4>
                   <button type="button" className="btn-primary" style={{ fontSize: "0.75rem", padding: "0.4rem 0.85rem", flexShrink: 0 }} onClick={() => openModal("event")}>
@@ -1036,7 +1036,7 @@ return (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
                 <div>
                   <p className="section-eyebrow">COMING UP</p>
-                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)" }}>
+                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--heading-color)" }}>
                     Next Events
                   </h3>
                 </div>

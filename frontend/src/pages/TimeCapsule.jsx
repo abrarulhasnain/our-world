@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import DailyQuestionHistory from "../components/timecapsule/DailyQuestionHistory"
 
 const API = "http://localhost:8000/api/v1"
 const token = () => localStorage.getItem("sb_access_token")
@@ -9,6 +10,7 @@ const TABS = [
   { id: "seasons", label: "Seasons" },
   { id: "challenges", label: "Challenges" },
   { id: "mood", label: "Mood Timeline" },
+  { id: "daily", label: "Daily Questions" },
 ]
 
 const SEASON_NAMES = ["spring", "summer", "autumn", "winter", "custom"]
@@ -20,18 +22,18 @@ const SEASON_EMOJIS = {
   custom: "\u2728",
 }
 const SEASON_COLORS = {
-  spring: "#E8F5E9",
-  summer: "#FFF9C4",
-  autumn: "#FFF3E0",
-  winter: "#E3F2FD",
-  custom: "#FFF0F4",
+  spring: "var(--season-spring-bg)",
+  summer: "var(--season-summer-bg)",
+  autumn: "var(--season-autumn-bg)",
+  winter: "var(--season-winter-bg)",
+  custom: "var(--season-custom-bg)",
 }
 const SEASON_BORDER = {
-  spring: "#81C784",
-  summer: "#FFD54F",
-  autumn: "#FFB74D",
-  winter: "#90CAF9",
-  custom: "#F6B5C8",
+  spring: "var(--season-spring-border)",
+  summer: "var(--season-summer-border)",
+  autumn: "var(--season-autumn-border)",
+  winter: "var(--season-winter-border)",
+  custom: "var(--season-custom-border)",
 }
 
 const MOOD_EMOJIS = {
@@ -254,14 +256,14 @@ export default function TimeCapsule() {
           justifyContent: "space-between",
           alignItems: "center",
           padding: "1.5rem 2rem",
-          borderBottom: "1px solid rgba(255,212,224,0.4)",
+          borderBottom: "1px solid var(--color-blush-mid)",
         }}
       >
         <div>
           <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", textTransform: "uppercase", letterSpacing: "0.15em" }}>
             {greeting}
           </p>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)" }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--heading-color)" }}>
             Time Capsule {"\u231B"}
           </h1>
           <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic" }}>
@@ -282,7 +284,7 @@ export default function TimeCapsule() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "white",
+              color: "var(--btn-text)",
               fontWeight: 600,
               fontSize: "0.875rem",
             }}
@@ -293,7 +295,7 @@ export default function TimeCapsule() {
       </header>
 
       {/* Tab bar */}
-      <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.2)" }}>
+      <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid var(--color-blush-mid)" }}>
         {TABS.map(tab => (
           <button
             key={tab.id}
@@ -333,7 +335,7 @@ export default function TimeCapsule() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                   <div>
                     <p className="section-eyebrow">OUR TIMELINE</p>
-                    <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>
+                    <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>
                       Relationship Seasons
                     </h3>
                   </div>
@@ -374,8 +376,8 @@ export default function TimeCapsule() {
                           width: "12px",
                           height: "12px",
                           borderRadius: "50%",
-                          background: SEASON_BORDER[season.season_name] || "var(--color-rose)",
-                          border: "2px solid white",
+                          background: SEASON_BORDER[season.season_name] || "var(--color-blush-mid)",
+                          border: `2px solid ${SEASON_BORDER[season.season_name] || "var(--color-blush-mid)"}`,
                           boxShadow: `0 0 0 2px ${SEASON_BORDER[season.season_name] || "var(--color-blush-mid)"}`,
                         }}
                       />
@@ -398,7 +400,7 @@ export default function TimeCapsule() {
                                 style={{
                                   fontFamily: "var(--font-display)",
                                   fontSize: "1.1rem",
-                                  color: "var(--color-wine-deep)",
+                                  color: "var(--heading-color)",
                                   textTransform: "capitalize",
                                 }}
                               >
@@ -468,7 +470,7 @@ export default function TimeCapsule() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                   <div>
                     <p className="section-eyebrow">WEEKLY ACTS</p>
-                    <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>
+                    <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>
                       Relationship Challenges
                     </h3>
                   </div>
@@ -485,7 +487,7 @@ export default function TimeCapsule() {
                     { label: "This Week", value: activeCount },
                   ].map((s, i) => (
                     <div key={i} className="glass-card" style={{ padding: "1rem", textAlign: "center" }}>
-                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)" }}>{s.value}</p>
+                      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--heading-color)" }}>{s.value}</p>
                       <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>{s.label}</p>
                     </div>
                   ))}
@@ -523,7 +525,7 @@ export default function TimeCapsule() {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            color: "white",
+                            color: "var(--btn-text)",
                             fontSize: "0.75rem",
                           }}
                         >
@@ -535,7 +537,7 @@ export default function TimeCapsule() {
                             style={{
                               fontFamily: "var(--font-display)",
                               fontSize: "1rem",
-                              color: "var(--color-wine-deep)",
+                              color: "var(--heading-color)",
                               textDecoration: done ? "line-through" : "none",
                               opacity: done ? 0.6 : 1,
                             }}
@@ -566,8 +568,8 @@ export default function TimeCapsule() {
                               fontSize: "0.7rem",
                               padding: "0.2rem 0.6rem",
                               borderRadius: "1rem",
-                              background: "#e8f5e9",
-                              color: "#2e7d32",
+                              background: "var(--badge-success-bg)",
+                              color: "var(--badge-success-text)",
                             }}
                           >
                             Done
@@ -591,7 +593,7 @@ export default function TimeCapsule() {
               >
                 <div style={{ marginBottom: "1.5rem" }}>
                   <p className="section-eyebrow">EMOTIONAL ARCHIVE</p>
-                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)" }}>
+                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)" }}>
                     Mood Timeline
                   </h3>
                 </div>
@@ -728,6 +730,11 @@ export default function TimeCapsule() {
                 )}
               </motion.div>
             )}
+            {activeTab === "daily" && (
+              <motion.div key="daily" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
+                <DailyQuestionHistory />
+              </motion.div>
+            )}
           </AnimatePresence>
         )}
       </div>
@@ -784,7 +791,7 @@ export default function TimeCapsule() {
 
             {modal === "season" && (
               <div>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>
                   Add a Season
                 </h3>
 
@@ -853,7 +860,7 @@ export default function TimeCapsule() {
 
             {modal === "challenge" && (
               <div>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>
                   Add a Challenge
                 </h3>
                 <input

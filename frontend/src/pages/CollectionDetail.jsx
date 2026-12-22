@@ -189,7 +189,7 @@ export default function CollectionDetail() {
           style={{ padding: "3rem", textAlign: "center", maxWidth: "26rem" }}
         >
           <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>Collections</p>
-          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", margin: "0 0 0.6rem" }}>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", margin: "0 0 0.6rem" }}>
             {error ? "Something went wrong" : "Collection not found"}
           </h2>
           <button className="btn-primary" onClick={() => navigate("/memories")}>← Our Memories</button>
@@ -209,7 +209,7 @@ export default function CollectionDetail() {
       <header
         style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "1.5rem 2.5rem", borderBottom: "1px solid rgba(255,212,224,0.4)",
+          padding: "1.5rem 2.5rem", borderBottom: "1px solid rgb(var(--rose-rgb) / 0.2)",
         }}
       >
         <button type="button" onClick={() => navigate("/memories")} className="btn-ghost">
@@ -260,7 +260,7 @@ export default function CollectionDetail() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             className="glass-card"
-            style={{ padding: "3rem 1.5rem", textAlign: "center", border: "2px dashed rgba(246,181,200,0.7)" }}
+            style={{ padding: "3rem 1.5rem", textAlign: "center", border: "2px dashed var(--color-blush)" }}
           >
             <div style={{
               width: "3rem", height: "3rem", borderRadius: "1rem",
@@ -312,7 +312,7 @@ export default function CollectionDetail() {
                     e.currentTarget.style.color = "#ffffff"
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "#ffffff"
+                    e.currentTarget.style.background = "rgb(var(--surface-rgb))"
                     e.currentTarget.style.color = "var(--color-rose-deep)"
                   }}
                 >
@@ -334,7 +334,7 @@ export default function CollectionDetail() {
             onClick={() => setPickerOpen(false)}
             style={{
               position: "fixed", inset: 0, zIndex: 110,
-              background: "rgba(84,43,59,0.3)", backdropFilter: "blur(6px)",
+              background: "rgba(0,0,0,0.45)", backdropFilter: "blur(6px)",
               display: "flex", alignItems: "center", justifyContent: "center",
               padding: "1rem",
             }}
@@ -351,7 +351,7 @@ export default function CollectionDetail() {
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "1rem" }}>
                 <div>
                   <p className="section-eyebrow" style={{ margin: 0 }}>Curated</p>
-                  <h3 style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-display)", fontSize: "1.2rem", color: "var(--color-wine-deep)" }}>
+                  <h3 style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-display)", fontSize: "1.2rem", color: "var(--heading-color)" }}>
                     Add Memory to Collection
                   </h3>
                 </div>
@@ -361,7 +361,7 @@ export default function CollectionDetail() {
                   aria-label="Close"
                   style={{
                     width: "1.9rem", height: "1.9rem", borderRadius: "0.6rem",
-                    border: "none", background: "rgba(255,240,244,0.8)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
+                    border: "none", background: "var(--color-blush-light)", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
                     cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                   }}
                 >
@@ -421,7 +421,7 @@ export default function CollectionDetail() {
                         <span style={{
                           position: "absolute", top: "0.3rem", right: "0.3rem",
                           width: "1.15rem", height: "1.15rem", borderRadius: "50%",
-                          background: isSelected ? "var(--color-rose)" : "rgba(255,255,255,0.92)",
+                          background: isSelected ? "var(--color-rose)" : "rgb(var(--surface-rgb) / 0.92)",
                           border: isSelected ? "none" : "1px solid rgb(var(--wine-rgb) / 0.35)",
                           color: "#fff",
                           display: "flex", alignItems: "center", justifyContent: "center",
@@ -437,7 +437,7 @@ export default function CollectionDetail() {
 
               <div style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
-                marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid rgba(246,181,200,0.4)",
+                marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--color-blush)",
               }}>
                 <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", color: "rgb(var(--wine-rgb) / max(0.55, var(--min-alpha)))" }}>
                   {selectedIds.size} selected
@@ -469,7 +469,7 @@ export default function CollectionDetail() {
             style={{ position: "fixed", bottom: "1.5rem", left: 0, right: 0, zIndex: 120, display: "flex", justifyContent: "center", pointerEvents: "none" }}
           >
             <div style={{
-              background: "var(--color-wine-deep)", color: "#fff",
+              background: "var(--tooltip-bg)", color: "#fff",
               padding: "0.6rem 1.15rem", borderRadius: "999px",
               fontFamily: "var(--font-sans)", fontSize: "0.78rem",
               boxShadow: "var(--shadow-nav)", pointerEvents: "auto",

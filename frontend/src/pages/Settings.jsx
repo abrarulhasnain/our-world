@@ -1,8 +1,17 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { motion } from "framer-motion"
-import { User, Palette, Heart, Sparkles, Shield, Database, Info, Sun, Moon, Monitor } from "lucide-react"
-import { applyAppearance, loadAppearance } from "../utils/appearance"
+import { User, Palette, Heart, Sparkles, Shield, Database, Info } from "lucide-react"
+import {
+  getPrefs,
+  subscribe,
+  updatePrefs,
+  setActive,
+  resetTheme,
+  getSyncState,
+  onLogout,
+} from "../utils/userTheme"
+import { DEFAULT_LIGHT, DEFAULT_DARK, derive } from "../utils/customThemeCore"
+import MyColorsPanel from "../components/settings/MyColorsPanel"
 
 const API = "http://localhost:8000/api/v1"
 const SUPABASE_URL = "https://aktgfkuazuvmjkmxojbu.supabase.co"
@@ -118,7 +127,7 @@ function SectionCard({ eyebrow, title, description, children }) {
           style={{
             fontFamily: "var(--font-display)",
             fontSize: "1.25rem",
-            color: "var(--color-wine-deep)",
+            color: "var(--heading-color)",
             marginBottom: description ? "0.5rem" : 0,
           }}
         >
@@ -323,149 +332,259 @@ function ProfileSection({ showToast }) {
 
 
 
+const SYNC_LABELS = {
+  saved: "Saved to your account",
+  saving: "Saving...",
+  offline: "Offline, saved on this device",
+}
+
 function AppearanceSection() {
-  const [settings, setSettings] = useState(loadAppearance())
+  const [prefs, setPrefs] = useState(getPrefs)
+  const [syncState, setSyncState] = useState(getSyncState)
+  const [editingSlot, setEditingSlot] = useState(() => getPrefs().active)
+  const [nameDrafts, setNameDrafts] = useState({})
+  const [isNarrow, setIsNarrow] = useState(() => window.innerWidth < 700)
 
   useEffect(() => {
-    localStorage.setItem("ow_appearance", JSON.stringify(settings))
-    applyAppearance(settings)
-  }, [settings])
+    const unsub = subscribe((nextPrefs) => {
+      setPrefs(nextPrefs)
+      setSyncState(getSyncState())
+    })
+    return unsub
+  }, [])
 
-  const textPx = { small: "15px", medium: "16px", large: "17.5px" }[settings.textSize] || "16px"
-  const THEME_OPTIONS = [
-    { id: "light", label: "Light", Icon: Sun },
-    { id: "dark", label: "Dark", Icon: Moon },
-    { id: "system", label: "System", Icon: Monitor },
-  ]
-  const activeIndex = THEME_OPTIONS.findIndex((o) => o.id === settings.theme)
-  const isDark =
-    settings.theme === "system"
-      ? window.matchMedia("(prefers-color-scheme: dark)").matches
-      : settings.theme === "dark"
-  const previewText = isDark ? "#F3DDE6" : "var(--color-wine-deep)"
-  const previewMuted = isDark ? "rgba(243, 221, 230, 0.6)" : "rgb(var(--wine-rgb) / 0.5)"
-  const ACCENT_DEEP = { rose: "#D66588", lavender: "#7B6FC4", champagne: "#A07C40" }
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 699px)")
+    const onChange = () => setIsNarrow(mq.matches)
+    mq.addEventListener("change", onChange)
+    onChange()
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  const editingSlotData = prefs.slots[editingSlot] || prefs.slots.light
 
   return (
     <>
-      <SectionCard eyebrow="Appearance" title="Look & feel" description="Your choices are saved locally on your device and applied instantly.">
-        <Field label="Theme">
-          <div
+      <SectionCard
+        eyebrow="Appearance"
+        title="Your themes"
+        description="Your themes are saved to your account. Manahil has her own."
+      >
+        <div style={{ marginBottom: "1rem" }}>
+          <span
             style={{
-              position: "relative",
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: "1.2rem",
-              border: `1px solid rgb(var(--rose-rgb) / 0.35)`,
+              display: "inline-block",
+              padding: "0.25rem 0.65rem",
+              borderRadius: "999px",
+              fontSize: "0.75rem",
+              fontFamily: "var(--font-sans)",
+              fontWeight: 600,
               background: "var(--color-blush-light)",
-              padding: "4px",
+              border: "1px solid var(--color-blush-mid)",
+              color: "var(--color-wine-deep)",
             }}
           >
-            <motion.div
-              layoutId="theme-thumb"
-              layout
-              layoutTransition={{ type: "spring", stiffness: 380, damping: 32 }}
-              style={{
-                position: "absolute",
-                left: `${activeIndex * (100 / 3)}%`,
-                top: "50%",
-                translate: "0 -50%",
-                width: "33.33%",
-                height: "calc(100% - 8px)",
-                borderRadius: "0.9rem",
-                background: ROSE_GRADIENT,
-                zIndex: 0,
-              }}
-            />
-            {THEME_OPTIONS.map((option) => {
-              const Icon = option.Icon
-              const active = settings.theme === option.id
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect()
-                    const next = { ...settings, theme: option.id }
-                    setSettings(next)
-                    applyAppearance(next, {
-                      x: rect.left + rect.width / 2,
-                      y: rect.top + rect.height / 2,
+            {SYNC_LABELS[syncState] || SYNC_LABELS.saved}
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: isNarrow ? "1fr" : "1fr 1fr",
+            gap: "1rem",
+            marginBottom: "1.4rem",
+          }}
+        >
+          {["light", "dark"].map((slot) => {
+            const slotData = prefs.slots[slot]
+            const isActive = prefs.active === slot
+            const isEditing = editingSlot === slot
+            const slotVars = derive(slotData.colors).variables
+            const draftName = nameDrafts[slot] !== undefined ? nameDrafts[slot] : slotData.name
+
+            return (
+              <div
+                key={slot}
+                style={{
+                  padding: "1rem",
+                  borderRadius: "1rem",
+                  background: "var(--color-surface)",
+                  border: isEditing
+                    ? "2px solid var(--color-rose)"
+                    : "1px solid var(--color-blush-mid)",
+                  boxShadow: isEditing ? "0 0 0 3px rgb(var(--rose-rgb) / 0.2)" : "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.75rem",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+                  <span
+                    style={{
+                      fontSize: "0.72rem",
+                      fontFamily: "var(--font-sans)",
+                      fontWeight: 700,
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))",
+                    }}
+                  >
+                    {slot === "light" ? "My Light theme" : "My Dark theme"}
+                  </span>
+                  {isActive && (
+                    <span
+                      style={{
+                        padding: "0.18rem 0.55rem",
+                        borderRadius: "999px",
+                        fontSize: "0.7rem",
+                        fontFamily: "var(--font-sans)",
+                        fontWeight: 700,
+                        background: ROSE_GRADIENT,
+                        color: "var(--btn-text)",
+                      }}
+                    >
+                      Active now
+                    </span>
+                  )}
+                </div>
+
+                <input
+                  type="text"
+                  value={draftName}
+                  maxLength={40}
+                  aria-label={`${slot} theme name`}
+                  onChange={(e) => {
+                    const val = e.target.value.slice(0, 40)
+                    setNameDrafts((prev) => ({ ...prev, [slot]: val }))
+                    if (val.trim()) {
+                      updatePrefs((p) => {
+                        p.slots[slot].name = val.trim()
+                        return p
+                      })
+                    }
+                  }}
+                  onBlur={() => {
+                    setNameDrafts((prev) => {
+                      const copy = { ...prev }
+                      delete copy[slot]
+                      return copy
                     })
                   }}
                   style={{
-                    position: "relative",
-                    zIndex: 1,
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.5rem",
-                    padding: "0.55rem 0.8rem",
-                    borderRadius: "0.9rem",
-                    border: "none",
-                    background: "transparent",
-                    color: active ? "#ffffff" : "rgb(var(--wine-rgb) / 0.65)",
+                    width: "100%",
+                    padding: "0.42rem 0.65rem",
+                    borderRadius: "0.7rem",
+                    border: "1px solid var(--color-blush-mid)",
+                    background: "var(--color-blush-light)",
+                    color: "var(--color-wine-deep)",
                     fontFamily: "var(--font-sans)",
-                    fontSize: "0.85rem",
+                    fontSize: "0.88rem",
                     fontWeight: 600,
-                    cursor: "pointer",
-                  }}
-                >
-                  <motion.span
-                    animate={{ scale: active ? 1.15 : 1, rotate: active ? 8 : 0 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  >
-                    <Icon
-                      size={16}
-                      style={{
-                        color: active ? "#ffffff" : "rgb(var(--wine-rgb) / 0.65)",
-                        verticalAlign: "middle",
-                      }}
-                    />
-                  </motion.span>
-                  <span style={{ whiteSpace: "nowrap" }}>{option.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </Field>
-        <Field label="Accent color">
-          <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-            {[
-              { id: "rose", color: "var(--color-rose-soft)" },
-              { id: "lavender", color: "#9B91D2" },
-              { id: "champagne", color: "#C09A5C" },
-            ].map((sw) => {
-              const sel = settings.accent === sw.id
-              return (
-                <button
-                  key={sw.id}
-                  type="button"
-                  onClick={() => setSettings({ ...settings, accent: sw.id })}
-                  style={{
-                    width: "36px",
-                    height: "36px",
-                    borderRadius: "50%",
-                    background: sw.color,
-                    border: sel ? "3px solid #ffffff" : "none",
-                    boxShadow: sel ? `0 0 0 4px ${sw.color}` : "0 2px 8px rgba(0, 0, 0, 0.08)",
-                    cursor: "pointer",
+                    outline: "none",
+                    boxSizing: "border-box",
                   }}
                 />
-              )
-            })}
-          </div>
-        </Field>
+
+                {/* Mini preview using this slot's own colors */}
+                <div
+                  style={{
+                    ...slotVars,
+                    padding: "0.75rem",
+                    borderRadius: "0.8rem",
+                    background: "var(--color-ivory)",
+                    border: "1px solid var(--color-blush)",
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: "0.65rem 0.75rem",
+                      borderRadius: "0.65rem",
+                      background: "var(--color-surface)",
+                      border: "1px solid var(--color-blush-mid)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontSize: "0.95rem",
+                        color: "var(--heading-color)",
+                        marginBottom: "0.2rem",
+                      }}
+                    >
+                      Sample heading
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-sans)",
+                        fontSize: "0.78rem",
+                        color: "var(--color-wine-deep)",
+                        marginBottom: "0.55rem",
+                      }}
+                    >
+                      Preview text in this theme.
+                    </div>
+                    <span
+                      style={{
+                        display: "inline-block",
+                        padding: "0.28rem 0.65rem",
+                        borderRadius: "0.6rem",
+                        background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
+                        color: "var(--btn-text)",
+                        fontFamily: "var(--font-sans)",
+                        fontSize: "0.72rem",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Button
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  {!isActive && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect()
+                        setActive(slot, {
+                          x: e.clientX || rect.left + rect.width / 2,
+                          y: e.clientY || rect.top + rect.height / 2,
+                        })
+                      }}
+                      className="btn-primary"
+                      style={{ padding: "0.42rem 0.85rem", fontSize: "0.78rem" }}
+                    >
+                      Use this theme
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setEditingSlot(slot)}
+                    className="btn-ghost"
+                    style={{
+                      padding: "0.42rem 0.85rem",
+                      fontSize: "0.78rem",
+                      border: isEditing ? "1.5px solid var(--color-rose)" : "1px solid var(--color-blush-mid)",
+                    }}
+                  >
+                    {isEditing ? "Editing" : "Edit colors"}
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
         <Field label="Text size">
           <div style={{ display: "flex", gap: "0.5rem" }}>
             {["small", "medium", "large"].map((size) => {
-              const sel = settings.textSize === size
+              const sel = prefs.textSize === size
               return (
                 <button
                   key={size}
                   type="button"
-                  onClick={() => setSettings({ ...settings, textSize: size })}
+                  onClick={() => updatePrefs((p) => ({ ...p, textSize: size }))}
                   style={{
                     padding: "0.5rem 0.95rem",
                     borderRadius: "1rem",
@@ -487,53 +606,50 @@ function AppearanceSection() {
         <Field label="Reduce motion">
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <Toggle
-              checked={settings.reduceMotion}
-              onChange={(next) => setSettings({ ...settings, reduceMotion: next })}
+              checked={prefs.reduceMotion}
+              onChange={(next) => updatePrefs((p) => ({ ...p, reduceMotion: next }))}
             />
             <span style={{ fontSize: "0.9rem", color: "var(--color-wine-deep)", fontFamily: "var(--font-sans)" }}>Reduce motion</span>
           </div>
         </Field>
       </SectionCard>
-      <SectionCard eyebrow="Live preview" title="Preview" description="See how your heading and buttons look with the chosen look.">
-        <div
-          style={{
-            padding: "1rem",
-            borderRadius: "0.9rem",
-            background: isDark ? "var(--color-surface)" : "var(--color-surface)",
-            color: previewText,
-          }}
-        >
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: textPx, margin: "0 0 0.4rem", color: previewText }}>
-            Sample heading
-          </h3>
-          <p style={{ margin: "0 0 0.9rem", fontSize: "0.85rem", color: previewMuted }}>
-            This is how your choices look across the app.
-          </p>
-          <button
-            type="button"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              background: `linear-gradient(135deg, ${[
-                { id: "rose", color: "var(--color-rose-soft)" },
-                { id: "lavender", color: "#9B91D2" },
-                { id: "champagne", color: "#C09A5C" },
-              ].find((s) => s.id === settings.accent).color} 0%, ${ACCENT_DEEP[settings.accent]} 100%)`,
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "1rem",
-              padding: "0.625rem 1.25rem",
-              fontFamily: "var(--font-sans)",
-              fontSize: "0.875rem",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Sample button
-          </button>
-        </div>
-      </SectionCard>
+
+      <MyColorsPanel
+        key={editingSlot}
+        slotName={editingSlotData.name}
+        colors={editingSlotData.colors}
+        presets={prefs.presets}
+        onColorsChange={(nextColors) =>
+          updatePrefs((p) => {
+            p.slots[editingSlot].colors = nextColors
+            return p
+          })
+        }
+        onPresetsChange={(nextPresets) =>
+          updatePrefs((p) => {
+            p.presets = nextPresets
+            return p
+          })
+        }
+        onApplyPresetToSlot={(targetSlot, presetColors) =>
+          updatePrefs((p) => {
+            p.slots[targetSlot].colors = { ...presetColors }
+            return p
+          })
+        }
+        onResetSlot={() => {
+          if (!window.confirm(`Reset "${editingSlotData.name}" back to its default colors?`)) return
+          const def = editingSlot === "dark" ? DEFAULT_DARK : DEFAULT_LIGHT
+          updatePrefs((p) => {
+            p.slots[editingSlot].colors = { ...def }
+            return p
+          })
+        }}
+        onResetBoth={() => {
+          if (!window.confirm("Reset both your Light and Dark themes back to defaults?")) return
+          resetTheme()
+        }}
+      />
     </>
   )
 }
@@ -585,6 +701,7 @@ function SecuritySection({ showToast }) {
   }
 
   async function signOut(scope) {
+    onLogout()
     try {
       await fetch(`${SUPABASE_URL}/auth/v1/logout${scope === "global" ? "?scope=global" : ""}`, {
         method: "POST",
@@ -754,9 +871,9 @@ function AISection({ showToast }) {
   }, [])
 
   const aiEnabled = Boolean(permissions?.ai_enabled)
-  const featureCount = permissions
-    ? Object.keys(permissions).filter((k) => k.startsWith("feature_") && permissions[k] === true).length
-    : 0
+  const featureKeys = permissions ? Object.keys(permissions).filter((k) => k.startsWith("feature_")) : []
+  const featureCount = featureKeys.filter((k) => permissions[k] === true).length
+  const featureTotal = featureKeys.length
 
   async function toggleAI() {
     const next = !aiEnabled
@@ -787,11 +904,11 @@ function AISection({ showToast }) {
     <SectionCard eyebrow="AI & Privacy" title="AI controls">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
         <div>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--color-wine-deep)", margin: 0 }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", color: "var(--heading-color)", margin: 0 }}>
             AI is {aiEnabled ? "ON" : "OFF"}
           </p>
           <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.25rem" }}>
-            {featureCount} of 15 features enabled
+            {featureCount} of {featureTotal} features enabled
           </p>
         </div>
         <Toggle checked={aiEnabled} onChange={toggleAI} />
@@ -908,10 +1025,8 @@ function DataSection({ showToast }) {
   }
 
   function handleClearCache() {
-    if (!window.confirm("Clear local cache? This removes cached Know Me emojis and your saved appearance. Your login session will not be affected.")) return
+    if (!window.confirm("Clear local cache? This removes cached Know Me emojis. Your themes and login session will not be affected.")) return
     localStorage.removeItem("knowme_emojis")
-    localStorage.removeItem("ow_appearance")
-    applyAppearance(loadAppearance())
     showToast("Local cache cleared.")
   }
 
@@ -926,7 +1041,7 @@ function DataSection({ showToast }) {
           Only includes what your account can see. Locked or scheduled items stay locked. Media files are exported as links, not downloaded.
         </p>
       </SectionCard>
-      <SectionCard eyebrow="Cache" title="Clear local cache" description="Removes cached Know Me emojis and appearance settings. Your login session is kept.">
+      <SectionCard eyebrow="Cache" title="Clear local cache" description="Removes cached Know Me emojis. Your themes and login session are kept.">
         <button type="button" className="btn-ghost" onClick={handleClearCache} style={{ padding: "0.5rem 1.1rem" }}>
           Clear local cache
         </button>
@@ -983,7 +1098,7 @@ export default function Settings() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "1.5rem 2.5rem",
-          borderBottom: "1px solid rgba(255, 212, 224, 0.4)",
+          borderBottom: "1px solid var(--color-blush-mid)",
         }}
       >
         <div>
@@ -999,7 +1114,7 @@ export default function Settings() {
           >
             {greeting}
           </p>
-          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", margin: 0 }}>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", margin: 0 }}>
             Settings
           </h2>
           <p style={{ fontSize: "0.9rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)", marginTop: "0.2rem" }}>
@@ -1007,7 +1122,7 @@ export default function Settings() {
           </p>
         </div>
         <div style={{ textAlign: "right" }}>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)", margin: 0 }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)", margin: 0 }}>
             Our World
           </p>
           <div

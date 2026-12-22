@@ -33,6 +33,7 @@ class PermissionUpdate(BaseModel):
     feature_love_language: Optional[bool] = None
     feature_conversation_starters: Optional[bool] = None
     feature_daily_needs: Optional[bool] = None
+    feature_daily_questions: Optional[bool] = None
     feature_gift_planner: Optional[bool] = None
     feature_date_planner: Optional[bool] = None
     feature_memory_search: Optional[bool] = None
@@ -105,6 +106,8 @@ def generate(data: GenerateRequest, current_user=Depends(get_current_user_with_r
     elif feature == "year_review":
         from datetime import datetime
         return svc.generate_year_review(rid, uid, data.year or datetime.now().year)
+    elif feature == "daily_question_insights":
+        return svc.analyze_daily_answers(rid, uid)
     else:
         return APIResponse(success=False, message=f"Unknown feature: {feature}")
 

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Context Builder — gathers permitted relationship data for AI features.
 AI never gets unrestricted DB access — only what this builder provides.
 """
@@ -355,3 +355,88 @@ def get_this_time_last_year_context(relationship_id: str) -> str:
         return f"Around this time in {last_year}:\n" + "\n".join(lines)
     except Exception:
         return ""
+
+def get_daily_answers_context(relationship_id: str, limit: int = 30) -> str:
+    """Newest revealed daily question/answer sets.
+
+    Only include a question when BOTH partners have answered it.
+    Unrevealed single answers are never included. Returns "" if none.
+    Format:
+        Q (2026-12-01): <question>
+        - Abrar: <answer>
+        - Manahil: <answer>
+    """
+    try:
+        members = (
+            supabase_admin.table("relationship_members")
+            .select("user_id")
+            .eq("relationship_id", relationship_id)
+            .execute()
+        )
+        member_ids = [m["user_id"] for m in (members.data or [])]
+        if len(member_ids) < 2:
+            return ""
+
+        assignments = (
+            supabase_admin.table("daily_question_assignments")
+            .select("id, question_id, question_date")
+            .eq("relationship_id", relationship_id)
+            .order("question_date", desc=True)
+            .limit(limit)
+            .execute()
+        )
+        if not assignments.data:
+            return ""
+
+        question_ids = [a["question_id"] for a in assignments.data]
+        questions = (
+            supabase_admin.table("daily_question_bank")
+            .select("id, question")
+            .in_("id", question_ids)
+            .execute()
+        )
+        q_map = {q["id"]: q["question"] for q in (questions.data or [])}
+
+        assignment_ids = [a["id"] for a in assignments.data]
+        answers = (
+            supabase_admin.table("daily_question_answers")
+            .select("assignment_id, user_id, answer, selected_option")
+            .in_("assignment_id", assignment_ids)
+            .execute()
+        )
+        ans_by_assignment = {}
+        for a in (answers.data or []):
+            ans_by_assignment.setdefault(a["assignment_id"], []).append(a)
+
+        profiles = (
+            supabase_admin.table("profiles")
+            .select("id, display_name")
+            .in_("id", member_ids)
+            .execute()
+        )
+        names = {p["id"]: p.get("display_name") or p["id"] for p in (profiles.data or [])}
+
+        lines = []
+        for a in assignments.data:
+            rows = ans_by_assignment.get(a["id"], [])
+            by_user = {r["user_id"]: r for r in rows}
+            if len(by_user) < 2:
+                continue
+            q_text = q_map.get(a["question_id"], "")
+            lines.append(f"Q ({a['question_date']}): {q_text}")
+            for uid in member_ids:
+                if uid in by_user:
+                    r = by_user[uid]
+                    opt = r.get("selected_option")
+                    txt = (r.get("answer") or "").strip()
+                    if opt:
+                        formatted = f'chose "{opt}" (note: {txt})' if txt else f'chose "{opt}"'
+                    else:
+                        formatted = txt
+                    lines.append(f"- {names.get(uid, uid)}: {formatted}")
+            lines.append("")
+
+        return chr(10).join(lines).strip()
+    except Exception:
+        return ""
+

@@ -120,7 +120,7 @@ function TreatsHeader({ userName = getCurrentUserName() }) {
           {greeting}
         </p>
         <h2 style={{
-          fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)",
+          fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)",
         }}>
           Treats &amp; Gifts <span style={{ color: "var(--color-rose)" }}>🎁</span>
         </h2>
@@ -128,7 +128,7 @@ function TreatsHeader({ userName = getCurrentUserName() }) {
 
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <div style={{ textAlign: "right" }}>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>
             Our World <span style={{ color: "var(--color-rose)" }}>♡</span>
           </p>
         </div>
@@ -136,7 +136,7 @@ function TreatsHeader({ userName = getCurrentUserName() }) {
           width: "2.75rem", height: "2.75rem", borderRadius: "0.9rem",
           background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           display: "flex", alignItems: "center", justifyContent: "center",
-          color: "white", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
+          color: "var(--btn-text)", fontWeight: 600, fontSize: "1rem", boxShadow: "var(--shadow-soft)",
         }}>
           {userName[0]?.toUpperCase()}
         </div>
@@ -544,7 +544,7 @@ function SurpriseSection({ items, currentUserId, handleSurprise, surpriseLoading
         <h3 style={{
           fontFamily: "var(--font-display)",
           fontSize: "1.5rem",
-          color: "var(--color-wine-deep)",
+          color: "var(--heading-color)",
           marginBottom: "0.5rem"
         }}>
           Surprise {currentUserId === CURRENT_USER_ID ? PARTNER_NAME : MY_NAME}!
@@ -607,7 +607,7 @@ function TreatCalendar({ items }) {
                 🍦
               </div>
               <div style={{ flex: 1 }}>
-                <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+                <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>
                   {treat.title}
                 </p>
                 <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
@@ -649,7 +649,7 @@ function StatsGrid({ stats }) {
       {statCards.map((s, i) => (
         <div key={i} className="glass-card" style={{ padding: "1.5rem", textAlign: "center" }}>
           <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>{s.emoji}</div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.5rem", color: "var(--color-wine-deep)", fontWeight: 600 }}>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.5rem", color: "var(--heading-color)", fontWeight: 600 }}>
             {s.value}
           </div>
           <div style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginTop: "0.25rem" }}>
@@ -1240,7 +1240,7 @@ export default function Treats() {
             {activeTab === "stats" && (
               <div style={{ padding: "0 2rem 3rem" }}>
                 <p className="section-eyebrow" style={{ marginBottom: "0.5rem" }}>OVERVIEW</p>
-                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>
+                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>
                   Treat Statistics
                 </h2>
                 <StatsGrid stats={stats} />

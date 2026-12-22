@@ -12,18 +12,19 @@
   outline: none;
   font-family: var(--font-sans);
   font-size: 0.875rem;
-  background: #fff; /* ensure white background */
+  background: var(--color-blush-light);
+  color: var(--color-wine-deep);
   transition: border-color 0.2s ease;
 }
 
 .inputBase:focus {
-  border-color: var(--color-pink-300);
+  border-color: var(--color-rose);
 }
 
 .labelBase {
   display: block;
   font-size: 0.8rem;
-  color: rgba(113,57,77,0.6);
+  color: rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)));
   margin-bottom: 0.4rem;
   font-family: var(--font-sans);
 }

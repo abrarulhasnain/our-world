@@ -268,7 +268,7 @@ const MoodTab = ({
           </button>
         )}
 
-        {error && <p style={{ marginTop: "0.5rem", color: "#e53e3e", fontSize: "0.85rem" }}>{error}</p>}
+        {error && <p style={{ marginTop: "0.5rem", color: "var(--color-rose-deep)", fontSize: "0.85rem" }}>{error}</p>}
       </div>
 
       <section>
@@ -381,12 +381,12 @@ const TalkTab = ({
       <section className="mb-8">
         <div className="glass-card" style={{ padding: "2rem", marginBottom: "2rem" }}>
           <p className="section-eyebrow" style={{ marginBottom: "0.5rem" }}>NEW REQUEST</p>
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem" }}>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem" }}>
             Start a Conversation
           </h3>
           <form onSubmit={createTalk} className="space-y-4">
             <div>
-              <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem", marginTop: "0.25rem" }}>Topic <span className="text-red-400">*</span></label>
+              <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem", marginTop: "0.25rem" }}>Topic <span style={{ color: "var(--color-rose-deep)" }}>*</span></label>
               <input
                 value={form.topic}
                 onChange={(e) => setForm({ ...form, topic: e.target.value })}
@@ -477,9 +477,9 @@ const TalkTab = ({
                 style={{ padding: "2rem", marginBottom: "1.5rem" }}
               >
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-primary-600">{req.topic}</p>
-                  <p className="text-sm text-gray-400">{req.description || "No description"}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="font-medium" style={{ color: "var(--color-wine-deep)" }}>{req.topic}</p>
+                  <p className="text-sm" style={{ color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))" }}>{req.description || "No description"}</p>
+                  <p className="text-xs" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                     {req.status || "pending"}
                   </p>
                 </div>
@@ -488,16 +488,16 @@ const TalkTab = ({
                     <>
                       <button
                         onClick={() => acknowledge(req.id)}
-                        className="px-3 py-1 rounded bg-pink-100 text-pink-600 text-sm btn-ghost"
-                        style={{ marginTop: "0.5rem" }}
+                        className="btn-ghost"
+                        style={{ marginTop: "0.5rem", padding: "0.35rem 0.85rem", borderRadius: "0.75rem", border: "1px solid var(--color-rose)", color: "var(--color-rose)", background: "transparent", fontSize: "0.8rem", fontFamily: "var(--font-sans)", cursor: "pointer" }}
                         disabled={submitting}
                       >
                         Acknowledge
                       </button>
                       <button
                         onClick={() => resolve(req.id)}
-                        className="px-3 py-1 rounded bg-pink-100 text-pink-600 text-sm btn-ghost"
-                        style={{ marginTop: "0.5rem" }}
+                        className="btn-ghost"
+                        style={{ marginTop: "0.5rem", padding: "0.35rem 0.85rem", borderRadius: "0.75rem", border: "1px solid var(--color-rose)", color: "var(--color-rose)", background: "transparent", fontSize: "0.8rem", fontFamily: "var(--font-sans)", cursor: "pointer" }}
                         disabled={submitting}
                       >
                         Mark Discussed
@@ -584,7 +584,7 @@ function CheckinTab({ checkins, setCheckins }) {
       <section className="mb-8">
         <p className="section-eyebrow text-gray-500 text-sm" style={{ marginBottom: "0.75rem", marginTop: "0" }}>Daily Check-in</p>
         <div className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem" }}>
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>How was your day?</h3>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>How was your day?</h3>
           <form onSubmit={handleSubmitCheckin} className="space-y-4">
             <div>
               <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem", marginTop: "0.25rem" }}>Check-in Date</label>
@@ -610,7 +610,7 @@ function CheckinTab({ checkins, setCheckins }) {
             </div>
             <div>
               <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem", marginTop: "0.25rem" }}>
-                What went well today? <span className="text-red-400">*</span>
+                What went well today? <span style={{ color: "var(--color-rose-deep)" }}>*</span>
               </label>
               <textarea
                 value={form.what_went_well}
@@ -635,7 +635,7 @@ function CheckinTab({ checkins, setCheckins }) {
             </div>
             <div>
               <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem", marginTop: "0.25rem" }}>
-                What made you happy? <span className="text-red-400">*</span>
+                What made you happy? <span style={{ color: "var(--color-rose-deep)" }}>*</span>
               </label>
               <textarea
                 value={form.what_made_happy}
@@ -750,32 +750,32 @@ function CheckinTab({ checkins, setCheckins }) {
                 style={{ padding: "2rem", marginBottom: "1.5rem" }}
               >
                 <div className="flex justify-between items-start">
-                  <span className="text-xs font-semibold text-primary-600">
+                  <span className="text-xs font-semibold" style={{ color: "var(--color-rose)" }}>
                     {formatDate(entry.checkin_date || entry.created_at)}
                   </span>
                 </div>
                 {entry.what_went_well && (
-                  <p className="text-sm text-gray-700">
-                    <span className="font-medium text-gray-500">Went well:</span> {entry.what_went_well}
+                  <p className="text-sm" style={{ color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))" }}>
+                    <span className="font-medium" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Went well:</span> {entry.what_went_well}
                   </p>
                 )}
                 {entry.what_made_happy && (
-                  <p className="text-sm text-gray-700">
-                    <span className="font-medium text-gray-500">Made you happy:</span> {entry.what_made_happy}
+                  <p className="text-sm" style={{ color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))" }}>
+                    <span className="font-medium" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Made you happy:</span> {entry.what_made_happy}
                   </p>
                 )}
                 {entry.what_bothered && (
-                  <p className="text-sm text-gray-700">
-                    <span className="font-medium text-gray-500">Bothered:</span> {entry.what_bothered}
+                  <p className="text-sm" style={{ color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))" }}>
+                    <span className="font-medium" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Bothered:</span> {entry.what_bothered}
                   </p>
                 )}
                 {entry.improvement && (
-                  <p className="text-sm text-gray-700">
-                    <span className="font-medium text-gray-500">Improvement:</span> {entry.improvement}
+                  <p className="text-sm" style={{ color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))" }}>
+                    <span className="font-medium" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>Improvement:</span> {entry.improvement}
                   </p>
                 )}
                 {entry.additional_note && (
-                  <p className="text-sm text-gray-500 italic">
+                  <p className="text-sm text-sm italic" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
                     Note: {entry.additional_note}
                   </p>
                 )}
@@ -819,7 +819,7 @@ function AppreciationTab({ currentUserId }) {
     <div>
       <div className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, var(--color-surface), var(--color-blush-light))", marginBottom: "1.5rem" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>SEND</p>
-        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>Tell them something beautiful</h3>
+        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>Tell them something beautiful</h3>
         <input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Title (e.g. Thank you for...)"
           style={{
             width: "100%",
@@ -872,7 +872,7 @@ function AppreciationTab({ currentUserId }) {
             const locked = a.unlock_at && new Date() < new Date(a.unlock_at)
             return (
               <div key={a.id} className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem", filter: locked ? "blur(4px)" : "none" }}>
-                <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--color-wine-deep)", marginBottom: "0.5rem" }}>{a.title}</p>
+                <p style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", color: "var(--heading-color)", marginBottom: "0.5rem" }}>{a.title}</p>
                 <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", color: "rgb(var(--wine-rgb) / max(0.7, var(--min-alpha)))", fontSize: "0.95rem" }}>"{a.message}"</p>
                 <p style={{ fontSize: "0.7rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", marginTop: "0.75rem" }}>{new Date(a.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric" })}</p>
               </div>
@@ -963,8 +963,8 @@ function MisunderstandingTab() {
       {items.map(item => (
         <div key={item.id} className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.75rem" }}>
-            <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)" }}>{item.title}</p>
-            <span style={{ fontSize: "0.7rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: item.status === "resolved" ? "#e8f5e9" : "var(--color-blush-light)", color: item.status === "resolved" ? "#2e7d32" : "var(--color-rose)" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)" }}>{item.title}</p>
+            <span style={{ fontSize: "0.7rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: item.status === "resolved" ? "var(--badge-success-bg)" : "var(--color-blush-light)", color: item.status === "resolved" ? "var(--badge-success-text)" : "var(--color-rose)" }}>
               {item.status}
             </span>
           </div>
@@ -1062,7 +1062,7 @@ function BotheredTab({ currentUserId }) {
     <div>
       <div className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>PRIVATE</p>
-        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>Something bothered me</h3>
+        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>Something bothered me</h3>
         <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", marginBottom: "1rem" }}>This is saved privately. Share only when ready.</p>
         {[
           { key: "title", placeholder: "What happened? (title)", required: true },
@@ -1091,8 +1091,8 @@ function BotheredTab({ currentUserId }) {
       {issues.filter(i => i.created_by === currentUserId).map(issue => (
         <div key={issue.id} className="glass-card" style={{ padding: "2rem", marginBottom: "1.5rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>{issue.title}</p>
-            <span style={{ fontSize: "0.7rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: issue.status === "resolved" ? "#e8f5e9" : "var(--color-blush-light)", color: issue.status === "resolved" ? "#2e7d32" : "var(--color-rose)" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>{issue.title}</p>
+            <span style={{ fontSize: "0.7rem", padding: "0.2rem 0.6rem", borderRadius: "1rem", background: issue.status === "resolved" ? "var(--badge-success-bg)" : "var(--color-blush-light)", color: issue.status === "resolved" ? "var(--badge-success-text)" : "var(--color-rose)" }}>
               {issue.status}
             </span>
           </div>
@@ -1148,7 +1148,7 @@ function ApologyTab({ currentUserId }) {
     <div>
       <div className="glass-card" style={{ padding: "2rem", background: "linear-gradient(135deg, var(--color-surface), var(--color-ivory))", marginBottom: "1.5rem" }}>
         <p className="section-eyebrow" style={{ marginBottom: "0.75rem", marginTop: "0" }}>APOLOGY BUILDER</p>
-        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--color-wine-deep)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>I want to make this right</h3>
+        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", color: "var(--heading-color)", marginBottom: "1.5rem", marginTop: "0.5rem" }}>I want to make this right</h3>
         {FIELDS.map(f => (
           <div key={f.key} style={{ marginBottom: "1rem" }}>
             <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-wine)", marginBottom: "0.5rem", marginTop: "0.25rem" }}>{f.label}</label>
@@ -1375,7 +1375,7 @@ export default function RelationshipCare() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "1.5rem 2.5rem",
-          borderBottom: "1px solid rgba(255,212,224,0.4)",
+          borderBottom: "1px solid var(--color-blush-mid)",
         }}
       >
         <div>
@@ -1392,7 +1392,7 @@ export default function RelationshipCare() {
           <h2 style={{
             fontFamily: "var(--font-display)",
             fontSize: "1.5rem",
-            color: "var(--color-wine-deep)",
+            color: "var(--heading-color)",
           }}>
             Relationship Care <span style={{ color: "var(--color-rose)" }}>♡</span>
           </h2>
@@ -1400,7 +1400,7 @@ export default function RelationshipCare() {
 
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           <div style={{ textAlign: "right" }}>
-            <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--color-wine-deep)" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", color: "var(--heading-color)" }}>
               Our World <span style={{ color: "var(--color-rose)" }}>♡</span>
             </p>
             <p style={{ fontSize: "0.7rem", fontFamily: "var(--font-sans)", color: "rgb(var(--wine-rgb) / max(0.45, var(--min-alpha)))", marginTop: "0.25rem" }}>
@@ -1415,7 +1415,7 @@ export default function RelationshipCare() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "white",
+            color: "var(--btn-text)",
             fontWeight: 600,
             fontSize: "1rem",
             boxShadow: "var(--shadow-soft)",
@@ -1430,7 +1430,7 @@ export default function RelationshipCare() {
         gap: "0.5rem",
         padding: "1.25rem 2rem",
         overflowX: "auto",
-        borderBottom: "1px solid rgba(255,212,224,0.3)",
+        borderBottom: "1px solid var(--color-blush-mid)",
         flexWrap: "nowrap",
       }}>
         {TABS.map(tab => (
@@ -1459,7 +1459,7 @@ export default function RelationshipCare() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center p-12 text-sm text-gray-400">
+        <div className="flex items-center justify-center p-12 text-sm" style={{ color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))" }}>
           Loading Relationship Care...
         </div>
       ) : (

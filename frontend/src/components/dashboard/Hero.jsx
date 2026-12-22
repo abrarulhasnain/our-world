@@ -9,7 +9,7 @@ export default function Hero({ daysTogther = 365, userName = "Abrar" }) {
       transition={{ duration: 0.6, ease: "easeOut" }}
       className="glass-card relative overflow-hidden"
       style={{
-        background: "radial-gradient(circle at 50% 0%, rgba(255,232,239,0.95), rgba(255,248,250,0.4) 70%, transparent)",
+        background: "radial-gradient(circle at 50% 0%, rgb(var(--rose-soft-rgb) / 0.15), rgb(var(--surface-rgb) / 0.4) 70%, transparent)",
         padding: "3rem 2rem",
         textAlign: "center",
       }}
@@ -48,7 +48,7 @@ export default function Hero({ daysTogther = 365, userName = "Abrar" }) {
       <div style={{ marginBottom: "1.75rem" }}>
         <span style={{
           fontFamily: "var(--font-display)", fontSize: "4rem", fontWeight: 600,
-          color: "var(--color-wine-deep)", display: "block", lineHeight: 1,
+          color: "var(--heading-color)", display: "block", lineHeight: 1,
         }}>
           {daysTogther.toLocaleString()}
         </span>

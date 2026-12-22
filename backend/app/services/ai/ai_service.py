@@ -1,4 +1,4 @@
-"""
+﻿"""
 Main AI Service — connects context builder, prompt manager, and Groq.
 All 23 AI features are handled here.
 """
@@ -82,6 +82,13 @@ def chat_with_assistant(relationship_id: str, user_id: str,
     relationship_context = f"{basic}\n\nPersonal preferences:\n{know_me}\n\nFuture plans:\n{future}\n\nMentioned items:\n{mentioned}"
 
     # Build messages
+    # Daily question answers (only if the user has the feature enabled)
+    allowed_dq, _ = perms.is_feature_allowed(user_id, relationship_id, "daily_questions")
+    if allowed_dq:
+        dq_context = ctx.get_daily_answers_context(relationship_id)
+        if dq_context:
+            relationship_context += f"\n\nDaily question answers:\n{dq_context}"
+
     messages = prompts.assistant_prompt(relationship_context, "")
     messages = messages[:-1]  # Remove last user message
     messages += history
@@ -714,3 +721,51 @@ def delete_conversation(conversation_id: str, user_id: str) -> APIResponse:
         .eq("user_id", user_id) \
         .execute()
     return APIResponse(success=True, message="Conversation deleted")
+
+
+# ─────────────────────────────────────────
+# DAILY QUESTION INSIGHTS
+# ─────────────────────────────────────────
+
+def analyze_daily_answers(relationship_id: str, user_id: str) -> APIResponse:
+    allowed, reason = perms.is_feature_allowed(user_id, relationship_id, "daily_questions")
+    if not allowed:
+        return APIResponse(success=False, message=reason)
+
+    answers_text = ctx.get_daily_answers_context(relationship_id)
+
+    # Count how many revealed questions exist (both partners answered)
+    assignments = (
+        supabase_admin.table("daily_question_assignments")
+        .select("id")
+        .eq("relationship_id", relationship_id)
+        .execute()
+    )
+    assignment_ids = [a["id"] for a in (assignments.data or [])]
+    revealed = 0
+    if assignment_ids:
+        answers = (
+            supabase_admin.table("daily_question_answers")
+            .select("assignment_id, user_id")
+            .in_("assignment_id", assignment_ids)
+            .execute()
+        )
+        ans_by = {}
+        for r in (answers.data or []):
+            ans_by.setdefault(r["assignment_id"], set()).add(r["user_id"])
+        revealed = sum(1 for users in ans_by.values() if len(users) >= 2)
+
+    if revealed < 3:
+        return APIResponse(
+            success=False,
+            message="Answer a few more daily questions together first (at least 3).",
+        )
+
+    messages = prompts.daily_answers_prompt(answers_text)
+    response = groq.chat(messages, max_tokens=600)
+
+    _save_generated(relationship_id, user_id, "daily_question_insights",
+                    response, title="Daily Question Insights")
+    perms.track_usage(relationship_id, user_id, "daily_questions")
+    return APIResponse(success=True, data={"insights": response})
+

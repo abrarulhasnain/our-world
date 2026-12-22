@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { useSearchParams } from "react-router-dom"
 
 const API = "http://localhost:8000/api/v1"
 const token = () => localStorage.getItem("sb_access_token")
@@ -170,10 +171,10 @@ function ChatTab() {
             <>
               {messages.map((m, i) => (
                 <div key={i} style={{ display: "flex", flexDirection: "column", gap: "0.2rem", alignSelf: m.role === "user" ? "flex-end" : "flex-start" }}>
-                  <p style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.1em", color: m.role === "user" ? "var(--color-rose)" : "rgb(var(--wine-rgb) / 0.4)", fontFamily: "var(--font-sans)", margin: 0 }}>
+                  <p style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.1em", color: m.role === "user" ? "var(--accent-text)" : "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)", margin: 0 }}>
                     {m.role === "user" ? "You" : "Assistant"}
                   </p>
-                  <div style={{ maxWidth: "75%", padding: "0.75rem 1rem", borderRadius: m.role === "user" ? "1rem 1rem 0 1rem" : "1rem 1rem 1rem 0", background: m.role === "user" ? ROSE : "white", border: m.role === "user" ? "none" : "1.5px solid var(--color-blush)", color: m.role === "user" ? "white" : "rgb(var(--wine-rgb) / 0.9)", fontFamily: "var(--font-sans)", fontSize: "0.9rem", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
+                  <div style={{ maxWidth: "75%", padding: "0.75rem 1rem", borderRadius: m.role === "user" ? "1rem 1rem 0 1rem" : "1rem 1rem 1rem 0", background: m.role === "user" ? ROSE : "rgb(var(--surface-rgb))", border: m.role === "user" ? "none" : "1.5px solid var(--color-blush)", color: m.role === "user" ? "white" : "rgb(var(--wine-rgb) / 0.9)", fontFamily: "var(--font-sans)", fontSize: "0.9rem", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
                     {m.content}
                   </div>
                 </div>
@@ -188,7 +189,7 @@ function ChatTab() {
           )}
         </div>
         {/* Input row */}
-        <div style={{ padding: "1rem 1.5rem", borderTop: "1px solid rgba(255,212,224,0.4)", display: "flex", gap: "0.5rem" }}>
+        <div style={{ padding: "1rem 1.5rem", borderTop: "1px solid rgb(var(--rose-rgb) / 0.2)", display: "flex", gap: "0.5rem" }}>
           <textarea
             value={input}
             onChange={e => setInput(e.target.value)}
@@ -237,23 +238,44 @@ const TOOLS = [
   { feature: "what_we_overcame", title: "What We Overcame", desc: "Our toughest moments.", resultKey: "story", inputs: [] },
   { feature: "conflict_analysis", title: "Conflict Analysis", desc: "Patterns and growth.", resultKey: "patterns", inputs: [] },
   { feature: "love_language", title: "Love Language", desc: "How we express love.", resultKey: "insights", inputs: [] },
+  { feature: "daily_question_insights", title: "Daily question insights", desc: "What your daily answers say about each of you", resultKey: "insights", inputs: [] },
   { feature: "year_review", title: "Year Review", desc: "Our year in review.", resultKey: "review", inputs: [{ key: "year", type: "number", label: "Year" }] },
 ]
 
 
-function ToolsTab() {
-  const [selectedTool, setSelectedTool] = useState(null)
-  const [inputValues, setInputValues] = useState({})
+function ToolsTab({ initialToolFeature = null }) {
+  const [selectedTool, setSelectedTool] = useState(() =>
+    initialToolFeature ? TOOLS.find(t => t.feature === initialToolFeature) || null : null
+  )
+  const [inputValues, setInputValues] = useState(() => {
+    const tool = initialToolFeature ? TOOLS.find(t => t.feature === initialToolFeature) : null
+    if (!tool) return {}
+    const defaults = {}
+    const d = new Date()
+    for (const input of tool.inputs) {
+      if (input.key === "year") defaults[input.key] = String(d.getFullYear())
+      else if (input.key === "month") defaults[input.key] = String(d.getMonth() + 1)
+      else if (input.defaultValue !== undefined) defaults[input.key] = input.defaultValue
+    }
+    return defaults
+  })
   const [generating, setGenerating] = useState(false)
   const [generateError, setGenerateError] = useState(null)
   const [result, setResult] = useState(null)
   const [savedContent, setSavedContent] = useState([])
   const [savedLoading, setSavedLoading] = useState(false)
   const [openId, setOpenId] = useState(null)
+  const panelRef = useRef(null)
 
   const now = new Date()
   const defaultYear = String(now.getFullYear())
   const defaultMonth = String(now.getMonth() + 1)
+
+  useEffect(() => {
+    if (initialToolFeature && panelRef.current) {
+      panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }, [initialToolFeature])
 
   useEffect(() => {
     loadSavedContent()
@@ -355,14 +377,14 @@ function ToolsTab() {
             }}
             onClick={() => selectTool(tool)}
           >
-            <h4 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)", margin: 0 }}>{tool.title}</h4>
+            <h4 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)", margin: 0 }}>{tool.title}</h4>
             <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.6, var(--min-alpha)))", margin: 0 }}>{tool.desc}</p>
           </div>
         ))}
       </div>
       {selectedTool && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)", margin: 0 }}>{selectedTool.title}</h3>
+        <div ref={panelRef} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--heading-color)", margin: 0 }}>{selectedTool.title}</h3>
           <p style={{ fontSize: "0.85rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", margin: 0 }}>{selectedTool.desc}</p>
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             {selectedTool.inputs.map(input => (
@@ -414,7 +436,7 @@ function ToolsTab() {
         </div>
       )}
       <div style={{ marginTop: "2rem" }}>
-        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--color-wine-deep)", margin: "0 0 1rem" }}>Saved by AI</h3>
+        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", color: "var(--heading-color)", margin: "0 0 1rem" }}>Saved by AI</h3>
         {savedLoading ? (
           <p style={{ color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontSize: "0.85rem", fontFamily: "var(--font-sans)" }}>Loading...</p>
         ) : savedContent.length === 0 ? (
@@ -424,7 +446,7 @@ function ToolsTab() {
             {savedContent.map(item => (
               <div key={item.id || item.content_type + item.title} className="glass-card" style={{ padding: "1rem" }}>
                 <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.5, var(--min-alpha)))", fontFamily: "var(--font-sans)", margin: "0 0 0.25rem" }}>{item.content_type}</p>
-                {item.title && <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--color-wine-deep)", margin: 0 }}>{item.title}</p>}
+                {item.title && <p style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--heading-color)", margin: 0 }}>{item.title}</p>}
                 <p style={{ fontSize: "0.75rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", margin: "0.25rem 0 0.5rem" }}>{item.date || ""}</p>
                 <button onClick={() => setOpenId(openId === item.id ? null : item.id)} className="btn-ghost" style={{ padding: "0.4rem 0.9rem", fontSize: "0.75rem", fontFamily: "var(--font-sans)" }}>
                   {openId === item.id ? "Hide preview" : "Show preview"}
@@ -524,6 +546,7 @@ function PermissionsTab({ permissions, setPermissions }) {
     { key: "feature_love_language", label: "Love Language", desc: "Understand how you express love." },
     { key: "feature_conversation_starters", label: "Conversation Starters", desc: "Get ideas for what to talk about." },
     { key: "feature_daily_needs", label: "Daily Needs", desc: "Track day-to-day needs." },
+    { key: "feature_daily_questions", label: "Daily question answers", desc: "Let AI read answers you've both given" },
     { key: "feature_gift_planner", label: "Gift Planner", desc: "Plan gifts within your budget." },
     { key: "feature_date_planner", label: "Date Planner", desc: "Plan outings together." },
     { key: "feature_memory_search", label: "Memory Search", desc: "Search shared memories." },
@@ -671,7 +694,11 @@ function PermissionsTab({ permissions, setPermissions }) {
 }
 
 export default function AI() {
-  const [activeTab, setActiveTab] = useState("chat")
+  const [searchParams] = useSearchParams()
+  const toolParam = searchParams.get("tool")
+  const matchedToolFeature = toolParam && TOOLS.some(t => t.feature === toolParam) ? toolParam : null
+
+  const [activeTab, setActiveTab] = useState(() => (matchedToolFeature ? "tools" : "chat"))
   const [permissions, setPermissions] = useState(null)
   const [permissionsError, setPermissionsError] = useState(null)
 
@@ -717,10 +744,10 @@ export default function AI() {
   return (
     <div style={{ minHeight: "100vh" }}>
       {/* Header */}
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.4)" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid rgb(var(--rose-rgb) / 0.2)" }}>
         <div>
           <p className="section-eyebrow">{greeting}</p>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--color-wine-deep)", margin: 0 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.75rem", color: "var(--heading-color)", margin: 0 }}>
             Our AI {"\u2728"}
           </h1>
           <p style={{ fontSize: "0.8rem", color: "rgb(var(--wine-rgb) / max(0.4, var(--min-alpha)))", fontStyle: "italic", margin: "0.25rem 0 0" }}>
@@ -741,7 +768,7 @@ export default function AI() {
       </header>
 
       {/* Tab bar */}
-      <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid rgba(255,212,224,0.2)" }}>
+      <div style={{ display: "flex", gap: "0.5rem", padding: "1.25rem 2rem", borderBottom: "1px solid rgb(var(--rose-rgb) / 0.14)" }}>
         {TABS.map(tab => (
           <button
             key={tab.id}
@@ -789,7 +816,7 @@ export default function AI() {
       {/* Content */}
       <div style={{ padding: "2rem" }}>
         {activeTab === "chat" && <ChatTab />}
-        {activeTab === "tools" && <ToolsTab />}
+        {activeTab === "tools" && <ToolsTab initialToolFeature={matchedToolFeature} />}
         {activeTab === "insights" && <InsightsTab />}
         {activeTab === "permissions" && <PermissionsTab permissions={permissions} setPermissions={setPermissions} />}
       </div>

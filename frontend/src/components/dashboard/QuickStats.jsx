@@ -3,9 +3,9 @@ import { Heart, Image, Sparkles, Calendar } from "lucide-react"
 
 const STATS = [
   { icon: Heart,    label: "Love Score",        pill: "linear-gradient(135deg, var(--color-blush-light), var(--color-blush))", color: "var(--color-rose-soft)" },
-  { icon: Image,    label: "Memories",          pill: "linear-gradient(135deg, #F1EEFF, #E6E1FF)", color: "#9B91D2" },
-  { icon: Sparkles, label: "XP Points",         pill: "linear-gradient(135deg, #FFEFDE, #FFE2C4)", color: "#C09A5C" },
-  { icon: Calendar, label: "Next Special Day",  pill: "linear-gradient(135deg, #FFE9E4, #FFDDD5)", color: "#E89282" },
+  { icon: Image,    label: "Memories",          pill: "linear-gradient(135deg, var(--lav-soft), var(--lav-soft-2))", color: "var(--color-lavender)" },
+  { icon: Sparkles, label: "XP Points",         pill: "linear-gradient(135deg, var(--coral-soft), var(--coral-soft-2))", color: "var(--color-champagne)" },
+  { icon: Calendar, label: "Next Special Day",  pill: "linear-gradient(135deg, var(--color-blush-light), var(--color-coral))", color: "var(--color-coral)" },
 ]
 
 export default function QuickStats({ stats = {} }) {
@@ -25,7 +25,7 @@ export default function QuickStats({ stats = {} }) {
       <p className="section-eyebrow" style={{ marginBottom: "0.4rem" }}>
         Our world, in numbers
       </p>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--color-wine-deep)", marginBottom: "1.1rem" }}>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", color: "var(--heading-color)", marginBottom: "1.1rem" }}>
         Little stats
       </h2>
 
@@ -45,9 +45,9 @@ export default function QuickStats({ stats = {} }) {
             }}>
               <Icon size={20} style={{ color }} strokeWidth={2} />
             </div>
-            <div style={{
+            <div className="stat-value" style={{
               fontFamily: "var(--font-display)", fontSize: "1.7rem", fontWeight: 600,
-              color: "var(--color-wine-deep)", lineHeight: 1.1, marginBottom: "0.25rem",
+              lineHeight: 1.1, marginBottom: "0.25rem",
             }}>
               {typeof value === "number" ? value.toLocaleString() : value}
             </div>

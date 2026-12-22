@@ -20,3 +20,12 @@ Thumbs.db
 # Stray files
 backend/Microsoft.PowerShell_profile.ps1
 backend/filename.py
+
+_trash/
+
+# private chat data
+our_world_extracted_relationship_data*.json
+Our_World_Relationship_Extraction.json
+chat.txt
+WhatsApp Chat*
+*_chat*.txt
