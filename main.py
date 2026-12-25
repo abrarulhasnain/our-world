@@ -29,12 +29,13 @@ async def api_not_found(path: str):
     raise HTTPException(status_code=404, detail="Not Found")
 
 
-# Vercel runs the Vite build from pyproject.toml before deploying. The static
-# frontend configuration in pyproject.toml promotes these public files to its
-# CDN; check_dir=False allows import before that build has run.
+# Vercel runs the Vite build from pyproject.toml before deploying. Vite writes
+# to the repository-root dist directory expected by Vercel's FastAPI collector.
+# The static configuration in pyproject.toml promotes these public files to
+# its CDN; check_dir=False allows import before that build has run.
 app.frontend(
     "/",
-    directory="frontend/dist",
+    directory="dist",
     fallback="index.html",
     check_dir=False,
 )

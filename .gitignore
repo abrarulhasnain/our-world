@@ -12,6 +12,7 @@ frontend/.env
 # Node
 frontend/node_modules/
 frontend/dist/
+dist/
 
 # OS
 .DS_Store
