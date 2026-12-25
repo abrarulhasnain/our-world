@@ -10,7 +10,7 @@ import {
   luminance,
 } from "./customThemeCore.js"
 
-const API = "http://localhost:8000/api/v1"
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"))
 const LAST_USER_KEY = "ow_last_user"
 const RESET_FLAG = "ow_reset_pending"
 const DEBOUNCE_MS = 800

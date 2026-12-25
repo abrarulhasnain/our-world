@@ -6,7 +6,7 @@ import { X, Camera, Search, FolderHeart } from "lucide-react"
 import { getCurrentUserName } from "../utils/currentUser"
 import { refreshToken } from "../utils/tokenRefresh"
 
-const API = "http://localhost:8000/api/v1"
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"))
 const token = () => localStorage.getItem("sb_access_token")
 const headers = () => ({
   Authorization: `Bearer ${token()}`,
@@ -106,8 +106,8 @@ const apiSend = (method, path, body) =>
 
 // Uploads a file to the Supabase "memories" bucket and returns its public URL.
 async function uploadToStorage(file, folder) {
-  const SUPABASE_URL = "https://aktgfkuazuvmjkmxojbu.supabase.co"
-  const SUPABASE_KEY = "sb_publishable_86MSDts-a4D9jwVhrcvpIg_1t-ZUbNf"
+  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+  const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
   const ext = file.name?.split(".").pop() || "webm"
   const filename = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
   const url = `${SUPABASE_URL}/storage/v1/object/memories/${filename}`

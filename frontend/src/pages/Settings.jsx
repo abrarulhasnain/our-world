@@ -14,9 +14,9 @@ import { DEFAULT_LIGHT, DEFAULT_DARK, derive } from "../utils/customThemeCore"
 import MyColorsPanel from "../components/settings/MyColorsPanel"
 import ChatImport from "../components/settings/ChatImport"
 
-const API = "http://localhost:8000/api/v1"
-const SUPABASE_URL = "https://aktgfkuazuvmjkmxojbu.supabase.co"
-const SUPABASE_KEY = "sb_publishable_86MSDts-a4D9jwVhrcvpIg_1t-ZUbNf"
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"))
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 const token = () => localStorage.getItem("sb_access_token")
 const headers = () => ({ Authorization: `Bearer ${token()}`, "Content-Type": "application/json" })
 

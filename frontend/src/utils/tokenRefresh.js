@@ -1,5 +1,5 @@
-const SUPABASE_URL = "https://aktgfkuazuvmjkmxojbu.supabase.co"
-const SUPABASE_KEY = "sb_publishable_86MSDts-a4D9jwVhrcvpIg_1t-ZUbNf"
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
 export async function refreshToken() {
   const refresh_token = localStorage.getItem("sb_refresh_token")

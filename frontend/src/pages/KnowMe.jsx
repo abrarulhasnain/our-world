@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 // Know Me - API constants
 // ============================================================
 
-const API = "http://localhost:8000/api/v1";
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"));
 const CURRENT_USER_ID = "2e4976b6-c894-4216-aae1-a80075140990";
 const PARTNER_ID = "bb3ac8e0-cc35-44d8-8522-b4f26e2564bb";
 const PARTNER_NAME = "Manahil";

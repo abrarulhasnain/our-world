@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Heart, Send } from "lucide-react"
 import { getCurrentUserName } from "../utils/currentUser"
 
-const API_BASE = "http://localhost:8000/api/v1"
+const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"))
 const AUTH_HEADERS = () => ({
   "Content-Type": "application/json",
   Authorization: `Bearer ${localStorage.getItem("sb_access_token") ?? ""}`,

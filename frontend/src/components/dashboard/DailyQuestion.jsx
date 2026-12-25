@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 
-const API = "http://localhost:8000/api/v1"
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"))
 const CACHE_KEY = "dq_today"
 const OPTION_LETTERS = ["A", "B", "C", "D"]
 const token = () => localStorage.getItem("sb_access_token")

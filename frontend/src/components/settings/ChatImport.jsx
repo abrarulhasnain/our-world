@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { Upload, CheckCircle2, AlertTriangle, Info, Database } from "lucide-react"
 
-const API = "http://localhost:8000/api/v1"
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1"))
 const token = () => localStorage.getItem("sb_access_token")
 const headers = () => ({
   Authorization: `Bearer ${token()}`,
