@@ -4,13 +4,13 @@
   "outputDirectory": "frontend/dist",
   "cleanUrls": true,
   "functions": {
-    "api/index.py": {
+    "main.py": {
       "maxDuration": 30,
-      "memory": 1024
+      "memory": 1024,
+      "excludeFiles": "{docs/**,frontend/src/**,frontend/node_modules/**,backend/tests/**,**/*.bak,backend/seed_daily_questions.py,backend/test_groq.py,backend/test_models.py,import_extraction.py}"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
