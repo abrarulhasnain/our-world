@@ -31,13 +31,18 @@ else:
 # enable credentials when explicit origins are configured.
 _allow_credentials = _cors_origins != ["*"]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_cors_origins,
-    allow_credentials=_allow_credentials,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# The deployed frontend and API share an origin, so production does not need
+# CORS middleware. Keeping it out of production also lets Vercel promote the
+# built frontend files to its CDN instead of bundling them into the function.
+# Local development still gets the configurable CORS policy.
+if settings.app_env != "production":
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_cors_origins,
+        allow_credentials=_allow_credentials,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 app.include_router(router)
 
