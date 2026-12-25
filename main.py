@@ -15,9 +15,23 @@ if _BACKEND not in sys.path:
     sys.path.insert(0, _BACKEND)
 
 from app.main import app  # noqa: E402,F401
+from fastapi import HTTPException  # noqa: E402
 
-# The frontend is built by vercel.json into frontend/dist. check_dir=False
-# allows the Python app to be imported before the frontend build has run.
+
+# Keep unknown API paths in FastAPI so they return JSON errors instead of
+# being treated as SPA navigations by the frontend fallback.
+@app.api_route(
+    "/api/{path:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    include_in_schema=False,
+)
+async def api_not_found(path: str):
+    raise HTTPException(status_code=404, detail="Not Found")
+
+
+# Vercel runs the Vite build from pyproject.toml before deploying. The static
+# frontend configuration in pyproject.toml promotes these public files to its
+# CDN; check_dir=False allows import before that build has run.
 app.frontend(
     "/",
     directory="frontend/dist",

@@ -1,0 +1,7 @@
+[tool.vercel.scripts]
+build = "cd frontend && npm install && npm run build"
+
+[tool.vercel.fastapi.static]
+# The SPA and its public assets are safe to serve without FastAPI middleware.
+cdn = true
+exclude = true

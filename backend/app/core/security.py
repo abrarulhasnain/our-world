@@ -1,30 +1,26 @@
-﻿import jwt
 from fastapi import HTTPException, status
 
 
-def verify_supabase_token(token: str) -> dict:
-    """
-    Decodes a Supabase JWT and returns the payload.
-    We trust Supabase issued the token and validate the user
-    exists via the admin client in dependencies.py.
+def verify_supabase_token(token: str, supabase_client) -> dict:
+    """Validate a Supabase access token and return its authenticated user.
+
+    Supabase Auth verifies the token signature and expiry. Never decode a JWT
+    with signature verification disabled and treat the resulting subject as
+    authenticated.
     """
     try:
-        payload = jwt.decode(
-            token,
-            options={"verify_signature": False},
-            algorithms=["HS256", "RS256"],
-        )
-
-        if not payload.get("sub"):
+        response = supabase_client.auth.get_user(token)
+        if not response or not response.user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid token: missing subject",
+                detail="Invalid or expired token",
             )
-
-        return payload
-
-    except Exception as e:
+        user = response.user
+        return {"sub": user.id, "email": user.email}
+    except HTTPException:
+        raise
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid authentication token: {str(e)}",
+            detail="Could not validate user",
         )
