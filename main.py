@@ -1,10 +1,9 @@
-"""
-Vercel serverless entrypoint for the Our World FastAPI backend.
+"""Vercel entrypoint for the Our World FastAPI application and frontend.
 
-Vercel auto-detects FastAPI (from `fastapi` in requirements.txt) and serves
-this module as a single ASGI function, forwarding the full request path to
-FastAPI's router. The application package lives in `backend/app` and uses
-absolute `from app...` imports, so we make `backend/` importable first.
+Vercel detects FastAPI from requirements.txt and loads the top-level ``app``
+from this file. The backend package uses absolute ``app`` imports, so make
+``backend/`` importable first. Vercel runs this ASGI app for all requests;
+API path operations take precedence over the frontend fallback.
 """
 
 import os
@@ -16,3 +15,12 @@ if _BACKEND not in sys.path:
     sys.path.insert(0, _BACKEND)
 
 from app.main import app  # noqa: E402,F401
+
+# The frontend is built by vercel.json into frontend/dist. check_dir=False
+# allows the Python app to be imported before the frontend build has run.
+app.frontend(
+    "/",
+    directory="frontend/dist",
+    fallback="index.html",
+    check_dir=False,
+)
