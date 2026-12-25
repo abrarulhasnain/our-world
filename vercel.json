@@ -3,6 +3,7 @@
   "framework": "fastapi",
   "build": {
     "env": {
+      "VERCEL_CLI_VERSION": "vercel@69.10.0",
       "VERCEL_FASTAPI_STATIC_CDN": "1"
     }
   }
