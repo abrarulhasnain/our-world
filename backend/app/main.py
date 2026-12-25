@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import router
 from app.core.config import get_settings
@@ -12,13 +12,29 @@ app = FastAPI(
     redoc_url="/redoc" if settings.app_env == "development" else None,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+# CORS is configurable via CORS_ORIGINS (comma separated).
+# When the frontend is served from the same Vercel domain as the API
+# (VITE_API_URL=/api/v1), requests are same-origin and CORS is not even
+# triggered. The list below is a safe default for local dev + common hosts.
+import os as _os
+
+_cors_raw = _os.getenv("CORS_ORIGINS", "")
+if _cors_raw:
+    _cors_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()]
+else:
+    _cors_origins = [
         "http://localhost:5173",
         "http://localhost:3000",
-    ],
-    allow_credentials=True,
+    ]
+
+# `allow_credentials=True` is incompatible with a wildcard origin, so only
+# enable credentials when explicit origins are configured.
+_allow_credentials = _cors_origins != ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=_allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )

@@ -1,11 +1,26 @@
 fastapi
 uvicorn[standard]
+
+# Configuration & validation
 pydantic
 pydantic-settings
 python-dotenv
+
+# Supabase (Postgres + Auth)
 supabase
-google-genai
+
+# AI (Groq)
+groq
+
+# Auth (JWT decoding of Supabase tokens)
+PyJWT
+
+# File uploads / form data
 python-multipart
+
+# HTTP / async support
 httpx
+
+# Testing
 pytest
 pytest-asyncio

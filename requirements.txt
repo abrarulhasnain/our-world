@@ -1,27 +1,25 @@
-# Our World - Backend Python Dependencies
-# Python: 3.12+
+# Our World - Backend Python Dependencies (Vercel runtime)
+# Python: 3.12 (Vercel default)
 
 # Web API
 fastapi
-uvicorn[standard]
 
 # Configuration & validation
 pydantic
 pydantic-settings
 python-dotenv
 
-# Supabase
+# Supabase (Postgres + Auth)
 supabase
 
-# Google Gemini
-google-genai
+# AI (Groq)
+groq
+
+# Auth (JWT decoding)
+PyJWT
 
 # File uploads / form data
 python-multipart
 
 # HTTP / async support
 httpx
-
-# Testing
-pytest
-pytest-asyncio
