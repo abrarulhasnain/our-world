@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import HTTPException
 from app.db.client import supabase_admin
@@ -65,7 +65,9 @@ class KnowMeService:
 
     # ─── Entries ───────────────────────────────────────────────────────────
 
-    def create_entry(self, user_id: str, relationship_id: str, data: EntryCreate) -> dict:
+    def create_entry(
+        self, user_id: str, relationship_id: str, data: EntryCreate, award_xp: bool = True
+    ) -> dict:
         now = datetime.now(timezone.utc).isoformat()
         result = supabase_admin.table("know_me_entries").insert({
             "category_id": data.category_id,
@@ -75,7 +77,8 @@ class KnowMeService:
             "created_at": now,
             "updated_at": now,
         }).execute()
-        self._add_xp(user_id, relationship_id, "know_me_entry", result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "know_me_entry", result.data[0]["id"])
         return result.data[0]
 
     def get_entries(self, user_id: str, category_id: str) -> List[dict]:

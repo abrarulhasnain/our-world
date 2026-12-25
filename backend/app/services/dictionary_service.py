@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import HTTPException
 from app.db.client import supabase_admin
@@ -36,7 +36,7 @@ class DictionaryService:
     # ─── Dictionary ────────────────────────────────────────────────────────
 
     def create_entry(
-        self, user_id: str, relationship_id: str, data: DictionaryEntryCreate
+        self, user_id: str, relationship_id: str, data: DictionaryEntryCreate, award_xp: bool = True
     ) -> dict:
         now = datetime.now(timezone.utc).isoformat()
         result = supabase_admin.table("dictionary_entries").insert({
@@ -51,7 +51,8 @@ class DictionaryService:
             "created_at": now,
             "updated_at": now,
         }).execute()
-        self._add_xp(user_id, relationship_id, "dictionary_entry", result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "dictionary_entry", result.data[0]["id"])
         return result.data[0]
 
     def get_entries(
@@ -300,7 +301,7 @@ class DictionaryService:
     # ─── Our Places ────────────────────────────────────────────────────────
 
     def create_place(
-        self, user_id: str, relationship_id: str, data: OurPlaceCreate
+        self, user_id: str, relationship_id: str, data: OurPlaceCreate, award_xp: bool = True
     ) -> dict:
         result = supabase_admin.table("our_places").insert({
             "relationship_id": relationship_id,
@@ -312,7 +313,8 @@ class DictionaryService:
             "memory_id": data.memory_id,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }).execute()
-        self._add_xp(user_id, relationship_id, "place_added", result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "place_added", result.data[0]["id"])
         return result.data[0]
 
     def get_places(self, relationship_id: str) -> List[dict]:

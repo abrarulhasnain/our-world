@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date
 from typing import Optional, List
 from fastapi import HTTPException
 from app.db.client import supabase_admin
@@ -63,7 +63,7 @@ class MemoryService:
     # ─── Create memory ─────────────────────────────────────────────────────
 
     def create_memory(
-        self, user_id: str, relationship_id: str, data: MemoryCreate
+        self, user_id: str, relationship_id: str, data: MemoryCreate, award_xp: bool = True
     ) -> dict:
         if data.visibility == "scheduled" and not data.unlock_at:
             raise HTTPException(
@@ -109,19 +109,20 @@ class MemoryService:
                     pass
 
         # XP
-        self._add_xp(user_id, relationship_id, "memory_created", memory_id)
-        if data.visibility == "scheduled":
-            self._add_xp(user_id, relationship_id, "scheduled_memory", memory_id)
-        if data.memory_type == "quote":
-            self._add_xp(user_id, relationship_id, "quote_saved", memory_id)
-        if data.media_urls:
-            for mtype in (data.media_types or []):
-                if mtype == "image":
-                    self._add_xp(user_id, relationship_id, "photo_attached", memory_id)
-                elif mtype == "video":
-                    self._add_xp(user_id, relationship_id, "video_attached", memory_id)
-        if data.voice_url:
-            self._add_xp(user_id, relationship_id, "voice_memory", memory_id)
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "memory_created", memory_id)
+            if data.visibility == "scheduled":
+                self._add_xp(user_id, relationship_id, "scheduled_memory", memory_id)
+            if data.memory_type == "quote":
+                self._add_xp(user_id, relationship_id, "quote_saved", memory_id)
+            if data.media_urls:
+                for mtype in (data.media_types or []):
+                    if mtype == "image":
+                        self._add_xp(user_id, relationship_id, "photo_attached", memory_id)
+                    elif mtype == "video":
+                        self._add_xp(user_id, relationship_id, "video_attached", memory_id)
+            if data.voice_url:
+                self._add_xp(user_id, relationship_id, "voice_memory", memory_id)
 
         return memory
 
@@ -456,7 +457,7 @@ class MemoryService:
     # ─── Quotes ────────────────────────────────────────────────────────────
 
     def create_quote(
-        self, user_id: str, relationship_id: str, data: QuoteCreate
+        self, user_id: str, relationship_id: str, data: QuoteCreate, award_xp: bool = True
     ) -> dict:
         result = supabase_admin.table("our_quotes").insert({
             "relationship_id": relationship_id,
@@ -468,7 +469,8 @@ class MemoryService:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }).execute()
 
-        self._add_xp(user_id, relationship_id, "quote_saved", result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "quote_saved", result.data[0]["id"])
         return result.data[0]
 
     def get_quotes(self, relationship_id: str) -> List[dict]:

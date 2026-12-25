@@ -12,6 +12,7 @@ import {
 } from "../utils/userTheme"
 import { DEFAULT_LIGHT, DEFAULT_DARK, derive } from "../utils/customThemeCore"
 import MyColorsPanel from "../components/settings/MyColorsPanel"
+import ChatImport from "../components/settings/ChatImport"
 
 const API = "http://localhost:8000/api/v1"
 const SUPABASE_URL = "https://aktgfkuazuvmjkmxojbu.supabase.co"
@@ -1041,6 +1042,7 @@ function DataSection({ showToast }) {
           Only includes what your account can see. Locked or scheduled items stay locked. Media files are exported as links, not downloaded.
         </p>
       </SectionCard>
+      <ChatImport showToast={showToast} />
       <SectionCard eyebrow="Cache" title="Clear local cache" description="Removes cached Know Me emojis. Your themes and login session are kept.">
         <button type="button" className="btn-ghost" onClick={handleClearCache} style={{ padding: "0.5rem 1.1rem" }}>
           Clear local cache

@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone, date, timedelta
+from datetime import datetime, timezone, date, timedelta
 from typing import List, Optional
 from fastapi import HTTPException
 from app.db.client import supabase_admin
@@ -178,9 +178,10 @@ class CalendarService:
     # ─── Countdowns ────────────────────────────────────────────────────────
 
     def create_countdown(
-        self, user_id: str, relationship_id: str, data: CountdownCreate
+        self, user_id: str, relationship_id: str, data: CountdownCreate, award_xp: bool = True
     ) -> dict:
-        if data.target_date <= datetime.now(timezone.utc):
+        target_date_utc = data.target_date.replace(tzinfo=timezone.utc) if data.target_date.tzinfo is None else data.target_date.astimezone(timezone.utc)
+        if target_date_utc <= datetime.now(timezone.utc):
             raise HTTPException(
                 status_code=400,
                 detail="Target date must be in the future."
@@ -195,8 +196,9 @@ class CalendarService:
             "emoji": data.emoji,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }).execute()
-        self._add_xp(user_id, relationship_id, "countdown_created",
-                     result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "countdown_created",
+                         result.data[0]["id"])
         return result.data[0]
 
     def get_countdowns(self, relationship_id: str) -> List[dict]:

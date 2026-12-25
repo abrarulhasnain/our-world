@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from typing import List, Optional
 from decimal import Decimal
 from fastapi import HTTPException
@@ -51,7 +51,7 @@ class FuturePlansService:
     # ─── Future Plans ──────────────────────────────────────────────────────
 
     def create_plan(
-        self, user_id: str, relationship_id: str, data: FuturePlanCreate
+        self, user_id: str, relationship_id: str, data: FuturePlanCreate, award_xp: bool = True
     ) -> dict:
         now = datetime.now(timezone.utc).isoformat()
         payload = {
@@ -74,7 +74,8 @@ class FuturePlansService:
         result = supabase_admin.table("future_plans").insert(payload).execute()
         if not result.data:
             raise HTTPException(status_code=500, detail="Failed to create plan.")
-        self._add_xp(user_id, relationship_id, "plan_created", result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "plan_created", result.data[0]["id"])
         return result.data[0]
 
     def get_plans(
@@ -330,7 +331,7 @@ class FuturePlansService:
     # ─── Promises ──────────────────────────────────────────────────────────
 
     def create_promise(
-        self, user_id: str, relationship_id: str, data: PromiseCreate
+        self, user_id: str, relationship_id: str, data: PromiseCreate, award_xp: bool = True
     ) -> dict:
         result = supabase_admin.table("future_promises").insert({
             "relationship_id": relationship_id,
@@ -341,7 +342,8 @@ class FuturePlansService:
             "status": "pending",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }).execute()
-        self._add_xp(user_id, relationship_id, "promise_added", result.data[0]["id"])
+        if award_xp:
+            self._add_xp(user_id, relationship_id, "promise_added", result.data[0]["id"])
         return result.data[0]
 
     def get_promises(self, relationship_id: str) -> List[dict]:

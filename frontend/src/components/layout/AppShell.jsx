@@ -30,8 +30,15 @@ export default function AppShell() {
     // Initialise the per-user theme engine once we know who is signed in
     let mounted = true
     async function loadUser() {
+      const token = localStorage.getItem("sb_access_token")
+      if (!token) return
       try {
-        const res = await fetch(`${API}/auth/me`)
+        const res = await fetch(`${API}/auth/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        })
         if (!res.ok || !mounted) return
         const json = await res.json()
         const data = json && json.data ? json.data : json

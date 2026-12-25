@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import DailyQuestionHistory from "../components/timecapsule/DailyQuestionHistory"
+import ChatNumbers from "../components/timecapsule/ChatNumbers"
 
 const API = "http://localhost:8000/api/v1"
 const token = () => localStorage.getItem("sb_access_token")
@@ -11,6 +12,7 @@ const TABS = [
   { id: "challenges", label: "Challenges" },
   { id: "mood", label: "Mood Timeline" },
   { id: "daily", label: "Daily Questions" },
+  { id: "chat", label: "Our Chat" },
 ]
 
 const SEASON_NAMES = ["spring", "summer", "autumn", "winter", "custom"]
@@ -733,6 +735,11 @@ export default function TimeCapsule() {
             {activeTab === "daily" && (
               <motion.div key="daily" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
                 <DailyQuestionHistory />
+              </motion.div>
+            )}
+            {activeTab === "chat" && (
+              <motion.div key="chat" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
+                <ChatNumbers />
               </motion.div>
             )}
           </AnimatePresence>
