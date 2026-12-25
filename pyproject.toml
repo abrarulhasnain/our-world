@@ -3,5 +3,6 @@ build = "cd frontend && npm install && npm run build"
 
 [tool.vercel.fastapi.static]
 # The SPA and its public assets are safe to serve without FastAPI middleware.
+# Keep the files in the Lambda bundle too, so a CDN miss cannot break assets.
 cdn = true
-exclude = true
+exclude = false
