@@ -7,6 +7,13 @@ from app.schemas.preferences import ThemePrefs
 
 class PreferencesService:
 
+    @staticmethod
+    def _first_row(data) -> dict | None:
+        """Normalize PostgREST responses from list and maybe_single queries."""
+        if isinstance(data, list):
+            return data[0] if data and isinstance(data[0], dict) else None
+        return data if isinstance(data, dict) else None
+
     # ─── Get theme ─────────────────────────────────────────────────────────
 
     def get_theme(self, user_id: str) -> dict | None:
@@ -17,11 +24,12 @@ class PreferencesService:
             .maybe_single()
         )
         result = run_with_retry(lambda: query.execute())
-        if not result.data:
+        row = self._first_row(getattr(result, "data", None))
+        if row is None:
             return None
         return {
-            "theme": result.data[0]["theme"],
-            "updated_at": result.data[0]["updated_at"],
+            "theme": row.get("theme"),
+            "updated_at": row.get("updated_at"),
         }
 
     # ─── Upsert theme ──────────────────────────────────────────────────────
@@ -36,12 +44,12 @@ class PreferencesService:
         result = run_with_retry(
             lambda: supabase_admin.table("user_preferences").upsert(payload).execute()
         )
-        if not result.data:
+        row = self._first_row(getattr(result, "data", None))
+        if row is None:
             raise HTTPException(status_code=500, detail="Failed to save theme.")
-        row = result.data[0]
         return {
-            "theme": row["theme"],
-            "updated_at": row["updated_at"],
+            "theme": row.get("theme"),
+            "updated_at": row.get("updated_at"),
         }
 
     # ─── Delete theme ──────────────────────────────────────────────────────

@@ -51,7 +51,9 @@ function setSyncState(s) {
 // ─── getters / subscription ───────────────────────────────────────────────
 
 export function getPrefs() {
-  return prefs && prefs.theme ? prefs.theme : defaultPrefs()
+  // Always return a complete, validated theme, even if storage or a server
+  // response contained an incomplete object.
+  return validatePrefs(prefs ? prefs.theme : undefined)
 }
 
 export function subscribe(fn) {
@@ -98,14 +100,17 @@ function applySizesAndMotion(prefsObj) {
 export function applyPrefs(prefsObj, origin) {
   const root = document.documentElement
   if (!root) return
-  const activeSlot = prefsObj.slots[prefsObj.active]
+  // Validate at the DOM boundary as well as at the callers. This keeps a
+  // missing/legacy theme from causing an unhandled `slots` exception.
+  const safePrefs = validatePrefs(prefsObj)
+  const activeSlot = safePrefs.slots[safePrefs.active]
   if (!activeSlot) return
   const colors = activeSlot.colors
   const { variables, colorScheme } = derive(colors)
 
   const changeFn = () => {
     applyCustom(colors)                     // CSS variables + data-theme="custom"
-    applySizesAndMotion(prefsObj)         // root font size + dataset.motion
+    applySizesAndMotion(safePrefs)        // root font size + dataset.motion
     if (currentUserId) {
       try {
         localStorage.setItem(varsKey(currentUserId), JSON.stringify({ variables, colorScheme }))
@@ -113,7 +118,7 @@ export function applyPrefs(prefsObj, origin) {
     }
   }
 
-  if (prefsObj.reduceMotion || !origin) {
+  if (safePrefs.reduceMotion || !origin) {
     changeFn()
   } else {
     runThemeTransition(origin, changeFn)
@@ -209,7 +214,7 @@ function tryLegacyMigration(userId) {
     const slots = { ...def.slots }
     slots[targetSlot] = { name: def.slots[targetSlot].name, colors: { ...colors } }
 
-    const migrated = validatePrefs({
+    const theme = validatePrefs({
       v: 2,
       active: targetSlot,
       slots,
@@ -218,12 +223,13 @@ function tryLegacyMigration(userId) {
       reduceMotion: typeof appearance.reduceMotion === "boolean" ? appearance.reduceMotion : false,
     })
 
-    saveLocal(userId, migrated.theme, null, true)
+    saveLocal(userId, theme, null, true)
     localStorage.removeItem("ow_custom_theme")
     localStorage.removeItem("ow_custom_vars")
     localStorage.removeItem("ow_appearance")
 
-    return migrated
+    // Match loadLocal()'s shape: initUserTheme() reads migrated.theme.
+    return { theme, synced_at: null, dirty: true }
   } catch { return null }
 }
 
