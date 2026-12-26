@@ -1,4 +1,4 @@
-﻿import random
+import random
 from datetime import datetime, timezone, date
 from fastapi import HTTPException, status
 from app.db.client import supabase_admin
@@ -29,6 +29,23 @@ XP_VALUES = {
 
 
 class AffectionService:
+
+    @staticmethod
+    def _rows(response) -> list[dict]:
+        """Normalize list and single-row PostgREST responses."""
+        if response is None:
+            return []
+        data = response if isinstance(response, (dict, list)) else getattr(response, "data", None)
+        if isinstance(data, list):
+            return [row for row in data if isinstance(row, dict)]
+        if isinstance(data, dict):
+            return [data]
+        return []
+
+    @classmethod
+    def _first_row(cls, response) -> dict | None:
+        rows = cls._rows(response)
+        return rows[0] if rows else None
 
     # ─── XP ────────────────────────────────────────────────────────────────
 
@@ -366,12 +383,14 @@ class AffectionService:
             .execute()
         )
 
+        owed_to_me_rows = self._rows(owed_to_me)
+        i_owe_rows = self._rows(i_owe)
+
         # Check and update missed deadlines
         today = date.today().isoformat()
-        all_pending = (owed_to_me.data or []) + (i_owe.data or [])
-        for debt in all_pending:
+        for debt in owed_to_me_rows + i_owe_rows:
             if (
-                debt["status"] == "pending"
+                debt.get("status") == "pending"
                 and debt.get("deadline")
                 and debt["deadline"] < today
             ):
@@ -381,8 +400,8 @@ class AffectionService:
                 debt["status"] = "missed"
 
         return {
-            "owed_to_me": owed_to_me.data or [],
-            "i_owe": i_owe.data or [],
+            "owed_to_me": owed_to_me_rows,
+            "i_owe": i_owe_rows,
         }
 
     # ─── Get stats ─────────────────────────────────────────────────────────
@@ -433,9 +452,9 @@ class AffectionService:
             .eq("user_id", user_id)
             .execute()
         )
-        total_xp = sum(t["amount"] for t in (xp.data or []))
+        total_xp = sum(row.get("amount", 0) or 0 for row in self._rows(xp))
 
-        # Streak
+        # Streak. PostgREST clients may return a dict, a one-item list, or None.
         try:
             streak = (
                 supabase_admin.table("affection_streaks")
@@ -445,26 +464,26 @@ class AffectionService:
                 .maybe_single()
                 .execute()
             )
-            streak_data = streak.data if streak and streak.data else {"current_streak": 0, "longest_streak": 0}
+            streak_data = self._first_row(streak) or {}
         except Exception:
-            streak_data = {"current_streak": 0, "longest_streak": 0}
+            streak_data = {}
 
         return {
-            "kisses_sent": len(kisses_sent.data or []),
-            "kisses_received": len(kisses_received.data or []),
-            "hugs_sent": len(hugs_sent.data or []),
-            "hugs_received": len(hugs_received.data or []),
-            "roses_sent": len(roses_sent.data or []),
-            "roses_received": len(roses_received.data or []),
-            "compliments_sent": len(compliments_sent.data or []),
-            "compliments_received": len(compliments_received.data or []),
-            "loves_sent": len(loves_sent.data or []),
-            "loves_received": len(loves_received.data or []),
-            "delivered_on_time": len(delivered.data or []),
-            "missed": len(missed.data or []),
+            "kisses_sent": len(self._rows(kisses_sent)),
+            "kisses_received": len(self._rows(kisses_received)),
+            "hugs_sent": len(self._rows(hugs_sent)),
+            "hugs_received": len(self._rows(hugs_received)),
+            "roses_sent": len(self._rows(roses_sent)),
+            "roses_received": len(self._rows(roses_received)),
+            "compliments_sent": len(self._rows(compliments_sent)),
+            "compliments_received": len(self._rows(compliments_received)),
+            "loves_sent": len(self._rows(loves_sent)),
+            "loves_received": len(self._rows(loves_received)),
+            "delivered_on_time": len(self._rows(delivered)),
+            "missed": len(self._rows(missed)),
             "total_xp": total_xp,
-            "current_streak": streak_data["current_streak"],
-            "longest_streak": streak_data["longest_streak"],
+            "current_streak": streak_data.get("current_streak", 0) or 0,
+            "longest_streak": streak_data.get("longest_streak", 0) or 0,
         }
 
     # ─── Get streak ────────────────────────────────────────────────────────
@@ -479,7 +498,7 @@ class AffectionService:
                 .maybe_single()
                 .execute()
             )
-            return streak.data if streak and streak.data else {
+            return self._first_row(streak) or {
                 "current_streak": 0,
                 "longest_streak": 0,
                 "last_activity_date": None,
