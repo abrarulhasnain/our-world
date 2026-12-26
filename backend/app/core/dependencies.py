@@ -6,6 +6,20 @@ from app.db.client import supabase_admin
 bearer_scheme = HTTPBearer()
 
 
+def _first_row(response) -> dict | None:
+    """Return a row from either PostgREST response shape.
+
+    ``maybe_single()`` returns ``None`` for an empty result in current
+    supabase-py releases, while some clients/wrappers return a one-item list.
+    """
+    if response is None:
+        return None
+    data = response if isinstance(response, (dict, list)) else getattr(response, "data", None)
+    if isinstance(data, list):
+        return data[0] if data and isinstance(data[0], dict) else None
+    return data if isinstance(data, dict) else None
+
+
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
 ) -> dict:
@@ -30,15 +44,17 @@ async def get_current_user_with_relationship(
         supabase_admin.table("relationship_members")
         .select("relationship_id")
         .eq("user_id", user_id)
-        .maybe_single()
+        .limit(1)
         .execute()
     )
 
-    if not response.data:
+    row = _first_row(response)
+    relationship_id = row.get("relationship_id") if row else None
+    if not relationship_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You are not part of any relationship yet.",
         )
 
-    current_user["relationship_id"] = response.data["relationship_id"]
+    current_user["relationship_id"] = relationship_id
     return current_user
